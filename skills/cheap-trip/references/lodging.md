@@ -36,6 +36,16 @@ Hotels:
 4. Use `hotels_com`, `expedia`, `kayak` only if the first two disagree or return little.
 5. Hostels (very low cap): search "hostel <city>" on Hostelworld / Booking property-type filter.
 
+Live-search traps (seen in real runs):
+
+| Trap | Do |
+|---|---|
+| Price-sorted results start with dorm beds ("Bed in 8-Bed Dormitory") | Read the room type on every card. Skip dorms unless the user accepted shared rooms; label a hostel private room as such |
+| Booking shows `Per night $X` and the stay total, taxes not always included | Open the listing for the all-in total before quoting |
+| `--max-price` only filters Booking and Airbnb | Google Hotels, Hotels.com, Expedia, Kayak, Vrbo links open unfiltered, sorted by price where supported |
+| Kayak hotels link opens a pre-filled search form, not results | Use it as a `check price` link only |
+| Listings with under ~20 reviews scoring 10 | Fail the review-count floor; skip |
+
 Rentals:
 1. Open `airbnb` and `vrbo`. Turn on total-price display (fees included).
 2. Filter: entire place (or private room if cap is very low), guest count = headcount, beds >= needed.

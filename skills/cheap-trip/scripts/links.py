@@ -84,8 +84,36 @@ def _is_iata(text):
     return bool(_IATA_RE.fullmatch(text))
 
 
+_US_STATES = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
+    "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "DC": "District of Columbia",
+    "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois",
+    "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
+    "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+    "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada",
+    "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York",
+    "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon",
+    "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota",
+    "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia",
+    "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
+}
+
+
+def _long_date(d, year=False):
+    """date -> 'March 12' or 'March 15 2027'."""
+    text = "%s %d" % (d.strftime("%B"), d.day)
+    return text + (" %d" % d.year) if year else text
+
+
 def _kayak_slug(place):
-    """'Miami, FL' -> 'Miami,FL'; 'São Paulo' -> 'S%C3%A3o-Paulo'."""
+    """'Miami, FL' -> 'Miami,Florida,United-States'; 'São Paulo' -> 'S%C3%A3o-Paulo'.
+
+    Kayak mis-resolves 'City,ST' (e.g. 'Miami,FL' opened Fort Lauderdale), so US
+    state codes are expanded to the full state name plus country.
+    """
+    m = re.fullmatch(r"\s*(.+?)\s*,\s*([A-Za-z]{2})\s*", place)
+    if m and m.group(2).upper() in _US_STATES:
+        place = "%s, %s, United States" % (m.group(1), _US_STATES[m.group(2).upper()])
     slug = re.sub(r"\s*,\s*", ",", place).replace("/", " ")
     slug = re.sub(r"\s+", "-", slug.strip())
     return quote(slug, safe=",-")
@@ -125,7 +153,7 @@ def flights(origin, dest, depart, return_date=None, adults=2):
     phrase += (" through %s" % ret.isoformat()) if ret else " one way"
     phrase += " for %s" % _plural(n, "adult")
     links.append(_link("google_flights",
-                       "https://www.google.com/travel/flights?" + _qs([("q", phrase), ("hl", "en"), ("curr", "USD")])))
+                       "https://www.google.com/travel/flights/search?" + _qs([("q", phrase), ("hl", "en"), ("curr", "USD")])))
 
     # Kayak: path form needs airport/metro codes; otherwise the flights landing page.
     if both_iata:
@@ -172,9 +200,9 @@ def hotels(city, checkin, checkout, adults=2, max_price=None, near=None):
         booking += [("selected_currency", "USD"), ("nflt", "price=USD-min-%d-1" % price)]
     links.append(_link("booking", "https://www.booking.com/searchresults.html?" + _qs(booking)))
 
-    phrase = "hotels in %s from %s to %s for %s" % (where, ci, co, _plural(n, "adult"))
-    if price:
-        phrase += " under $%d per night" % price
+    # Google Hotels reads "Month D to Month D YYYY"; longer phrases (ISO dates,
+    # guests, price) return no results, so max price is not applied here.
+    phrase = "hotels in %s %s to %s" % (where, _long_date(cin), _long_date(cout, year=True))
     links.append(_link("google_hotels",
                        "https://www.google.com/travel/search?" + _qs([("q", phrase), ("hl", "en"), ("curr", "USD")])))
 
@@ -228,7 +256,10 @@ def activities(city):
         _link("groupon", "https://www.groupon.com/search?" + _qs([("query", "things to do in " + city)])),
         _link("tripadvisor", "https://www.tripadvisor.com/Search?" + _qs([("q", "things to do in " + city)])),
         _link("viator", "https://www.viator.com/searchResults/all?" + _qs([("text", city)])),
-        _link("getyourguide", "https://www.getyourguide.com/s/?" + _qs([("q", city)])),
+        # GetYourGuide's own search URL does not pre-fill reliably; a Google
+        # site search lands on its pages for the city.
+        _link("getyourguide", "https://www.google.com/search?" + _qs([
+            ("q", "site:getyourguide.com things to do in " + city)])),
     ]
 
 

@@ -4,6 +4,8 @@ Goal: 3–5 things to do, at least one free, total ≤ the `activities` amount f
 
 Start: `python3 scripts/links.py activities --city "<city>"` → search links for groupon, tripadvisor, viator, getyourguide. Open them with the live web/browser tool. No live tool → give those links labeled "check price"; name no prices.
 
+Groupon blocks most automated page reads (bot check). Never try to get past it: give the Groupon link as `check price` and price the activity from the other sources. The `getyourguide` link is a Google site search of getyourguide.com.
+
 ## Honesty
 
 - Prices, deals, opening days, free days: only from a page seen this session. Never from memory.

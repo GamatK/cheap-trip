@@ -89,7 +89,10 @@ class LinksTest(unittest.TestCase):
         u = by_site(r)
         for site in ("booking", "google_hotels", "hotels_com", "expedia"):
             self.assertIn("Miami%2C%20FL", u[site], site)
-        for url in u.values():
+        for site, url in u.items():
+            if site == "google_hotels":  # takes "Month D to Month D YYYY"
+                self.assertIn("January%2010%20to%20January%2015%202027", url)
+                continue
             self.assertIn(CIN, url)
             self.assertIn(COUT, url)
         b = parse_qs(urlsplit(u["booking"]).query)
@@ -98,7 +101,7 @@ class LinksTest(unittest.TestCase):
         self.assertEqual(b["checkout"], [COUT])
         self.assertEqual(b["group_adults"], ["2"])
         self.assertNotIn("nflt", b)
-        self.assertEqual(u["kayak"], "https://www.kayak.com/hotels/Miami,FL/2027-01-10/2027-01-15/2adults?sort=price_a")
+        self.assertEqual(u["kayak"], "https://www.kayak.com/hotels/Miami,Florida,United-States/2027-01-10/2027-01-15/2adults?sort=price_a")
 
     def test_hotels_near_and_max_price(self):
         r = links.build("hotels", city="Miami, FL", checkin=CIN, checkout=COUT, adults=3,
@@ -111,7 +114,7 @@ class LinksTest(unittest.TestCase):
         self.assertEqual(b["group_adults"], ["3"])
         g = parse_qs(urlsplit(u["google_hotels"]).query)["q"][0]
         self.assertIn("Downtown Miami, FL", g)
-        self.assertIn("$150", g)
+        self.assertNotIn("150", g)  # Google Hotels returns nothing with a price phrase
         self.assertEqual(parse_qs(urlsplit(u["expedia"]).query)["destination"], ["Downtown Miami, FL"])
         self.assertEqual(parse_qs(urlsplit(u["hotels_com"]).query)["destination"], ["Downtown Miami, FL"])
 
@@ -138,7 +141,7 @@ class LinksTest(unittest.TestCase):
         self.assertEqual(sites(r), ["kayak", "expedia", "turo"])
         self.assertValid(r)
         u = by_site(r)
-        self.assertEqual(u["kayak"], "https://www.kayak.com/cars/Miami,FL/2027-01-10/2027-01-15?sort=price_a")
+        self.assertEqual(u["kayak"], "https://www.kayak.com/cars/Miami,Florida,United-States/2027-01-10/2027-01-15?sort=price_a")
         e = parse_qs(urlsplit(u["expedia"]).query)
         self.assertEqual((e["locn"], e["date1"], e["date2"]), (["Miami, FL"], ["1/10/2027"], ["1/15/2027"]))
         t = parse_qs(urlsplit(u["turo"]).query)
