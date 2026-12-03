@@ -51,6 +51,17 @@ In Claude Code you can also start with `/trip`.
 | `swap 2` | Replaces option 2 |
 | `days` | Adds a day-by-day plan |
 | `why 1` | One line on why that pick |
+| `recheck` | Re-reads the prices on a plan from earlier and shows what moved |
+
+## Tell it once
+
+```
+remember: I fly from PHX, 2 of us, hotels, no car
+```
+
+Next time just type `Miami, Mar 12–15, $500`. Say `forget` to wipe it.
+
+It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, currency). No names, emails or card numbers; the script refuses them. In Claude Code they are saved in a small file on your computer. In the Claude app they last for the chat, unless Claude's memory is on.
 
 ## What it checks
 
@@ -70,7 +81,8 @@ In Claude Code you can also start with `/trip`.
 - **Tells you early.** If flights alone break the budget, it says so first and offers two priced ways out.
 - **No car, no problem.** Flying without a car? It picks an area you can walk, close to what you came to see.
 - **No made-up prices.** A price shows only if it was read live. Otherwise you get the link, marked "check price".
-- **Any city.** USA or abroad.
+- **Checks its own math.** Before you see an answer, a script re-adds every line and rejects it if the sum is off, the budget is broken, or there are more than 3 options.
+- **Any city, your currency.** USA or abroad. Booking, Airbnb and Skyscanner open in your currency; other prices are converted and marked `~`.
 
 ## Honest limits
 
@@ -89,6 +101,7 @@ In Claude Code you can also start with `/trip`.
 - ⭐ Star it if it saved you money.
 - A link broke or a plan was bad? [Open an issue](https://github.com/GamatK/cheap-trip/issues/new/choose).
 - Ran a trip? Add it to [examples/](examples). See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Changing the skill? Run the [18 test trips](evals) before and after.
 
 ## Inside
 
@@ -96,8 +109,11 @@ In Claude Code you can also start with `/trip`.
 skills/cheap-trip/
   SKILL.md           the workflow
   references/        intake, flights, drive, lodging, where-to-stay, cars, activities, output, links
-  scripts/links.py   builds the search link for every site
-  scripts/budget.py  splits the budget across categories
+  scripts/links.py         builds the search link for every site
+  scripts/budget.py        splits the budget across categories
+  scripts/check_answer.py  re-adds an answer and checks the rules before it is sent
+  scripts/prefs.py         remembers your trip defaults
+evals/               18 test trips and a scorer
 tests/               python3 -m unittest discover -s tests
 ```
 

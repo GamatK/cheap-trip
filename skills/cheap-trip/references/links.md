@@ -2,6 +2,8 @@
 
 Use only when `scripts/links.py` cannot run. Same URLs the script builds. URL-encode every `{...}` value (space = `%20`, comma = `%2C`). Dates are `YYYY-MM-DD` unless shown otherwise.
 
+Other currency: Booking takes `selected_currency={CUR}` and `price%3D{CUR}-min-{MAX}-1`; Airbnb and Skyscanner take `&currency={CUR}`. Google, Expedia, Hotels.com and Viator ignore a currency in the URL.
+
 Checked live 2026-12-03. Sites change; if a link opens an empty or wrong page, fall back to the site's home page and say `check price`.
 
 | Site | URL |

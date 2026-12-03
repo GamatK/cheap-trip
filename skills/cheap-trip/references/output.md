@@ -28,7 +28,7 @@ Checked {Mon D} · book the {flight|stay} first
 | 🏨 Stay | Up to 3, cheapest first. Price per night all-in (taxes, resort and cleaning fees spread over the nights). Then area, then rating. A hostel or shared room says so |
 | 🚗 Car | Total for the trip with fees. Not needed: `🚗 Car — not needed, {walkable|transit|own car}` |
 | 🚇 Around | Only with no car: `~${total} · [{pass or airport train}]({url})`. Airport transfer both ways + local transit, all travelers |
-| 🎟 Do | Up to 3 on one line, free ones included. Price per person; the total counts it × people |
+| 🎟 Do | Up to 3 on one line, free ones included. Price per person. All of them count in the total, × people |
 | Total | Sum of option 1 of every line. `≈` always. `each` only with 2+ people. Food is not a line: show what is left for it |
 | Checked | The date prices were read, and what to book first: the flight when flying (fares move fastest), otherwise the stay |
 
@@ -36,7 +36,10 @@ Checked {Mon D} · book the {flight|stay} first
 - Each option is one line: linked name, price, one deciding fact.
 - A category the user did not ask for or does not need: drop the line (except 🚗, which says why not).
 - Every name is a link. No bare URLs.
+- One part only with a per-night cap ("just a hotel under $90 a night"): the header ends `≤ $90/night`, and the Total line is the stay total against cap × nights, with no food part: `**Total ≈ $312 / $360**`.
 - Left for food under `split.food` from `budget.py`: write `left for food (tight)`. Budget excludes food (user said so): drop the "left for food" part.
+
+Before sending, the draft must pass `python3 scripts/check_answer.py -` (it re-adds the lines and checks the cap, the 3-option limit, links and wording).
 
 ## Wording rules
 
@@ -121,6 +124,28 @@ Sun — Old Town (free) · drive home by 3 pm
 ```
 
 `why 1` gets one line: the deciding fact against options 2 and 3.
+
+## Recheck
+
+`recheck` re-reads the prices on a plan made earlier. Show only what changed, then the new total. Use ↑ and ↓.
+
+```
+✈️ Flight — $236 → $271 ↑ · [Example Air nonstop](url)
+🏨 Stay 2 — $109 → $96/night ↓ · [River Studio](url)
+**Total ≈ $727 / $800** · was $692 · $73 left for food
+Checked May 9
+```
+
+- Nothing moved: `No change · checked May 9`.
+- A listing is gone or sold out: `🏨 Stay 1 — gone`, then the next best option on a new numbered line.
+- New total over the budget: add the `Fix:` line from "Budget can't be met".
+- A page could not be read: `check price` for that line; keep the old number out of the total.
+
+## Saved defaults
+
+- Confirmation after `remember`: `Saved: PHX · 2 people · hotel · no car.`
+- The one-time offer goes on the last line of a finished plan, as its single question: `Save PHX · 2 people · hotel · no car as your defaults?`
+- After `forget`: `Cleared.`
 
 ## Examples
 

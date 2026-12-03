@@ -155,6 +155,29 @@ class LinksTest(unittest.TestCase):
         for link in r:
             self.assertIn("Miami%2C%20FL", link["url"], link["site"])
 
+    def test_currency(self):
+        r = by_site(links.build("hotels", city="Lisbon", checkin=CIN, checkout=COUT,
+                                max_price=90, currency="eur"))
+        b = parse_qs(urlsplit(r["booking"]).query)
+        self.assertEqual(b["selected_currency"], ["EUR"])
+        self.assertEqual(b["nflt"], ["price=EUR-min-90-1"])
+        a = by_site(links.build("airbnb", city="Lisbon", checkin=CIN, checkout=COUT, currency="EUR"))
+        self.assertEqual(parse_qs(urlsplit(a["airbnb"]).query)["currency"], ["EUR"])
+        fl = by_site(links.build("flights", origin="JFK", dest="LIS", depart=CIN, return_date=COUT,
+                                 currency="GBP"))
+        self.assertEqual(parse_qs(urlsplit(fl["skyscanner"]).query)["currency"], ["GBP"])
+        ex = by_site(links.build("explore", origin="LIS", currency="EUR"))
+        self.assertEqual(parse_qs(urlsplit(ex["skyscanner_everywhere"]).query)["currency"], ["EUR"])
+        # default stays USD and adds nothing to Airbnb / Skyscanner
+        d = by_site(links.build("airbnb", city="Lisbon", checkin=CIN, checkout=COUT))
+        self.assertNotIn("currency", parse_qs(urlsplit(d["airbnb"]).query))
+        for bad in ("EURO", "e", "12A"):
+            with self.assertRaises(ValueError):
+                links.build("hotels", city="Lisbon", checkin=CIN, checkout=COUT, currency=bad)
+        p = run("hotels", "--city", "Lisbon", "--checkin", CIN, "--checkout", COUT, "--currency", "EUR")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("selected_currency=EUR", p.stdout)
+
     def test_ground(self):
         r = links.build("ground", origin="Los Angeles, CA", dest="San Diego, CA", depart=CIN)
         self.assertEqual(sites(r), ["rome2rio", "wanderu"])

@@ -11,7 +11,7 @@ Paths below are relative to this skill folder.
 
 ## Workflow
 
-1. **Intake.** Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. Never ask twice; "just pick" means use defaults. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
+1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. Never ask twice; "just pick" means use defaults. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
 2. **Split the budget.**
    `python3 scripts/budget.py --total N --people N --nights N --transport fly|drive|none --car yes|no`
    `split` is a starting target; only the total is fixed. Act on `notes` (table below).
@@ -22,7 +22,8 @@ Paths below are relative to this skill folder.
 7. **Getting around.** No car: price the airport transfer and local transit ("No car: getting around" in `references/cars.md`).
 8. **Activities.** `references/activities.md`. Free first, then deals.
 9. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `split.food`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Budget can't be met" in `references/output.md`.
-10. **Answer.** Read `references/output.md` and follow its template exactly.
+10. **Answer.** Read `references/output.md` and write the draft in its template exactly.
+11. **Check it.** Pipe the draft to `python3 scripts/check_answer.py -`. Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
 
 Live prices: open the `links.py` URLs with whatever live tool the session has (web search, web fetch, browser) and read the prices. No live tool: give the links marked `check price`.
 
@@ -54,6 +55,7 @@ Output: `{"kind": "...", "links": [{"site": "...", "url": "..."}]}`
 
 - Pass IATA airport codes to `flights` and `explore` when known (city names only pre-fill Google).
 - Pass `lodging_per_night` as `--max-price`.
+- Budget not in US dollars: add `--currency EUR` (any ISO code) to `flights`, `hotels`, `airbnb`, `explore`. Booking, Airbnb and Skyscanner switch currency; every other site shows its own, so read the symbol on the page and convert at a live rate, marked `~`.
 - Cannot run Python: build the same URLs by hand from `references/links.md`.
 
 ## budget.py notes
@@ -88,6 +90,21 @@ After an answer the user may send one word. Redo only that part; reply with only
 | `swap 2` | Replace option 2 with the next best |
 | `days` | Add the day-by-day plan (`references/output.md`) |
 | `why 1` | One line: why that pick |
+| `recheck` | Re-open every linked page in the plan (this chat, or one the user pastes), re-read the prices, answer in the Recheck format |
+| `remember ...` / `my defaults: ...` | `prefs.py set key=value ...` with what they said. Confirm in one line |
+| `forget` | `prefs.py clear`. Confirm in one line |
+
+## Remembering the traveler
+
+`scripts/prefs.py` keeps a small file on the user's machine: home airport, usual group size, hotel or Airbnb, car or not, currency, and a few more (the script lists the allowed keys and refuses the rest).
+
+| Rule | Meaning |
+|---|---|
+| Read first | `prefs.py show` at the start of every trip. Saved values replace questions, and are listed on the `Assumed:` line |
+| Write only on a yes | Save when the user says "remember" or agrees to the offer below. Never silently |
+| Offer once | After the first finished plan with nothing saved, the one allowed question is: `Save PHX · 2 people · hotel · no car as your defaults?` Not again in that chat |
+| Nothing personal | No names, emails, document, card or loyalty numbers. The script refuses them; do not work around it |
+| No lasting disk | In a sandbox that resets between chats the file is lost. Use the host's memory feature if there is one; otherwise say once that defaults last for this chat only |
 
 ## Reference files
 
@@ -116,6 +133,7 @@ After an answer the user may send one word. Redo only that part; reply with only
 | Links only | Never book, reserve, pay, sign in or enter traveler details |
 | Bot checks | A site that shows a CAPTCHA or bot check gets a `check price` link. Never try to get past it |
 | Prices move | Say the date the prices were checked. The user confirms on the linked page |
+| Checked before sent | Every priced answer passes `scripts/check_answer.py` first |
 | Real links | Link the page you read, or a `links.py` search URL. Never guess a listing URL |
 
 ## Scope

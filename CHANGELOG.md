@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-03
+
+- **Checks its own math.** `check_answer.py` re-adds every answer before it is sent: sums, budget cap, per-person share, food money, 3-option limit, links, filler words.
+- **Remembers you.** `remember: I fly from PHX, 2 of us, hotels, no car` saves trip defaults; `forget` clears them. Trip defaults only, nothing personal.
+- **`recheck`.** Re-reads the prices on an earlier plan and shows only what moved.
+- **Other currencies.** `--currency EUR` on flight, hotel, rental and explore links. Booking, Airbnb and Skyscanner switch; the rest are converted and marked `~`.
+- **18 test trips** with a scorer (`evals/`), so changes can be measured. No full run recorded yet.
+- Things to do: at most 3, to match the rest of the answer.
+
 ## 0.2.0 — 2026-12-03
 
 **Easier to use**

@@ -19,4 +19,6 @@ Small, useful fixes are welcome. The three most helpful:
 python3 -m unittest discover -s tests
 ```
 
+Changed how the skill answers? Run the test trips in `evals/` before and after, and say what moved in the pull request.
+
 Open the link you changed in a browser and confirm it lands on a pre-filled search before sending the pull request.

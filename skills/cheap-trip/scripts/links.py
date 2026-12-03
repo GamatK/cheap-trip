@@ -82,6 +82,15 @@ def _price(value):
     return n
 
 
+def _currency(value):
+    """ISO 4217 code, upper-cased. Booking, Airbnb and Skyscanner honour it in
+    the URL (checked live); the other sites show their own currency."""
+    code = str(value or "USD").strip().upper()
+    if not re.fullmatch(r"[A-Z]{3}", code):
+        raise ValueError("currency must be a 3-letter code like USD, EUR, GBP (got %r)" % value)
+    return code
+
+
 def _is_iata(text):
     return bool(_IATA_RE.fullmatch(text))
 
@@ -139,7 +148,7 @@ def _link(site, url):
 
 # ---------------------------------------------------------------- builders
 
-def flights(origin, dest, depart, return_date=None, adults=2):
+def flights(origin, dest, depart, return_date=None, adults=2, currency="USD"):
     origin = _text(origin, "origin")
     dest = _text(dest, "destination")
     dep = _date(depart, "depart")
@@ -147,6 +156,7 @@ def flights(origin, dest, depart, return_date=None, adults=2):
     if ret is not None and ret < dep:
         raise ValueError("return date is before depart date")
     n = _adults(adults)
+    cur = _currency(currency)
     both_iata = _is_iata(origin) and _is_iata(dest)
     links = []
 
@@ -155,7 +165,7 @@ def flights(origin, dest, depart, return_date=None, adults=2):
     phrase += (" through %s" % ret.isoformat()) if ret else " one way"
     phrase += " for %s" % _plural(n, "adult")
     links.append(_link("google_flights",
-                       "https://www.google.com/travel/flights/search?" + _qs([("q", phrase), ("hl", "en"), ("curr", "USD")])))
+                       "https://www.google.com/travel/flights/search?" + _qs([("q", phrase), ("hl", "en"), ("curr", cur)])))
 
     # Kayak: path form needs airport/metro codes; otherwise the flights landing page.
     if both_iata:
@@ -176,7 +186,8 @@ def flights(origin, dest, depart, return_date=None, adults=2):
             path += ret.strftime("%y%m%d") + "/"
         links.append(_link("skyscanner",
                            "https://www.skyscanner.com/transport/flights/%s?%s"
-                           % (path, _qs([("adultsv2", n), ("rtn", 1 if ret else 0)]))))
+                           % (path, _qs([("adultsv2", n), ("rtn", 1 if ret else 0)]
+                                        + ([("currency", cur)] if cur != "USD" else [])))))
     return links
 
 
@@ -189,8 +200,9 @@ def _stay(city, checkin, checkout, adults, max_price):
     return city, cin, cout, _adults(adults), _price(max_price)
 
 
-def hotels(city, checkin, checkout, adults=2, max_price=None, near=None):
+def hotels(city, checkin, checkout, adults=2, max_price=None, near=None, currency="USD"):
     city, cin, cout, n, price = _stay(city, checkin, checkout, adults, max_price)
+    cur = _currency(currency)
     near = " ".join(str(near).split()) if near else ""
     where = ("%s %s" % (near, city)) if near else city
     ci, co = cin.isoformat(), cout.isoformat()
@@ -199,14 +211,16 @@ def hotels(city, checkin, checkout, adults=2, max_price=None, near=None):
     booking = [("ss", where), ("checkin", ci), ("checkout", co), ("group_adults", n),
                ("no_rooms", 1), ("group_children", 0), ("order", "price")]
     if price:
-        booking += [("selected_currency", "USD"), ("nflt", "price=USD-min-%d-1" % price)]
+        booking += [("selected_currency", cur), ("nflt", "price=%s-min-%d-1" % (cur, price))]
+    elif cur != "USD":
+        booking += [("selected_currency", cur)]
     links.append(_link("booking", "https://www.booking.com/searchresults.html?" + _qs(booking)))
 
     # Google Hotels reads "Month D to Month D YYYY"; longer phrases (ISO dates,
     # guests, price) return no results, so max price is not applied here.
     phrase = "hotels in %s %s to %s" % (where, _long_date(cin), _long_date(cout, year=True))
     links.append(_link("google_hotels",
-                       "https://www.google.com/travel/search?" + _qs([("q", phrase), ("hl", "en"), ("curr", "USD")])))
+                       "https://www.google.com/travel/search?" + _qs([("q", phrase), ("hl", "en"), ("curr", cur)])))
 
     eg = _qs([("destination", where), ("startDate", ci), ("endDate", co),
               ("adults", n), ("rooms", 1), ("sort", "PRICE_LOW_TO_HIGH")])
@@ -219,13 +233,16 @@ def hotels(city, checkin, checkout, adults=2, max_price=None, near=None):
     return links
 
 
-def airbnb(city, checkin, checkout, adults=2, max_price=None):
+def airbnb(city, checkin, checkout, adults=2, max_price=None, currency="USD"):
     city, cin, cout, n, price = _stay(city, checkin, checkout, adults, max_price)
     ci, co = cin.isoformat(), cout.isoformat()
 
     a = [("checkin", ci), ("checkout", co), ("adults", n)]
     if price:
         a.append(("price_max", price))
+    cur = _currency(currency)
+    if cur != "USD":
+        a.append(("currency", cur))
     v = [("destination", city), ("startDate", ci), ("endDate", co),
          ("adults", n), ("sort", "PRICE_LOW_TO_HIGH")]
     return [
@@ -305,7 +322,7 @@ def ground(origin, dest, depart=None):
     return links
 
 
-def explore(origin, depart=None, return_date=None, adults=2):
+def explore(origin, depart=None, return_date=None, adults=2, currency="USD"):
     """Destination not chosen yet: cheapest places to fly from ORIGIN."""
     origin = _text(origin, "origin")
     dep = _date(depart, "depart") if depart else None
@@ -315,6 +332,7 @@ def explore(origin, depart=None, return_date=None, adults=2):
     if ret is not None and ret < dep:
         raise ValueError("return date is before depart date")
     n = _adults(adults)
+    cur = _currency(currency)
     both = dep is not None and ret is not None
 
     phrase = "Flights from %s" % origin
@@ -323,7 +341,7 @@ def explore(origin, depart=None, return_date=None, adults=2):
     elif dep:
         phrase += " on %s" % _long_date(dep, year=True)
     links = [_link("google_explore", "https://www.google.com/travel/explore?"
-                   + _qs([("q", phrase), ("hl", "en"), ("curr", "USD")]))]
+                   + _qs([("q", phrase), ("hl", "en"), ("curr", cur)]))]
 
     # Kayak and Skyscanner need an airport code in the path.
     if _is_iata(origin):
@@ -333,7 +351,8 @@ def explore(origin, depart=None, return_date=None, adults=2):
             kayak += "/%s,%s" % (dep.strftime("%Y%m%d"), ret.strftime("%Y%m%d"))
             sky += "%s/%s/" % (dep.strftime("%y%m%d"), ret.strftime("%y%m%d"))
         links.append(_link("kayak_explore", kayak))
-        links.append(_link("skyscanner_everywhere", sky + "?" + _qs([("adultsv2", n)])))
+        links.append(_link("skyscanner_everywhere", sky + "?" + _qs(
+            [("adultsv2", n)] + ([("currency", cur)] if cur != "USD" else []))))
     return links
 
 
@@ -353,14 +372,17 @@ def build(kind, **kwargs):
     """Return a list of {"site", "url"} dicts. Raises ValueError on bad input.
 
     kwargs per kind:
-      flights:    origin, dest, depart, return_date=None, adults=2
-      hotels:     city, checkin, checkout, adults=2, max_price=None, near=None
-      airbnb:     city, checkin, checkout, adults=2, max_price=None
+      flights:    origin, dest, depart, return_date=None, adults=2, currency="USD"
+      hotels:     city, checkin, checkout, adults=2, max_price=None, near=None, currency="USD"
+      airbnb:     city, checkin, checkout, adults=2, max_price=None, currency="USD"
       cars:       city, pickup, dropoff
       activities: city
       drive:      origin, dest
       ground:     origin, dest, depart=None
-      explore:    origin, depart=None, return_date=None, adults=2
+      explore:    origin, depart=None, return_date=None, adults=2, currency="USD"
+
+    currency (ISO code) is honoured in the URL by Booking, Airbnb and Skyscanner.
+    --max-price is read in that currency.
     """
     if kind not in _BUILDERS:
         raise ValueError("unknown kind %r (expected one of: %s)" % (kind, ", ".join(KINDS)))
@@ -383,6 +405,7 @@ def _parser():
     s.add_argument("--depart", required=True, metavar="YYYY-MM-DD")
     s.add_argument("--return", dest="return_date", metavar="YYYY-MM-DD")
     s.add_argument("--adults", default=2)
+    s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
 
     s = sub.add_parser("hotels", help="booking, google_hotels, hotels_com, expedia, kayak")
     s.add_argument("--city", required=True)
@@ -391,6 +414,7 @@ def _parser():
     s.add_argument("--adults", default=2)
     s.add_argument("--max-price", dest="max_price", metavar="PER_NIGHT")
     s.add_argument("--near", help='area folded into the search text, e.g. "Downtown"')
+    s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
 
     s = sub.add_parser("airbnb", help="airbnb, vrbo")
     s.add_argument("--city", required=True)
@@ -398,6 +422,7 @@ def _parser():
     s.add_argument("--checkout", required=True, metavar="YYYY-MM-DD")
     s.add_argument("--adults", default=2)
     s.add_argument("--max-price", dest="max_price", metavar="PER_NIGHT")
+    s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
 
     s = sub.add_parser("cars", help="kayak, expedia, turo")
     s.add_argument("--city", required=True)
@@ -421,6 +446,7 @@ def _parser():
     s.add_argument("--depart", metavar="YYYY-MM-DD")
     s.add_argument("--return", dest="return_date", metavar="YYYY-MM-DD")
     s.add_argument("--adults", default=2)
+    s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
     return p
 
 

@@ -7,7 +7,7 @@ Goal: get to searching fast. Parse first, assume defaults, ask at most once.
 | Field | Default if not said | Ask? |
 |---|---|---|
 | Destination | none | Yes, always |
-| Origin | User's known city (memory, earlier messages). Else none | Yes, if unknown and transport is not `none` |
+| Origin | `home` from `scripts/prefs.py show`, then the user's known city (memory, earlier messages). Else none | Yes, if unknown and transport is not `none` |
 | Dates / nights | Have nights, no dates: cheapest window in the next 4-8 weeks. Have neither: none | Yes, if neither is given |
 | People | 1 adult | No. State the assumption |
 | Budget | none | Yes, always. Never invent a budget |
@@ -29,7 +29,7 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 | Kids | None. If present, need ages (fares, room occupancy) | Ages only, if kids mentioned |
 | Bags | Personal item + carry-on, no checked bag | No. Add bag fees to the fare if the user mentions checked bags |
 | Cabin / stops | Economy, any stops | No |
-| Currency | The user's currency (from their budget symbol / locale) | No |
+| Currency | Saved `currency`, else the user's currency (from their budget symbol / locale). Pass it to `links.py --currency` | No |
 
 ## Fast paths
 
@@ -39,6 +39,8 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 | Shorthand: `PHX → SAN, Jan 15-17, 2p, $500, drive, hotel, no car` | Parse it all; ask nothing |
 | No destination: "anywhere", "somewhere warm", "where can I go for $400" | Anywhere mode (`SKILL.md`): `links.py explore`, show 3 places |
 | One part only: "just flights", "only a hotel" | Skip the rest; same format |
+| "remember I fly from PHX, 2 of us, hotels, no car" / "my defaults: ..." | `scripts/prefs.py set home=PHX people=2 lodging=hotel car=no`. Reply `Saved: ...` in one line |
+| Saved defaults exist | Use them instead of asking. What the user types now always wins |
 
 ## Rules
 
