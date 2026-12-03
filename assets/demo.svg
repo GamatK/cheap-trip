@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-label="cheap-trip example: Los Angeles to San Diego, 2 people, $500. Answer lists drive, stay, activity and total of $340.">
+  <style>
+    .bg { fill: #0f1419; }
+    .card { fill: #171d24; stroke: #2a323c; }
+    .user { fill: #2b5fd9; }
+    .t { font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #e6e9ed; }
+    .b { font-weight: 700; }
+    .dim { fill: #8b96a3; }
+    .link { fill: #6cb0ff; }
+    .ok { fill: #5fd38d; }
+    .small { font-size: 12px; }
+  </style>
+  <rect class="bg" width="760" height="430" rx="14"/>
+
+  <rect class="user" x="290" y="24" width="446" height="40" rx="12"/>
+  <text class="t" x="308" y="49" fill="#fff">LA → San Diego, Jan 15–17, 2 people, $500, driving</text>
+
+  <rect class="card" x="24" y="84" width="712" height="296" rx="12"/>
+  <text class="t b" x="46" y="118">San Diego · Jan 15–17 · 2 people · $500</text>
+
+  <text class="t" x="46" y="154">🚙  Drive — ~$46 · 2 h 8 m · 120 mi · <tspan class="link">route</tspan></text>
+
+  <text class="t" x="46" y="190">🏨  Stay — <tspan class="link">California Dreams Hostel, Ocean Beach</tspan></text>
+  <text class="t dim" x="76" y="214">$110/night · private double · 8.1</text>
+
+  <text class="t" x="46" y="250">🚗  Car — not needed, own car</text>
+
+  <text class="t" x="46" y="286">🎟  Do — <tspan class="link">Harbor cruise</tspan> $37</text>
+
+  <line x1="46" y1="306" x2="714" y2="306" stroke="#2a323c"/>
+  <text class="t b" x="46" y="336">Total ≈ $340 / $500 <tspan class="ok" font-weight="400">· $170 each · $160 left for food</tspan></text>
+  <text class="t dim" x="46" y="362">Checked Dec 3 · book the stay first</text>
+
+  <text class="t dim small" x="24" y="410">Real run, prices read live on Dec 3, 2026. Gas is an estimate; the room price is before taxes.</text>
+</svg>

@@ -65,6 +65,8 @@ Budget-carrier "city" airports can be 60–100+ km out (BVA, SEN, HHN, NYO, SWF)
 - Seats: assume free random seating. Add seat fees only if the user needs to sit together (e.g. kids) and the airline charges for it.
 - Airport transfer into the city (train, bus, rideshare, parking at origin) counts toward the cap. Search the real fare; a cheap flight to a far airport can lose.
 - Use Google Flights' bag filter where available to price with a carry-on included.
+- Fare far above the budget split: check for a holiday, school break or big event on those dates (Google Flights price graph / date grid). Offer the nearest cheaper dates with their price.
+- Book-first rule: fares move faster than room rates, so the answer tells the user to book the flight first. In the US, airline-direct bookings made 7+ days before departure can be cancelled free within 24 hours; mention it only if the user hesitates.
 
 ## 4. Pick rules
 
@@ -99,7 +101,7 @@ Try in this order, stop at the first that fits:
 1. Alternate airports + bag-free packing.
 2. Shift dates ±1–3 days (ask first if dates were given as fixed).
 3. Drive: if under roughly 6–7 h one way, go to `drive.md`. With 3+ people driving usually wins well beyond that.
-4. Bus / train:
+4. Bus / train (`python3 scripts/links.py ground --from A --to B --depart D` gives Rome2Rio and Wanderu links):
 
 | Region | Check |
 |---|---|

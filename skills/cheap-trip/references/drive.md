@@ -84,6 +84,12 @@ A cheaper room plus paid parking can lose to a pricier room with free parking. C
 
 Offer as a third option when cheaper than both flying and driving, or when the user has no car.
 
+```
+python3 scripts/links.py ground --from "Los Angeles, CA" --to "San Diego, CA" --depart 2027-01-15
+```
+
+Returns `rome2rio` (every mode and operator for the route, worldwide) and `wanderu` (bus and train prices for the date; US, Canada, Europe). Read fares live; then confirm on the operator's own site from the table.
+
 | Region | Check |
 |---|---|
 | USA | Amtrak, FlixBus, Greyhound, Megabus; search aggregator: Wanderu |

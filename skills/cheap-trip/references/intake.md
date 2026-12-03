@@ -13,7 +13,8 @@ Goal: get to searching fast. Parse first, assume defaults, ask at most once.
 | Budget | none | Yes, always. Never invent a budget |
 | Budget scope | **Total for the whole group** | Only if people >= 2 and wording is ambiguous ("$500 each?") |
 
-Budget is a hard cap on everything: transport, stay, car, activities, taxes, fees.
+Budget is a hard cap on everything: transport, stay, car, activities, getting around, taxes, fees.
+Food comes out of what is left; the answer shows that amount (`left for food`). User says the budget excludes food -> run `budget.py` with `--food no`.
 "Per person" -> multiply by people and work with the total.
 
 ## Optional fields
@@ -29,6 +30,15 @@ Budget is a hard cap on everything: transport, stay, car, activities, taxes, fee
 | Bags | Personal item + carry-on, no checked bag | No. Add bag fees to the fare if the user mentions checked bags |
 | Cabin / stops | Economy, any stops | No |
 | Currency | The user's currency (from their budget symbol / locale) | No |
+
+## Fast paths
+
+| User sends | Do |
+|---|---|
+| Nothing usable ("plan a trip", bare `/trip`) | Reply with exactly: `Where, when, how many people, total budget? e.g. "Miami, Mar 12–15, 2 people, $500, from Chicago"` |
+| Shorthand: `PHX → SAN, Jan 15-17, 2p, $500, drive, hotel, no car` | Parse it all; ask nothing |
+| No destination: "anywhere", "somewhere warm", "where can I go for $400" | Anywhere mode (`SKILL.md`): `links.py explore`, show 3 places |
+| One part only: "just flights", "only a hotel" | Skip the rest; same format |
 
 ## Rules
 
@@ -47,7 +57,7 @@ Budget is a hard cap on everything: transport, stay, car, activities, taxes, fee
 
 | When | Question | Options |
 |---|---|---|
-| No destination | Where to? | free text |
+| No destination | Where to? | free text / Anywhere cheap |
 | No origin | Leaving from? | free text |
 | No dates | When? | Specific dates / Cheapest dates next month / Flexible weekend |
 | No budget | Total budget? | free text |
@@ -84,7 +94,7 @@ Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
 | Budget obviously too low | Don't refuse. Search anyway, then one line: `$500 won't cover it. Cheapest found: ~$740.` Then show that plan and the biggest cut available (drive instead of fly, fewer nights, closer city, other dates) |
 | Too low, no live prices | Don't quote a minimum. Say `Likely tight — check price` and give links |
 | Budget in another currency | Keep the user's currency throughout |
-| Vague destination ("somewhere warm") | Pick 3 cheapest-to-reach candidates from the origin, treat as 3 options |
+| Vague destination ("somewhere warm") | Anywhere mode: `links.py explore --from ORIGIN`, 3 cheapest-to-reach candidates that match |
 | Dates in the past / impossible | Assume next occurrence; state it |
 
 ## Trip brief (fill internally before searching; never show unless asked)
@@ -99,7 +109,7 @@ Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
   "flexible_dates": false,
   "one_way": false,
   "people": {"adults": 2, "kids_ages": []},
-  "budget": {"total": 500, "currency": "USD", "as_given": "total"},
+  "budget": {"total": 500, "currency": "USD", "as_given": "total", "includes_food": true},
   "transport": "fly | drive | none | compare",
   "lodging": "hotel | airbnb | cheapest",
   "car": "yes | no",

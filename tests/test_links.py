@@ -155,6 +155,39 @@ class LinksTest(unittest.TestCase):
         for link in r:
             self.assertIn("Miami%2C%20FL", link["url"], link["site"])
 
+    def test_ground(self):
+        r = links.build("ground", origin="Los Angeles, CA", dest="San Diego, CA", depart=CIN)
+        self.assertEqual(sites(r), ["rome2rio", "wanderu"])
+        self.assertValid(r)
+        u = by_site(r)
+        self.assertEqual(u["rome2rio"], "https://www.rome2rio.com/map/Los-Angeles-California/San-Diego-California")
+        self.assertEqual(u["wanderu"], "https://www.wanderu.com/en-us/depart/"
+                         "Los%20Angeles%2C%20CA%2C%20USA/San%20Diego%2C%20CA%2C%20USA/2027-01-10/")
+        # no date -> Wanderu (needs one) is left out; non-US names pass through
+        r = links.build("ground", origin="München", dest="São Paulo, Brazil")
+        self.assertEqual(sites(r), ["rome2rio"])
+        self.assertValid(r)
+        self.assertIn("M%C3%BCnchen/S%C3%A3o-Paulo-Brazil", r[0]["url"])
+
+    def test_explore(self):
+        r = links.build("explore", origin="PHX", depart=CIN, return_date=COUT, adults=2)
+        self.assertEqual(sites(r), ["google_explore", "kayak_explore", "skyscanner_everywhere"])
+        self.assertValid(r)
+        u = by_site(r)
+        q = parse_qs(urlsplit(u["google_explore"]).query)["q"][0]
+        self.assertEqual(q, "Flights from PHX January 10 to January 15 2027")
+        self.assertEqual(u["kayak_explore"], "https://www.kayak.com/explore/PHX-anywhere/20270110,20270115")
+        self.assertEqual(u["skyscanner_everywhere"],
+                         "https://www.skyscanner.com/transport/flights-from/phx/270110/270115/?adultsv2=2")
+        # city name, no dates -> Google only
+        r = links.build("explore", origin="Phoenix")
+        self.assertEqual(sites(r), ["google_explore"])
+        self.assertValid(r)
+        with self.assertRaises(ValueError):
+            links.build("explore", origin="PHX", return_date=COUT)
+        with self.assertRaises(ValueError):
+            links.build("explore", origin="PHX", depart=COUT, return_date=CIN)
+
     def test_drive(self):
         r = links.build("drive", origin="Austin, TX", dest="München")
         self.assertEqual(sites(r), ["google_maps"])
@@ -218,6 +251,8 @@ class LinksTest(unittest.TestCase):
             "cars": ["--city", "Miami, FL", "--pickup", CIN, "--dropoff", COUT],
             "activities": ["--city", "München"],
             "drive": ["--from", "Austin, TX", "--to", "Houston, TX"],
+            "ground": ["--from", "Austin, TX", "--to", "Houston, TX", "--depart", CIN],
+            "explore": ["--from", "PHX", "--depart", CIN, "--return", COUT],
         }
         expected = {
             "flights": ["google_flights", "kayak", "skyscanner"],
@@ -226,6 +261,8 @@ class LinksTest(unittest.TestCase):
             "cars": ["kayak", "expedia", "turo"],
             "activities": ["groupon", "tripadvisor", "viator", "getyourguide"],
             "drive": ["google_maps"],
+            "ground": ["rome2rio", "wanderu"],
+            "explore": ["google_explore", "kayak_explore", "skyscanner_everywhere"],
         }
         for kind, argv in cases.items():
             p = run(kind, *argv)

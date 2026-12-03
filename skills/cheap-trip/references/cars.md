@@ -89,7 +89,23 @@ Check before recommending. Ask only if unknown and it changes the answer.
 | Cross-border / ferries | Often banned or surcharged. Check the rental terms if the route crosses a border. |
 | Local access rules | Low-emission or restricted-traffic zones, vignettes, winter-tyre rules. Check when driving into European city centres or mountain areas. |
 
-## 6. Pick rules and output
+## 6. No car: getting around
+
+Price it; it counts toward the cap and gets its own line.
+
+| Cost | How to price (live) |
+|---|---|
+| Airport to stay, both ways | Official transit or airport site for the train/bus fare. Compare with one rideshare estimate when 3+ people share it |
+| Local transit | Transit agency site. Day or multi-day pass vs pay-per-ride: `rides per day × fare × days` against the pass price. Buy the pass only if it wins |
+| Rideshare gaps | Late nights, places transit misses. Count the planned rides only |
+| Free | Walking, free trolleys/shuttles, hotel shuttle. Check they run on the trip days |
+
+- Multiply fares by people. Kids' fares differ; check.
+- Bike/scooter share: only if the user asked.
+- Line: `🚇 Around — ~$34 · [3-day pass ×2](url)`. No live fare: `🚇 Around — check price · [transit fares](url)`.
+- Everything walkable from the stay and the airport ride is the only cost: put that one fare on the line.
+
+## 7. Pick rules and output
 
 Line shape (see `output.md`):
 

@@ -1,44 +1,23 @@
 # cheap-trip
 
-A Claude skill. Tell it where, when, how many people, and your budget. It finds the trip.
+**Tell Claude your budget. Get the whole trip back as links.**
 
-```
-You:    Miami, Mar 12–15, 2 people, everything under $500
-Claude: Fly or drive? · Hotel or Airbnb? · Rent a car?
-You:    fly, hotel, no car
-```
+Flights or drive, hotel or Airbnb, car or no car, things to do. One total, fees included. Three picks per category, no essays.
 
-```
-**Miami · Mar 12–15 · 2 people · $500**
-✈️ Flight — $142 · [Spirit nonstop](…)
-🏨 Stay — pick 1
-1. [Hotel A](…) — $89/night · South Beach · 8.6
-2. [Hotel B](…) — $94/night · South Beach · 8.9
-3. [Hotel C](…) — $101/night · Mid-Beach · 9.1
-🚗 Car — not needed, walkable
-🎟 Do — [Thing](…) $20 · [Thing](…) free
-**Total ≈ $478 / $500**
-```
+![Example answer: LA to San Diego, 2 people, $500. Drive $46, stay $110 a night, harbor cruise $37, total $340.](assets/demo.svg)
 
-*(example layout — real answers use live prices)*
-
-## What it covers
-
-| | Sources it checks |
-|---|---|
-| ✈️ Flights | Google Flights, Kayak, Skyscanner |
-| 🚗 Drive instead | Google Maps, live gas + tolls + parking |
-| 🏨 Hotels | Booking, Google Hotels, Hotels.com, Expedia, Kayak |
-| 🏠 Rentals | Airbnb, Vrbo |
-| 🚙 Cars | Turo, Kayak, Expedia |
-| 🎟 Activities | Groupon, TripAdvisor, Viator, GetYourGuide |
-
-- One budget for everything, fees included.
-- 3 options per category, cheapest found first.
-- No car? It picks a walkable area close to the sights.
-- Any city, USA or abroad.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/GamatK/cheap-trip?style=social)](https://github.com/GamatK/cheap-trip/stargazers)
 
 ## Install
+
+**Claude app** (web, desktop, phone)
+
+1. Download **[cheap-trip.zip](https://github.com/GamatK/cheap-trip/releases/latest/download/cheap-trip.zip)**
+2. In Claude: **Customize → Skills → + → Create skill → Upload a skill**, pick the zip
+3. Turn on **web search** in the chat, so it can read live prices
+
+Skills need "Code execution and file creation" switched on under Settings → Capabilities. Menu names can differ by app version and plan.
 
 **Claude Code**
 
@@ -47,29 +26,79 @@ You:    fly, hotel, no car
 /plugin install cheap-trip@cheap-trip
 ```
 
-Then: `/trip Miami Mar 12-15, 2 people, under $500` — or just ask in plain words.
+## Say this
 
-**Claude app (claude.ai / desktop)**
+| You want | Type |
+|---|---|
+| A whole trip | `Miami, Mar 12–15, 2 people, $500, from Chicago` |
+| A road trip | `LA → San Diego, Jan 15–17, 2 people, $500, driving` |
+| No idea where | `Where can I go from Phoenix for $400, Mar 12–15?` |
+| One thing only | `Just a hotel in Lisbon, May 3–7, under $90 a night` |
 
-1. Download this repo as a ZIP.
-2. Zip the `skills/cheap-trip` folder.
-3. Settings → Capabilities → Skills → upload it.
+It asks what it must, once: fly or drive, hotel or Airbnb, car or not, where to stay. Say `just pick` to skip the questions.
 
-## Good to know
+In Claude Code you can also start with `/trip`.
 
-- Prices are live only when Claude has web search or a browser on. Without it you get the search links to check yourself.
-- "Cheapest found" — not a guarantee. Prices move.
-- It never books or pays. Links only.
+## Then change it with one word
 
-## Layout
+| Say | It does |
+|---|---|
+| `cheaper` | Swaps the biggest cost down |
+| `nicer` | Spends what's left on a better stay |
+| `closer` | Moves the stay nearer the sights |
+| `+1 night` | Re-prices for a longer stay |
+| `no car` | Drops the car, picks a walkable area |
+| `swap 2` | Replaces option 2 |
+| `days` | Adds a day-by-day plan |
+| `why 1` | One line on why that pick |
+
+## What it checks
+
+| | Sites |
+|---|---|
+| ✈️ Flights | Google Flights, Kayak, Skyscanner |
+| 🚙 Drive | Google Maps, live gas and tolls |
+| 🚆 Bus and train | Rome2Rio, Wanderu |
+| 🏨 Hotels | Booking, Google Hotels, Hotels.com, Expedia, Kayak |
+| 🏠 Rentals | Airbnb, Vrbo |
+| 🚗 Cars | Turo, Kayak, Expedia |
+| 🎟 Things to do | TripAdvisor, Viator, GetYourGuide, Groupon |
+
+## What makes it different
+
+- **One number.** Your budget covers everything: bags, resort fees, cleaning fees, parking, airport rides. It shows what's left for food.
+- **Tells you early.** If flights alone break the budget, it says so first and offers two priced ways out.
+- **No car, no problem.** Flying without a car? It picks an area you can walk, close to what you came to see.
+- **No made-up prices.** A price shows only if it was read live. Otherwise you get the link, marked "check price".
+- **Any city.** USA or abroad.
+
+## Honest limits
+
+- It finds and links. It never books or pays.
+- "Cheapest found", not guaranteed cheapest. It can only compare pages it could read, and prices move.
+- Without web search you get pre-filled search links instead of prices.
+- Groupon and some other sites block automated reading. You get the link to check yourself.
+- Travel sites change their URLs. If a link opens the wrong page, [tell me](https://github.com/GamatK/cheap-trip/issues/new/choose).
+
+## A real run
+
+[Los Angeles → San Diego, $340 of $500](examples/san-diego-road-trip.md), with where every number came from.
+
+## Help make it better
+
+- ⭐ Star it if it saved you money.
+- A link broke or a plan was bad? [Open an issue](https://github.com/GamatK/cheap-trip/issues/new/choose).
+- Ran a trip? Add it to [examples/](examples). See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Inside
 
 ```
 skills/cheap-trip/
-  SKILL.md          workflow
-  references/       intake, flights, drive, lodging, where-to-stay, cars, activities, output
-  scripts/links.py  builds search links for every site
-  scripts/budget.py splits the budget across categories
-tests/              python3 -m unittest discover -s tests
+  SKILL.md           the workflow
+  references/        intake, flights, drive, lodging, where-to-stay, cars, activities, output, links
+  scripts/links.py   builds the search link for every site
+  scripts/budget.py  splits the budget across categories
+tests/               python3 -m unittest discover -s tests
 ```
 
 MIT

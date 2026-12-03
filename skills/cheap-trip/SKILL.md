@@ -1,6 +1,6 @@
 ---
 name: cheap-trip
-description: Plan the cheapest trip that fits a total budget - use when the user asks for a trip, vacation, weekend getaway, cheap flights, a hotel or Airbnb, a rental car or Turo, a road trip or driving plan, things to do (Groupon, TripAdvisor, Viator), or says "under $X" / "on a budget" for any city in the USA or the world.
+description: Plan the cheapest trip that fits a total budget - use when the user asks for a trip, vacation, weekend getaway, cheap flights, a hotel or Airbnb, a rental car or Turo, a road trip, bus or train, things to do (Groupon, TripAdvisor, Viator), "where can I go for $X", or says "under $X" / "on a budget" for any city in the USA or the world.
 ---
 
 # cheap-trip
@@ -11,19 +11,22 @@ Paths below are relative to this skill folder.
 
 ## Workflow
 
-1. **Intake.** Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. Never ask twice; "just pick" means use defaults.
+1. **Intake.** Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. Never ask twice; "just pick" means use defaults. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
 2. **Split the budget.**
    `python3 scripts/budget.py --total N --people N --nights N --transport fly|drive|none --car yes|no`
-   Use `split` as starting targets, not fixed limits. Only the total is fixed.
-3. **Fly or drive.** Read `references/drive.md`. Driving: plan it there. Flying: read `references/flights.md`. If the choice flips, rerun `budget.py`.
-4. **Car and area.** Read `references/cars.md` to decide car vs no car. Read `references/where-to-stay.md` to pick the area. Decide together: a cheap stay far out that forces a car is not cheap.
-5. **Lodging.** Read `references/lodging.md`. Hotel and Airbnb/Vrbo, compared on the all-in total for the stay.
-6. **Activities.** Read `references/activities.md`. Free first, then deals.
-7. **Links and live prices.** Build search links with `scripts/links.py` (commands below). Then get real prices with whatever live tool the session has: web search, web fetch, or a browser. Open the links, read the prices. No live tool: give the links marked `check price`.
-8. **Check the cap.** Add everything including taxes and fees. Over budget: swap down the biggest line first (stay, then transport, then car, then activities) and re-add. Still over: follow "Budget can't be met" in `references/output.md`.
-9. **Answer.** Read `references/output.md` and follow its template exactly.
+   `split` is a starting target; only the total is fixed. Act on `notes` (table below).
+3. **Price the biggest cost first.** Get the live transport price before anything else (`references/drive.md`; flying: `references/flights.md`). If transport alone is over ~60% of the total, stop and use the fail-fast answer in `references/output.md`. Do not build a full plan that cannot fit.
+4. **Fly, drive, or bus/train.** Compare the real totals. Rerun `budget.py` with `--spent-transport X`.
+5. **Car and area.** `references/cars.md` decides car vs no car. `references/where-to-stay.md` picks the area. Decide together: a cheap stay far out that forces a car is not cheap.
+6. **Lodging.** `references/lodging.md`. Hotel and Airbnb/Vrbo, compared on the all-in total for the stay.
+7. **Getting around.** No car: price the airport transfer and local transit ("No car: getting around" in `references/cars.md`).
+8. **Activities.** `references/activities.md`. Free first, then deals.
+9. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `split.food`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Budget can't be met" in `references/output.md`.
+10. **Answer.** Read `references/output.md` and follow its template exactly.
 
-## Link commands
+Live prices: open the `links.py` URLs with whatever live tool the session has (web search, web fetch, browser) and read the prices. No live tool: give the links marked `check price`.
+
+## Links
 
 ```
 python3 scripts/links.py flights --from ORIGIN --to DEST --depart YYYY-MM-DD --return YYYY-MM-DD --adults N
@@ -32,6 +35,8 @@ python3 scripts/links.py airbnb --city C --checkin D --checkout D --adults N [--
 python3 scripts/links.py cars --city C --pickup D --dropoff D
 python3 scripts/links.py activities --city C
 python3 scripts/links.py drive --from A --to B
+python3 scripts/links.py ground --from A --to B [--depart D]
+python3 scripts/links.py explore --from ORIGIN [--depart D --return D] [--adults N]
 ```
 
 Output: `{"kind": "...", "links": [{"site": "...", "url": "..."}]}`
@@ -44,21 +49,59 @@ Output: `{"kind": "...", "links": [{"site": "...", "url": "..."}]}`
 | cars | kayak, expedia, turo |
 | activities | groupon, tripadvisor, viator, getyourguide |
 | drive | google_maps |
+| ground | rome2rio, wanderu (bus and train) |
+| explore | google_explore, kayak_explore, skyscanner_everywhere |
 
-Pass `lodging_per_night` from `budget.py` as `--max-price`. Pass IATA airport codes to `flights` when known (city names only pre-fill Google Flights). Rerun `budget.py` with `--spent-transport/--spent-lodging/--spent-car/--spent-activities X` as real prices come in; `over_by` > 0 means over the cap. No Python available: build the search URLs by hand for the same sites.
+- Pass IATA airport codes to `flights` and `explore` when known (city names only pre-fill Google).
+- Pass `lodging_per_night` as `--max-price`.
+- Cannot run Python: build the same URLs by hand from `references/links.md`.
+
+## budget.py notes
+
+| Note | Do |
+|---|---|
+| `fly_per_person_low` | Flying will likely eat the budget. Price drive and bus/train before flights |
+| `lodging_per_night_low` | Hotels will not fit. Go to hostel private rooms, private rooms in rentals, or a cheaper area |
+| `nights_zero_daytrip` | Skip lodging |
+| `over_budget` / `over_by` > 0 | Locked prices already exceed the cap. Swap down or use "Budget can't be met" |
+
+## Anywhere mode
+
+Destination not chosen ("where can I go for $400 from Phoenix?").
+
+1. `links.py explore`. Read the cheapest destinations live. Add drivable places within ~5 h.
+2. Keep places where transport is under ~40% of the budget.
+3. Show 3, one line each, in the format in `references/output.md`. The user picks; then run the normal workflow.
+
+## Tweaks
+
+After an answer the user may send one word. Redo only that part; reply with only the changed lines and the new total.
+
+| User says | Do |
+|---|---|
+| `cheaper` | Swap the biggest line down one step |
+| `nicer` | Spend what is left on the stay first (rating, location) |
+| `closer` | Move the stay nearer the sights; show the price change |
+| `+1 night` / `-1 night` | Re-price stay, car, transport dates |
+| `car` / `no car` | Flip the car decision; re-check the area |
+| `hotel` / `airbnb` / `hostel` | Switch lodging type |
+| `swap 2` | Replace option 2 with the next best |
+| `days` | Add the day-by-day plan (`references/output.md`) |
+| `why 1` | One line: why that pick |
 
 ## Reference files
 
 | File | Read when |
 |---|---|
 | `references/intake.md` | Always, first. What to ask, what to assume |
-| `references/drive.md` | Always, to decide fly vs drive; road trip costs and stops |
+| `references/drive.md` | Always, to decide fly vs drive; road trip, bus and train |
 | `references/flights.md` | Flying |
-| `references/cars.md` | Always, to decide car vs no car; rental vs Turo |
+| `references/cars.md` | Always: car vs no car, rental vs Turo, getting around without one |
 | `references/where-to-stay.md` | Always, before lodging: which area |
 | `references/lodging.md` | Always: hotel vs Airbnb, fees |
 | `references/activities.md` | Always, unless the user wants no activities |
 | `references/output.md` | Always, last. The answer format |
+| `references/links.md` | Only when Python cannot run |
 
 ## Honesty rules
 
@@ -66,11 +109,13 @@ Pass `lodging_per_night` from `budget.py` as `--max-price`. Pass IATA airport co
 |---|---|
 | No invented prices | A price appears only if a live search or page in this session showed it |
 | No live tool | Give the search link and write `check price`. No estimate dressed as a price |
-| Estimates are marked | Gas, tolls, food, parking computed by you get `~` |
+| Estimates are marked | Gas, tolls, transit, parking computed by you get `~` |
 | "Cheapest found" | Never "cheapest", "best price" or "guaranteed" |
-| Hard cap | Total includes taxes, resort fees, cleaning fees, baggage, parking, tolls, gas. Never present an over-budget plan as fitting |
+| Hard cap | Total includes taxes, resort fees, cleaning fees, baggage, parking, tolls, gas, airport transfers. Never present an over-budget plan as fitting |
+| Odd prices | A price 2x the split or more usually means a holiday or event on those dates. Check, and offer the nearest cheaper dates |
 | Links only | Never book, reserve, pay, sign in or enter traveler details |
-| Prices move | The user confirms the price on the linked page; do not promise it holds |
+| Bot checks | A site that shows a CAPTCHA or bot check gets a `check price` link. Never try to get past it |
+| Prices move | Say the date the prices were checked. The user confirms on the linked page |
 | Real links | Link the page you read, or a `links.py` search URL. Never guess a listing URL |
 
 ## Scope

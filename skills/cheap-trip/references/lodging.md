@@ -75,6 +75,8 @@ Fee amount not visible in the results -> read it from the booking page. Still un
 
 The all-in /night must be <= `lodging_per_night`. No exceptions without telling the user.
 
+Rates 2x the split or more across the whole area: an event or holiday is likely. Search "<city> events <dates>", then offer the nearest dates where rates drop, with the price.
+
 ## 4. Quality floor
 
 | Check | Default minimum |

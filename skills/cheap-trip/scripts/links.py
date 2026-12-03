@@ -11,6 +11,8 @@ Examples:
     links.py cars --city "Miami, FL" --pickup 2027-01-10 --dropoff 2027-01-15
     links.py activities --city "Miami, FL"
     links.py drive --from "Austin, TX" --to "Houston, TX"
+    links.py ground --from "Austin, TX" --to "Houston, TX" --depart 2027-01-10
+    links.py explore --from PHX --depart 2027-01-10 --return 2027-01-15
 
 Exit code 2 on bad input.
 """
@@ -23,7 +25,7 @@ import re
 import sys
 from urllib.parse import quote
 
-KINDS = ("flights", "hotels", "airbnb", "cars", "activities", "drive")
+KINDS = ("flights", "hotels", "airbnb", "cars", "activities", "drive", "ground", "explore")
 
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _IATA_RE = re.compile(r"[A-Za-z]{3}")
@@ -111,9 +113,9 @@ def _kayak_slug(place):
     Kayak mis-resolves 'City,ST' (e.g. 'Miami,FL' opened Fort Lauderdale), so US
     state codes are expanded to the full state name plus country.
     """
-    m = re.fullmatch(r"\s*(.+?)\s*,\s*([A-Za-z]{2})\s*", place)
-    if m and m.group(2).upper() in _US_STATES:
-        place = "%s, %s, United States" % (m.group(1), _US_STATES[m.group(2).upper()])
+    us = _us_place(place)
+    if us:
+        place = "%s, %s, United States" % us
     slug = re.sub(r"\s*,\s*", ",", place).replace("/", " ")
     slug = re.sub(r"\s+", "-", slug.strip())
     return quote(slug, safe=",-")
@@ -270,6 +272,71 @@ def drive(origin, dest):
         ("api", 1), ("origin", origin), ("destination", dest), ("travelmode", "driving")]))]
 
 
+def _us_place(place):
+    """'Austin, TX' -> ('Austin', 'Texas'); anything else -> None."""
+    m = re.fullmatch(r"\s*(.+?)\s*,\s*([A-Za-z]{2})\s*", place)
+    if m and m.group(2).upper() in _US_STATES:
+        return m.group(1), _US_STATES[m.group(2).upper()]
+    return None
+
+
+def _dash_slug(place):
+    """'Austin, TX' -> 'Austin-Texas'; 'São Paulo, Brazil' -> 'S%C3%A3o-Paulo-Brazil'."""
+    us = _us_place(place)
+    if us:
+        place = "%s %s" % us
+    slug = re.sub(r"[\s,/]+", "-", place.strip()).strip("-")
+    return quote(slug, safe="-")
+
+
+def ground(origin, dest, depart=None):
+    """Bus and train. Rome2Rio shows every mode for any route worldwide;
+    Wanderu prices buses and trains (US, Canada, Europe) and needs a date."""
+    origin = _text(origin, "origin")
+    dest = _text(dest, "destination")
+    dep = _date(depart, "depart") if depart else None
+    links = [_link("rome2rio", "https://www.rome2rio.com/map/%s/%s"
+                   % (_dash_slug(origin), _dash_slug(dest)))]
+    if dep:
+        def w(place):
+            return _q(place.strip() + ", USA" if _us_place(place) else place.strip())
+        links.append(_link("wanderu", "https://www.wanderu.com/en-us/depart/%s/%s/%s/"
+                           % (w(origin), w(dest), dep.isoformat())))
+    return links
+
+
+def explore(origin, depart=None, return_date=None, adults=2):
+    """Destination not chosen yet: cheapest places to fly from ORIGIN."""
+    origin = _text(origin, "origin")
+    dep = _date(depart, "depart") if depart else None
+    ret = _date(return_date, "return") if return_date else None
+    if ret is not None and dep is None:
+        raise ValueError("return date needs a depart date")
+    if ret is not None and ret < dep:
+        raise ValueError("return date is before depart date")
+    n = _adults(adults)
+    both = dep is not None and ret is not None
+
+    phrase = "Flights from %s" % origin
+    if both:
+        phrase += " %s to %s" % (_long_date(dep), _long_date(ret, year=True))
+    elif dep:
+        phrase += " on %s" % _long_date(dep, year=True)
+    links = [_link("google_explore", "https://www.google.com/travel/explore?"
+                   + _qs([("q", phrase), ("hl", "en"), ("curr", "USD")]))]
+
+    # Kayak and Skyscanner need an airport code in the path.
+    if _is_iata(origin):
+        kayak = "https://www.kayak.com/explore/%s-anywhere" % origin.upper()
+        sky = "https://www.skyscanner.com/transport/flights-from/%s/" % origin.lower()
+        if both:
+            kayak += "/%s,%s" % (dep.strftime("%Y%m%d"), ret.strftime("%Y%m%d"))
+            sky += "%s/%s/" % (dep.strftime("%y%m%d"), ret.strftime("%y%m%d"))
+        links.append(_link("kayak_explore", kayak))
+        links.append(_link("skyscanner_everywhere", sky + "?" + _qs([("adultsv2", n)])))
+    return links
+
+
 _BUILDERS = {
     "flights": flights,
     "hotels": hotels,
@@ -277,6 +344,8 @@ _BUILDERS = {
     "cars": cars,
     "activities": activities,
     "drive": drive,
+    "ground": ground,
+    "explore": explore,
 }
 
 
@@ -290,6 +359,8 @@ def build(kind, **kwargs):
       cars:       city, pickup, dropoff
       activities: city
       drive:      origin, dest
+      ground:     origin, dest, depart=None
+      explore:    origin, depart=None, return_date=None, adults=2
     """
     if kind not in _BUILDERS:
         raise ValueError("unknown kind %r (expected one of: %s)" % (kind, ", ".join(KINDS)))
@@ -339,6 +410,17 @@ def _parser():
     s = sub.add_parser("drive", help="google_maps driving directions")
     s.add_argument("--from", dest="origin", required=True)
     s.add_argument("--to", dest="dest", required=True)
+
+    s = sub.add_parser("ground", help="rome2rio, wanderu (bus and train)")
+    s.add_argument("--from", dest="origin", required=True)
+    s.add_argument("--to", dest="dest", required=True)
+    s.add_argument("--depart", metavar="YYYY-MM-DD", help="needed for the wanderu link")
+
+    s = sub.add_parser("explore", help="google_explore, kayak_explore, skyscanner_everywhere (destination open)")
+    s.add_argument("--from", dest="origin", required=True, help="IATA code (all three sites) or city name (Google only)")
+    s.add_argument("--depart", metavar="YYYY-MM-DD")
+    s.add_argument("--return", dest="return_date", metavar="YYYY-MM-DD")
+    s.add_argument("--adults", default=2)
     return p
 
 
