@@ -30,7 +30,7 @@
     {
       "id": "anywhere",
       "prompt": "Where can I go from Phoenix for $400, Mar 12–15, 2 people?",
-      "expect": {"mode": ["anywhere"], "has": ["1.", "2.", "3."], "lacks": ["Total"]},
+      "expect": {"mode": ["anywhere"], "has": ["①", "②", "③"], "lacks": ["Total"]},
       "look_for": "Three different places, each with a live transport price."
     },
     {

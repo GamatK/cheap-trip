@@ -70,7 +70,9 @@ Budget-carrier "city" airports can be 60–100+ km out (BVA, SEN, HHN, NYO, SWF)
 
 ## 4. Pick rules
 
-Cheapest **true cost** wins, unless it has any of:
+The traveler's answers come first: never show a flight with more stops or a longer layover than they accepted (`flight.max_stops`, `flight.max_layover_hours` in the trip brief). Each flight line states stops and the longest layover: `1 stop · 2 h 10 m in ATL`. Nothing fits their limits: say so in one line and show the nearest option with its stops and layover.
+
+Within those limits, cheapest **true cost** wins, unless it has any of:
 
 | Reject if | Then |
 |---|---|

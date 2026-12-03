@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 — 2026-12-03
+
+From the first real run in the Claude app:
+- **Asks instead of assuming.** People, hotel or Airbnb, car, where to stay, and for flights nonstop or stops and the longest layover. All in one batch. `just pick` skips them.
+- **Layout fix.** Options now use ① ② ③; "1. 2. 3." lists swallowed the lines after them.
+- **No dorm beds** unless you asked for a hostel. The checker rejects them.
+- Flight lines state stops and layover time. `remember` can store your stop and layover limits.
+
 ## 0.4.0 — 2026-12-03
 
 - **Live price feeds, free.** Uses Kiwi.com's flight feed and trivago's hotel feed when connected: priced results in seconds, no key. The Claude Code plugin connects both (`.mcp.json`); in the Claude app, add them as connectors.

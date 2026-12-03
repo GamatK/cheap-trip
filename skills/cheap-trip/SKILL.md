@@ -11,7 +11,7 @@ Paths below are relative to this skill folder.
 
 ## Workflow
 
-1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. Never ask twice; "just pick" means use defaults. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
+1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. People, hotel or Airbnb, car, stay area, and (when flying) stops and longest layover are never assumed: ask unless said, saved, or the user says "just pick". Never ask twice. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
 2. **Split the budget.**
    `python3 scripts/budget.py --total N --people N --nights N --transport fly|drive|none --car yes|no`
    `split` is a starting target; only the total is fixed. Act on `notes` (table below).

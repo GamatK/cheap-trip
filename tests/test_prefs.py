@@ -49,6 +49,9 @@ class PrefsTest(unittest.TestCase):
         self.assertEqual(saved, {"home": "PHX", "people": 2, "lodging": "hotel", "car": "no",
                                  "currency": "EUR", "mpg": 31.5, "stay_area": "near_sights"})
         # a later set merges, it does not replace
+        p = self.run_cli("set", "stops=0", "layover=3")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.run_cli("set", "stops=9").returncode, 2)
         self.run_cli("set", "people=4")
         saved = json.loads(self.run_cli("show").stdout)["prefs"]
         self.assertEqual(saved["people"], 4)

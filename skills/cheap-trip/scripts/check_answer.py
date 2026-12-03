@@ -83,7 +83,7 @@ def _nights_from_header(header, today=None):
     return None
 
 
-def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False):
+def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False, shared_ok=False):
     errors, warnings = [], []
     raw_lines = [l.rstrip() for l in text.replace("️", "").strip().splitlines()]
     lines = [l for l in raw_lines if l.strip()]
@@ -170,12 +170,18 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                         errors.append("%s line has a price but no link" % cat)
                     amounts[cat] = _line_amount(cat, body, prices, people, nights, warnings)
             continue
-        m = re.match(r"^(\d)\.\s+(.*)$", s)
+        m = re.match(r"^([\u2460-\u2464])\s*(.*)$", s)
+        legacy = re.match(r"^(\d)[.)]\s+(.*)$", s)
+        if legacy and not m and mode in ("plan", "anywhere"):
+            errors.append('options must start with \u2460 \u2461 \u2462, not "%s." (a numbered list breaks the layout)' % legacy.group(1))
+            m = legacy
         if m and mode in ("plan", "partial") and current:
-            n = int(m.group(1))
+            n = int(m.group(1)) if m.group(1) in "0123456789" else ord(m.group(1)) - 0x245F
             options[current] = max(options.get(current, 0), n)
             if TOKEN not in m.group(2):
                 errors.append("%s option %d has no link" % (current, n))
+            if current == "stay" and not shared_ok and re.search(r"\bdorm", m.group(2), re.I):
+                errors.append("stay option %d is a dorm bed (allowed only if the traveler asked for a hostel or shared room: --shared-ok)" % n)
             if n == 1:
                 option1[current] = m.group(2)
             continue
@@ -308,6 +314,7 @@ def main(argv=None):
     p.add_argument("--nights", type=int)
     p.add_argument("--budget", type=float)
     p.add_argument("--allow-example", action="store_true", help="accept example.com links (docs only)")
+    p.add_argument("--shared-ok", action="store_true", help="the traveler asked for a hostel or shared room")
     p.add_argument("--partial", action="store_true",
                    help="a tweak or recheck reply (changed lines only): skip the header and re-adding")
     args = p.parse_args(argv)
@@ -321,7 +328,7 @@ def main(argv=None):
         sys.stderr.write("check_answer.py: error: %s\n" % exc)
         return 2
     result = check(text, people=args.people, nights=args.nights, budget=args.budget,
-                   allow_example=args.allow_example, partial=args.partial)
+                   allow_example=args.allow_example, partial=args.partial, shared_ok=args.shared_ok)
     json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
     return 0 if result["ok"] else 1

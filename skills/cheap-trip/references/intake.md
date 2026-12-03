@@ -9,7 +9,7 @@ Goal: get to searching fast. Parse first, assume defaults, ask at most once.
 | Destination | none | Yes, always |
 | Origin | `home` from `scripts/prefs.py show`, then the user's known city (memory, earlier messages). Else none | Yes, if unknown and transport is not `none` |
 | Dates / nights | Have nights, no dates: cheapest window in the next 4-8 weeks. Have neither: none | Yes, if neither is given |
-| People | 1 adult | No. State the assumption |
+| People | none | Yes, always. Never assume the group size |
 | Budget | none | Yes, always. Never invent a budget |
 | Budget scope | **Total for the whole group** | Only if people >= 2 and wording is ambiguous ("$500 each?") |
 
@@ -22,13 +22,15 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 | Field | Default | Ask? |
 |---|---|---|
 | Fly or drive | Drive if <= 5 h (~300 mi / 480 km) one way, else fly. Check both when 5-8 h | Only when 5-8 h, or flying 3+ people on a route drivable in a day |
-| Hotel or Airbnb | Whichever is cheaper per night with fees. 1-2 people: hotel first. 5+: Airbnb first | Only if both are within ~10% |
-| Car | No car if flying to a walkable/transit city. Yes if the destination needs one (parks, rural, sprawl). Driving: own car | Only if it changes where to stay |
-| Stay location | Cheapest area that is safe and <= 30 min from the sights | Yes, when price gap between areas is large |
+| Hotel or Airbnb | none | Yes, always |
+| Car | Driving there: own car, no question. Otherwise none | Yes, always when not driving there |
+| Stay location | none | Yes, always |
 | Interests | Top free + cheapest well-rated activities | No |
 | Kids | None. If present, need ages (fares, room occupancy) | Ages only, if kids mentioned |
 | Bags | Personal item + carry-on, no checked bag | No. Add bag fees to the fare if the user mentions checked bags |
-| Cabin / stops | Economy, any stops | No |
+| Flight stops | none | Yes, always when flying: nonstop only or stops OK, and how many |
+| Longest layover | none | Yes, when stops are OK |
+| Cabin | Economy | No |
 | Currency | Saved `currency`, else the user's currency (from their budget symbol / locale). Pass it to `links.py --currency` | No |
 
 ## Fast paths
@@ -45,12 +47,12 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 ## Rules
 
 1. Parse the first message completely before asking anything. Use earlier conversation and memory too.
-2. Ask only what is missing **and** changes the result. Everything else: default silently.
-3. ONE batch. Max 4 questions. Each answerable with one tap or one word. Always show the options.
+2. Always ask these when the user has not said them and they are not saved in `prefs.py`: **how many people, budget, hotel or Airbnb, rent a car, where to stay**; plus fly or drive when the drive is under ~10 h; plus, when flying, **nonstop or stops** and **longest layover**. Never fill them with a guess. Everything else: default silently.
+3. ONE batch, up to 8 questions. Each answerable with one tap or one word. Always show the options. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
 4. Use the `AskUserQuestion` tool if available. Otherwise a short numbered list, options inline.
 5. Never ask the same thing twice. Never ask a follow-up round; unanswered -> default.
 6. "Just pick" / "whatever" / "surprise me" -> use defaults for everything, ask nothing.
-7. Missing destination or budget is the only reason to block. Anything else, proceed.
+7. "Just pick" is the only thing that lets you skip the rule-2 questions. Then use: 1 adult, cheapest of hotel/Airbnb with fees, no car where transit works, cheapest safe area within 30 min of the sights, up to 1 stop with a layover under 4 h, and list them on the `Assumed:` line.
 8. Show assumptions in one line at the top of the answer, e.g. `Assumed: 2 adults, total budget, no car.`
 9. Flying + no car -> stay must be walkable / transit-rich. See `where-to-stay.md`.
 10. No preamble, no "Great choice!". Questions only.
@@ -63,11 +65,14 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 | No origin | Leaving from? | free text |
 | No dates | When? | Specific dates / Cheapest dates next month / Flexible weekend |
 | No budget | Total budget? | free text |
+| People not said | How many people? | 1 / 2 / 3 / 4+ |
 | Scope ambiguous | Is that total or per person? | Total / Per person |
 | 5-8 h drive | Fly or drive? | Fly / Drive / Cheapest |
-| Close call | Hotel or Airbnb? | Hotel / Airbnb / Cheapest |
-| Area matters | Where to stay? | Downtown / Near the sights / Cheapest |
-| Car changes the plan | Rent a car? | Yes / No — keep me walkable |
+| Flying, not said | Flight stops? | Nonstop only / 1 stop OK / 2+ stops OK |
+| Stops OK | Longest layover? | 2 h / 4 h / 6 h / Any |
+| Not said | Hotel or Airbnb? | Hotel / Airbnb / Cheapest |
+| Not said | Where to stay? | Downtown / Near the sights / Cheapest |
+| Not said, not driving there | Rent a car? | Yes / No — keep me walkable |
 | Kids mentioned, no ages | Kids' ages? | free text |
 
 Fallback format when no question tool:
@@ -113,6 +118,7 @@ Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
   "people": {"adults": 2, "kids_ages": []},
   "budget": {"total": 500, "currency": "USD", "as_given": "total", "includes_food": true},
   "transport": "fly | drive | none | compare",
+  "flight": {"max_stops": 1, "max_layover_hours": 4},
   "lodging": "hotel | airbnb | cheapest",
   "car": "yes | no",
   "stay_area": "downtown | near_sights | cheapest",

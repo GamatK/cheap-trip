@@ -20,7 +20,8 @@ Checked live 2026-12-03. Tool names may carry a prefix (`mcp__...__search-flight
 | `currency` | The budget currency. **Defaults to EUR**: always set it |
 | `price_to` | The transport split from `budget.py`, to drop what cannot fit |
 | `departureDateFlexDays`, `returnDateFlexDays` | 1-3 when dates are flexible |
-| `max_sector_stopovers` | `1` (pick rules reject 2+ stops) |
+| `max_sector_stopovers` | What the traveler accepted: `0` nonstop only, `1`, or `2`. Default `1` |
+| `stopover_to` | Their longest layover, in hours |
 | `allow_overnight_stopovers` | `false` |
 | `allow_self_transfer` | `false` unless the user accepts separate tickets |
 | `sort` | `price` |

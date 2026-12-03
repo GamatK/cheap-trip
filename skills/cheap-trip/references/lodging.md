@@ -42,7 +42,7 @@ Live-search traps (seen in real runs):
 
 | Trap | Do |
 |---|---|
-| Price-sorted results start with dorm beds ("Bed in 8-Bed Dormitory") | Read the room type on every card. Skip dorms unless the user accepted shared rooms; label a hostel private room as such |
+| Price-sorted results start with dorm beds ("Bed in 8-Bed Dormitory") | Read the room type on every card. Never list a dorm bed unless the user asked for a hostel or shared room (`check_answer.py` rejects it). Label a hostel private room as such |
 | Booking shows `Per night $X` and the stay total, taxes not always included | Open the listing for the all-in total before quoting |
 | `--max-price` only filters Booking and Airbnb | Google Hotels, Hotels.com, Expedia, Kayak, Vrbo links open unfiltered, sorted by price where supported |
 | Kayak hotels link opens a pre-filled search form, not results | Use it as a `check price` link only |
@@ -137,9 +137,9 @@ Format lives in `output.md`. One line per option:
 
 ```
 🏨 Stay — pick 1
-1. [Name](url) — $89/night · South Beach · 8.6
-2. [Name](url) — $97/night · Mid-Beach · 9.0
-3. [Name](url) — $104/night · South Beach · 8.8
+① [Name](url) — $89/night · South Beach · 8.6
+② [Name](url) — $97/night · Mid-Beach · 9.0
+③ [Name](url) — $104/night · South Beach · 8.8
 ```
 
 - Price = all-in per night, for the whole group.

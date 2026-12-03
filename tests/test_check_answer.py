@@ -17,9 +17,9 @@ _spec.loader.exec_module(ca)
 GOOD = """**Chicago · May 14–17 · 2 people · $800**
 ✈️ Flight — $236 · [Example Air nonstop](https://air.test/f)
 🏨 Stay — pick 1
-1. [Loop Hotel](https://stay.test/1) — $98/night · Loop · 8.4
-2. [River Studio](https://stay.test/2) — $109/night · River North · 4.8★
-3. [Hostel private room](https://stay.test/3) — $74/night · Lincoln Park · 8.9
+① [Loop Hotel](https://stay.test/1) — $98/night · Loop · 8.4
+② [River Studio](https://stay.test/2) — $109/night · River North · 4.8★
+③ [Hostel private room](https://stay.test/3) — $74/night · Lincoln Park · 8.9
 🚗 Car — not needed, transit
 🚇 Around — ~$40 · [3-day pass ×2](https://transit.test/pass)
 🎟 Do — [Boat tour](https://do.test/1) $29 · [Lakefront trail](https://do.test/2) free · [Art museum](https://do.test/3) $32
@@ -92,7 +92,7 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(any("left for food" in x for x in e), e)
 
     def test_max_three_options(self):
-        four = GOOD.replace("🚗 Car", "4. [Fourth](https://stay.test/4) — $120/night · Loop · 8.0\n🚗 Car")
+        four = GOOD.replace("🚗 Car", "④ [Fourth](https://stay.test/4) — $120/night · Loop · 8.0\n🚗 Car")
         e = errs(four)
         self.assertTrue(any("more than 3 stay options" in x for x in e), e)
         many = GOOD.replace("$32", "$32 · [Zoo](https://do.test/4) free")
@@ -193,6 +193,13 @@ Checked May 1 · book the flight first
         p = subprocess.run([sys.executable, SCRIPT, "-", "--partial"], input=block, universal_newlines=True,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.assertEqual(p.returncode, 0, p.stdout)
+
+    def test_layout_and_dorm_rules(self):
+        e = errs(GOOD.replace("① [Loop Hotel]", "1. [Loop Hotel]"))
+        self.assertTrue(any("numbered list" in x for x in e), e)
+        dorm = GOOD.replace("· Loop · 8.4", "· Loop · 8.4 · bed in a shared dorm")
+        self.assertTrue(any("dorm bed" in x for x in errs(dorm)))
+        self.assertEqual(errs(dorm, shared_ok=True), [])
 
     def test_cli(self):
         p = subprocess.run([sys.executable, SCRIPT, "-"], input=GOOD, universal_newlines=True,

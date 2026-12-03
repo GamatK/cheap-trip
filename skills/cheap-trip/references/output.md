@@ -8,9 +8,9 @@ The answer is the template below and nothing else.
 **{City} · {Mon D–D} · {N} people · ${budget}**
 ✈️ Flight — ${total all travelers} · [{Airline} {nonstop|1 stop}]({url})
 🏨 Stay — pick 1
-1. [{Name}]({url}) — ${n}/night · {area} · {rating}
-2. [{Name}]({url}) — ${n}/night · {area} · {rating}
-3. [{Name}]({url}) — ${n}/night · {area} · {rating}
+① [{Name}]({url}) — ${n}/night · {area} · {rating}
+② [{Name}]({url}) — ${n}/night · {area} · {rating}
+③ [{Name}]({url}) — ${n}/night · {area} · {rating}
 🚗 Car — ${total} · [{Company or Turo car}]({url})
 🎟 Do — [{Thing}]({url}) ${n} · [{Thing}]({url}) free · [{Thing}]({url}) ${n}
 **Total ≈ ${sum} / ${budget}** · ${sum ÷ people} each · ${budget − sum} left for food
@@ -32,6 +32,8 @@ Checked {Mon D} · book the {flight|stay} first
 | Total | Sum of option 1 of every line. `≈` always. `each` only with 2+ people. Food is not a line: show what is left for it |
 | Checked | The date prices were read, and what to book first: the flight when flying (fares move fastest), otherwise the stay |
 
+- Options start with ① ② ③, never `1.` `2.` `3.`: a numbered list swallows the lines after it and breaks the layout. Two flight options: `✈️ Flight — pick 1`, then ① and ②.
+- A bed in a shared dorm is never an option unless the user asked for a hostel or shared room.
 - Max 3 options per category. Fewer is fine.
 - Each option is one line: linked name, price, one deciding fact.
 - A category the user did not ask for or does not need: drop the line (except 🚗, which says why not).
@@ -105,9 +107,9 @@ Destination open. Three places, one line each, with the live transport price and
 
 ```
 **From Phoenix · Mar 12–15 · 2 people · $500**
-1. [San Diego](url) — ✈️ $118 · beach, walkable
-2. [Las Vegas](url) — 🚙 ~$70 · 4 h 30 m drive
-3. [Denver](url) — ✈️ $156 · nonstop
+① [San Diego](url) — ✈️ $118 · beach, walkable
+② [Las Vegas](url) — 🚙 ~$70 · 4 h 30 m drive
+③ [Denver](url) — ✈️ $156 · nonstop
 Pick 1, 2 or 3.
 ```
 
@@ -157,9 +159,9 @@ Illustrative data only. Names, prices and links are made up to show the shape. N
 **Chicago · May 14–17 · 2 people · $800**
 ✈️ Flight — $236 · [Example Air nonstop](https://example.com/flight)
 🏨 Stay — pick 1
-1. [Example Loop Hotel](https://example.com/stay1) — $98/night · Loop · 8.4
-2. [Example River Studio](https://example.com/stay2) — $109/night · River North · 4.8★
-3. [Example Hostel private room](https://example.com/stay3) — $74/night · Lincoln Park · 8.9
+① [Example Loop Hotel](https://example.com/stay1) — $98/night · Loop · 8.4
+② [Example River Studio](https://example.com/stay2) — $109/night · River North · 4.8★
+③ [Example Hostel private room](https://example.com/stay3) — $74/night · Lincoln Park · 8.9
 🚗 Car — not needed, transit
 🚇 Around — ~$40 · [3-day pass ×2](https://example.com/pass)
 🎟 Do — [Architecture boat tour](https://example.com/do1) $29 · [Lakefront trail](https://example.com/do2) free · [Art museum](https://example.com/do3) $32
@@ -173,9 +175,9 @@ Checked May 2 · book the flight first
 **Dallas → Austin · Jun 5–7 · 4 people · $500**
 🚙 Drive — ~$62 · 3 h · 195 mi · [route](https://example.com/route)
 🏨 Stay — pick 1
-1. [Example East Side House](https://example.com/stay1) — $128/night · East Austin · 4.9★
-2. [Example Motor Inn](https://example.com/stay2) — $92/night · South Congress · 7.9 · 2 rooms needed
-3. [Example Suites](https://example.com/stay3) — $141/night · Downtown · 8.5
+① [Example East Side House](https://example.com/stay1) — $128/night · East Austin · 4.9★
+② [Example Motor Inn](https://example.com/stay2) — $92/night · South Congress · 7.9 · 2 rooms needed
+③ [Example Suites](https://example.com/stay3) — $141/night · Downtown · 8.5
 🚗 Car — not needed, own car · parking free at stay 1
 🎟 Do — [Springs pool](https://example.com/do1) $5 · [Bat bridge at sunset](https://example.com/do2) free · [Kayak rental deal](https://example.com/do3) $12
 **Total ≈ $386 / $500** · $97 each · $114 left for food
