@@ -74,6 +74,14 @@ car total = (daily rate x days)
 
 ## 5. Driver constraints
 
+**Ask the age of the oldest person who can drive, every time a car is rented.** Age changes the price more than the car does.
+
+- Search and price with that driver's age set on the site (Turo, Kayak and the rental counters all have an age field). Never quote the default 25+ rate to a younger driver.
+- The oldest eligible driver should be the one who books and drives: 25 or older avoids the young-driver fee. Say so in one note when the group has both: `book under the 25+ driver`.
+- 21–24: add the young-driver fee to the total; check Turo's young-driver rules for that car. Under 21: many companies will not rent; say which do, read live.
+- Adding a second, younger driver can bring the fee back. Mention it only if they ask for two drivers.
+- Abroad, some companies also set an upper age limit or a senior fee. Check when the driver is 70+.
+
 Check before recommending. Ask only if unknown and it changes the answer.
 
 | Constraint | Check |
@@ -122,6 +130,8 @@ Line shape (see `output.md`):
 | Only one source has a live price | That line, then the other links labeled "check price" |
 | No live prices at all | The 3 search links labeled "check price" |
 | Nothing fits the budget | Cheapest found plus how far over, or drop the car and say what changes |
+
+These go in the 🚗 Car section of the summary (`output.md`): a table of up to 3 cars, total for the trip with all fees for the driver's age.
 
 Choosing the 3:
 1. **Cheapest found** all-in, any source.

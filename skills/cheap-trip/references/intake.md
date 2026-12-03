@@ -47,8 +47,8 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 ## Rules
 
 1. Parse the first message completely before asking anything. Use earlier conversation and memory too.
-2. Always ask these when the user has not said them and they are not saved in `prefs.py`: **how many people, budget, hotel or Airbnb, rent a car, where to stay**; plus fly or drive when the drive is under ~10 h; plus, when flying, **nonstop or stops**, **longest layover** and **bags**. Never fill them with a guess. Everything else: default silently.
-3. ONE batch, up to 9 questions. Each answerable with one tap or one word. Always show the options. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
+2. Always ask these when the user has not said them and they are not saved in `prefs.py`: **how many people, budget, hotel or Airbnb, rent a car, where to stay**; plus fly or drive when the drive is under ~10 h; plus, when flying, **nonstop or stops**, **longest layover** and **bags**; plus, when renting a car, the **age of the oldest person who can drive**. Never fill them with a guess. Everything else: default silently.
+3. ONE batch, up to 10 questions. Each answerable with one tap or one word. Always show the options. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
 4. Use the `AskUserQuestion` tool if available. Otherwise a short numbered list, options inline.
 5. Never ask the same thing twice. Never ask a follow-up round; unanswered -> default.
 6. "Just pick" / "whatever" / "surprise me" -> use defaults for everything, ask nothing.
@@ -71,6 +71,7 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 | Flying, not said | Flight stops? | Nonstop only / 1 stop OK / 2+ stops OK |
 | Stops OK | Longest layover? | 2 h / 4 h / 6 h / Any |
 | Flying, not said | Bags, per person? | Personal item only / Carry-on / Checked bag |
+| Renting a car | Age of the oldest driver? | Under 21 / 21–24 / 25 or older |
 | Not said | Hotel or Airbnb? | Hotel / Airbnb / Cheapest |
 | Not said | Where to stay? | Downtown / Near the sights / Cheapest |
 | Not said, not driving there | Rent a car? | Yes / No — keep me walkable |
@@ -122,6 +123,7 @@ Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
   "flight": {"max_stops": 1, "max_layover_hours": 4},
   "lodging": "hotel | airbnb | cheapest",
   "car": "yes | no",
+  "driver_age": "under_21 | 21_24 | 25_plus",
   "stay_area": "downtown | near_sights | cheapest",
   "walkable_required": true,
   "interests": [],

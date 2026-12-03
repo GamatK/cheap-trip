@@ -142,6 +142,26 @@ class CheckAnswerTest(unittest.TestCase):
         tips = GOOD.replace("- **Take 1 stop", "- a\n- b\n- c\n- d\n- **Take 1 stop")
         self.assertTrue(has(errs(tips), "more than 4 ways to save"))
 
+    def test_car_section(self):
+        car = """### 🚗 Car
+| | Total | Car | From | Notes |
+|---|---|---|---|---|
+| ① | **$212** | [Toyota Corolla](https://car.test/1) | Turo · ORD | 200 mi/day |
+| ② | $248 | [Economy](https://car.test/2) | Rentals · Loop | unlimited miles |
+
+"""
+        with_car = GOOD.replace("### 🚇 Getting around", car + "### 🚇 Getting around") \
+            .replace("| Getting around | $40 |", "| Car ① | $212 |\n| Getting around | $40 |") \
+            .replace("$692 of $900", "$904 of $1200").replace("2 people · $900", "2 people · $1200") \
+            .replace("| Each | $346 |", "| Each | $452 |").replace("| Left for food | $208 |", "| Left for food | $296 |")
+        r = ca.check(with_car)
+        self.assertEqual(r["errors"], [])
+        self.assertEqual(r["computed"]["total"], 904.0)
+        self.assertTrue(has(errs(with_car.replace("| Car ① | $212 |", "| Car ① | $112 |")), "Car row"))
+        self.assertTrue(has(errs(with_car.replace("[Toyota Corolla](https://car.test/1)", "Toyota Corolla")), "car option 1 has no link"))
+        late = GOOD.replace("### 💰 Total", car + "### 💰 Total")
+        self.assertTrue(has(errs(late), "out of order"))
+
     def test_wording(self):
         for bad in (GOOD.replace("### ✈️ Flight", "Here's your trip!\n\n### ✈️ Flight"),
                     GOOD + "Let me know if you want changes.\n",

@@ -16,6 +16,8 @@ Whatever the traveler picked, search the alternative too. If it saves enough, sa
 | One airport | Nearby airports (`flights.md` table) | $100 or more after the extra transfer cost |
 | Flying, under ~8 h by road | Driving, bus, train | $100 or more |
 | Rental car | No car + transit/rideshare | $100 or more, parking included |
+| A driver under 25 | The same car booked by an older driver in the group, if there is one | Any saving read live: it is usually the whole young-driver fee |
+| Airport pickup | Off-airport pickup, shuttle or ride included | $100 or more ($50 on short rentals) |
 | Downtown | One transit stop out | $100 or more over the stay, after transit fares |
 
 - Under $100 saved: not worth their time. Do not mention it.

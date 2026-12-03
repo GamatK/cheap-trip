@@ -20,6 +20,13 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 | ② | ${n} | [{Name}]({url}) | {area} | {rating} |
 | ③ | ${n} | [{Name}]({url}) | {area} | {rating} |
 
+### 🚗 Car
+| | Total | Car | From | Notes |
+|---|---|---|---|---|
+| ① | **${total}** | [{Model or class}]({url}) | {Turo / company} · {pickup place} | {one deciding fact} |
+| ② | ${total} | [{Model or class}]({url}) | {source} · {pickup} | {fact} |
+| ③ | ${total} | [{Model or class}]({url}) | {source} · {pickup} | {fact} |
+
 ### 🚇 Getting around
 - Car: not needed, {subway / walkable / own car}
 - ~${total} · [{airport ride}]({url}) + [{transit}]({url})
@@ -33,6 +40,7 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 |---|---|
 | Flight ① | ${n} |
 | Stay ① · {N} nights | ${n} |
+| Car ① | ${n} |
 | Getting around | ${n} |
 | Things to do | ${n} |
 | **Total** | **${sum} of ${budget}** |
@@ -56,7 +64,8 @@ Prices checked {Mon D} · book the {flight|stay} first
 | ✈️ Flight | Price is round trip for everyone, with the bags they said they bring. Shows stops and, if any, the layover: `1 stop · 2 h in ATL` |
 | 🚙 Drive / 🚆 Train / 🚌 Bus | Replace the Flight section. Drive is bullets: `~$46 gas · 2 h 8 m · 120 mi · [route](url)` |
 | 🏨 Stay | Price per night all-in (taxes and fees spread over the nights). A hostel private room says so. A dorm bed is never listed unless the user asked for a hostel |
-| 🚇 Getting around | Car line first. With a rental: `Car: $164 total · [Turo Corolla](url)`. Then airport ride and transit, for everyone |
+| 🚗 Car | Only when a car is rented. Up to 3 cars, cheapest all-in first, from different sources where possible (Turo, a rental counter, an off-airport pickup). Price is the total for the trip with every fee for the driver's age. Notes: `unlimited miles`, `200 mi/day`, `under-25 fee incl.`, `15 min shuttle` |
+| 🚇 Getting around | No rental: first bullet is `Car: not needed, ...`, then airport ride and transit for everyone. With a rental: no car bullet; list `~$48 gas` and `~$40 parking` here |
 | 🎟 Things to do | Up to 5 bullets, at least one free. Price per person, written `$37 each` |
 | 💰 Total | One row per section with what it adds for the whole group, then **Total**, then `Each` (2+ people), then `Left for food`. The rows must add up to the Total |
 | 💡 Ways to save | See `savings.md`. Up to 4 bullets, each with a real number and a link. No tip worth showing: drop the section |
@@ -67,6 +76,20 @@ Prices checked {Mon D} · book the {flight|stay} first
 - Over budget: the Total row reads `**$2,612 of $2,300 — $312 over**` and the first bullet in Ways to save is the fix.
 - One part only ("just a hotel under $90 a night"): only that section, then Total against cap × nights.
 - Before sending, the draft must pass `python3 scripts/check_answer.py -`.
+
+With a rental car the middle of the summary looks like this (EXAMPLE DATA):
+
+```
+### 🚗 Car
+| | Total | Car | From | Notes |
+|---|---|---|---|---|
+| ① | **$212** | [Toyota Corolla](https://example.com/c1) | Turo · LAX | 200 mi/day |
+| ② | $248 | [Economy, Kia Rio or similar](https://example.com/c2) | Example Rentals · Culver City | unlimited miles · 15 min shuttle |
+| ③ | $295 | [Compact SUV](https://example.com/c3) | Sample Cars · LAX | unlimited miles |
+
+### 🚇 Getting around
+- ~$48 gas · ~$40 parking at the stay
+```
 
 ## Wording rules
 

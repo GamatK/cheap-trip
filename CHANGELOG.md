@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — 2026-12-03
+
+- **🚗 Car section.** When you rent, you get a table of up to 3 cars (Turo, a rental counter, an off-airport pickup) with the all-in total, like flights and stays.
+- **Asks the oldest driver's age** and prices the car for that age. If someone 25 or older can book, it says so: that avoids the young-driver fee.
+
 ## 0.5.1 — 2026-12-03
 
 - People and budget now sit in the title: `Chicago · May 14–17 · 2 people · $900`.

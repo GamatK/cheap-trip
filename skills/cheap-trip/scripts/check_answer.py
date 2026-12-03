@@ -15,7 +15,7 @@ Prints JSON: {"ok", "mode", "errors", "warnings", "computed", "stated"}
 Exit code: 0 ok, 1 errors found, 2 bad usage.
 
 The summary format is in references/output.md: a "## City · dates · N people · $budget" title, then
-"### " sections (Flight, Stay, Getting around, Things to do, Total, Ways to
+"### " sections (Flight, Stay, Car, Getting around, Things to do, Total, Ways to
 save). The rows of the Total table must add up to its Total row.
 """
 from __future__ import annotations
@@ -34,6 +34,7 @@ CIRCLES = "①②③④⑤"
 SECTIONS = [  # (key, words that identify the heading), in the required order
     ("transport", ("flight", "drive", "train", "bus")),
     ("stay", ("stay",)),
+    ("car", ("car",)),
     ("around", ("getting around",)),
     ("activities", ("things to do",)),
     ("days", ("day by day",)),
@@ -279,6 +280,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         low = label.lower()
         if low.startswith("flight") and "transport" in first_price and abs(first_price["transport"] - amount) > 2:
             errors.append("Flight row (%g) differs from flight option ① (%g)" % (amount, first_price["transport"]))
+        if re.fullmatch(r"car( ①)?", low) and "car" in first_price and abs(first_price["car"] - amount) > 2:
+            errors.append("Car row (%g) differs from car option ① (%g)" % (amount, first_price["car"]))
         if low.startswith("stay") and "stay" in first_price and nights:
             expect = first_price["stay"] * nights
             if abs(expect - amount) > max(5.0, 0.02 * expect):

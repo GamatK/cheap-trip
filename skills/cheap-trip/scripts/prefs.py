@@ -26,6 +26,7 @@ never names, emails, passport or card numbers, loyalty numbers or passwords.
 | currency    | ISO code, e.g. USD, EUR                       |
 | mpg         | Own car's fuel economy, 5-150                 |
 | bags        | personal | carry_on | checked (per person)    |
+| driver_age  | under_21 | 21_24 | 25_plus (oldest driver)   |
 | stops       | Most flight stops accepted, 0-3 (0 = nonstop) |
 | layover     | Longest layover accepted, hours 1-24          |
 | interests   | Short comma list, e.g. "food, hiking"         |
@@ -44,9 +45,10 @@ CHOICES = {
     "car": ("yes", "no"),
     "stay_area": ("downtown", "near_sights", "cheapest", "beach", "quiet"),
     "bags": ("personal", "carry_on", "checked"),
+    "driver_age": ("under_21", "21_24", "25_plus"),
 }
 KEYS = ("home", "people", "transport", "lodging", "car", "stay_area",
-        "currency", "mpg", "bags", "stops", "layover", "interests", "memberships")
+        "currency", "mpg", "bags", "driver_age", "stops", "layover", "interests", "memberships")
 
 # Free-text values that look like identifiers or contact details are refused.
 _SENSITIVE = re.compile(r"@|\d{5,}|\b(passport|password|card|ssn|cvv)\b", re.I)
