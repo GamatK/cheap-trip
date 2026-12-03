@@ -9,14 +9,15 @@ Prices read live on **Dec 3, 2026**. They will have moved; this shows what a sum
 **Answered**
 
 ## San Diego · Jan 15–17 · 2 people · $500
+✅ Fits · $160 left for food
 
 ### 🚙 Drive
 - ~$46 gas · 2 h 8 m · 120 mi each way · [route](https://www.google.com/maps/dir/?api=1&origin=Los%20Angeles%2C%20CA&destination=San%20Diego%2C%20CA&travelmode=driving)
 
 ### 🏨 Stay
-| | Per night | Place | Area | Rating |
-|---|---|---|---|---|
-| ① | **$110** | [California Dreams Hostel, private double](https://www.booking.com/hotel/us/california-dreams-hostel-ocean-beach-san-diego.html) | Ocean Beach | 8.1 |
+| | Per night | Place | Area | Rating | Notes |
+|---|---|---|---|---|---|
+| ① | **$110** | [California Dreams Hostel, private double](https://www.booking.com/hotel/us/california-dreams-hostel-ocean-beach-san-diego.html) | Ocean Beach | 8.1 | 1 full bed · breakfast |
 
 ### 🚇 Getting around
 - Car: not needed, you have your own

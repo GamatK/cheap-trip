@@ -6,6 +6,7 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 
 ```
 ## {City} · {Mon D–D} · {N} people · ${budget}
+✅ Fits · ${left} left for food
 
 ### ✈️ Flight
 | | Price | Flight | Times | Bags |
@@ -14,11 +15,11 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 | ② | ${total} | [{Airline} {stops}]({url}) | Out {time} → {time} · Back {time} | {included} |
 
 ### 🏨 Stay
-| | Per night | Place | Area | Rating |
-|---|---|---|---|---|
-| ① | **${n}** | [{Name}]({url}) | {area} | {rating} |
-| ② | ${n} | [{Name}]({url}) | {area} | {rating} |
-| ③ | ${n} | [{Name}]({url}) | {area} | {rating} |
+| | Per night | Place | Area | Rating | Notes |
+|---|---|---|---|---|---|
+| ① | **${n}** | [{Name}]({url}) | {area} | {rating} | {beds · parking · breakfast} |
+| ② | ${n} | [{Name}]({url}) | {area} | {rating} | {notes} |
+| ③ | ${n} | [{Name}]({url}) | {area} | {rating} | {notes} |
 
 ### 🚗 Car
 | | Total | Car | From | Notes |
@@ -58,13 +59,14 @@ Prices checked {Mon D} · book the {flight|stay} first
 | Part | Rule |
 |---|---|
 | Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. The only thing allowed under it is one short `Assumed:` line when a default was used |
+| Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $215 left for food` when the total is within budget and at least `split.food` (from `budget.py`) is left. Otherwise `⚠️ $47 over, nothing left for food · fix below` or `⚠️ Fits, but only $20 left for food · fix below`. A ⚠️ always comes with a fix as the first Ways to save bullet |
 | Sections | Always in this order. A blank line before every `###`. Drop a section the trip does not need (no Flight section on a road trip) |
 | Option rows | Start with ① ② ③. Max 3. Cheapest first. The pick you counted in the total has its price in **bold** |
 | Cells | A few words. Times as `1:35 PM → 8:13 PM`. No sentences in a table |
 | ✈️ Flight | Price is round trip for everyone, with the bags they said they bring. Shows stops and, if any, the layover: `1 stop · 2 h in ATL` |
 | 🚙 Drive / 🚆 Train / 🚌 Bus | Replace the Flight section. Drive is bullets: `~$46 gas · 2 h 8 m · 120 mi · [route](url)` |
-| 🏨 Stay | Price per night all-in (taxes and fees spread over the nights). A hostel private room says so. A dorm bed is never listed unless the user asked for a hostel |
-| 🚗 Car | Only when a car is rented. Up to 3 cars, cheapest all-in first, from different sources where possible (Turo, a rental counter, an off-airport pickup). Price is the total for the trip with every fee for the driver's age. Notes: `unlimited miles`, `200 mi/day`, `under-25 fee incl.`, `15 min shuttle` |
+| 🏨 Stay | Price per night all-in (taxes and fees spread over the nights). Rating holds only the rating. Notes holds beds, parking, breakfast; with 3 or more people it must say the beds (`2 queens`, `1 queen + sofa bed`). A hostel private room says so. A dorm bed is never listed unless the user asked for a hostel |
+| 🚗 Car | Only when a car is rented. Up to 3 cars, cheapest all-in first, from different sources where possible (Turo, a rental counter, an off-airport pickup). Price is the total for the trip with every fee, read from the page with the driver's age set: never a `~` estimate (page unreadable: `check price`). The three must differ in a way that matters, not three near-identical cars from one site. Notes: `unlimited miles`, `200 mi/day`, `under-25 fee incl.`, `15 min shuttle` |
 | 🚇 Getting around | No rental: first bullet is `Car: not needed, ...`, then airport ride and transit for everyone. With a rental: no car bullet; list `~$48 gas` and `~$40 parking` here |
 | 🎟 Things to do | Up to 5 bullets, at least one free. Price per person, written `$37 each` |
 | 💰 Total | One row per section with what it adds for the whole group, then **Total**, then `Each` (2+ people), then `Left for food`. The rows must add up to the Total |
@@ -72,10 +74,14 @@ Prices checked {Mon D} · book the {flight|stay} first
 | Last line | `Prices checked {date} · book the {flight|stay} first`. Flight first when flying |
 
 - Every place, flight and thing is a link. No bare URLs.
-- Left for food under `split.food` from `budget.py`: write `$175 (tight)`. Budget excludes food: drop that row.
-- Over budget: the Total row reads `**$2,612 of $2,300 — $312 over**` and the first bullet in Ways to save is the fix.
+- A named option links to its own page. If all you have is a search page, name the link that way: `[Kayak search, economy](url)`. Two options never share one link.
+- Every Ways to save bullet carries its amount and a link to where the number came from.
+- Left for food is always the real number, `budget − total`, negative when over: `−$47`. Never "none". Budget excludes food: drop that row.
+- Over budget: the Total row reads `**$2,612 of $2,300 — $312 over**`, the verdict is ⚠️, and the first bullet in Ways to save is the fix.
+- Too little left for food counts as not fitting, even when the total is under the budget.
+- A single change that makes the plan fit (dropping the car, one stop, a cheaper stay) and stays within what the traveler asked for: make it before answering. Only show a ⚠️ plan when fitting needs something they said no to.
 - One part only ("just a hotel under $90 a night"): only that section, then Total against cap × nights.
-- Before sending, the draft must pass `python3 scripts/check_answer.py -`.
+- Before sending, the draft must pass `python3 scripts/check_answer.py - --food-min <split.food>`.
 
 With a rental car the middle of the summary looks like this (EXAMPLE DATA):
 
@@ -188,6 +194,7 @@ Checked May 9
 
 ```
 ## Chicago · May 14–17 · 2 people · $900
+✅ Fits · $208 left for food
 
 ### ✈️ Flight
 | | Price | Flight | Times | Bags |
@@ -196,11 +203,11 @@ Checked May 9
 | ② | $268 | [Sample Jet nonstop](https://example.com/f2) | Out 1:15 PM → 4:30 PM · Back 8:05 PM | carry-on included |
 
 ### 🏨 Stay
-| | Per night | Place | Area | Rating |
-|---|---|---|---|---|
-| ① | **$98** | [Example Loop Hotel](https://example.com/s1) | Loop | 8.4 |
-| ② | $109 | [Example River Studio](https://example.com/s2) | River North | 4.8★ |
-| ③ | $121 | [Example Lake Inn](https://example.com/s3) | Streeterville | 8.9 |
+| | Per night | Place | Area | Rating | Notes |
+|---|---|---|---|---|---|
+| ① | **$98** | [Example Loop Hotel](https://example.com/s1) | Loop | 8.4 | 1 queen |
+| ② | $109 | [Example River Studio](https://example.com/s2) | River North | 4.8★ | kitchen |
+| ③ | $121 | [Example Lake Inn](https://example.com/s3) | Streeterville | 8.9 | breakfast |
 
 ### 🚇 Getting around
 - Car: not needed, trains go everywhere

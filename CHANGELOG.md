@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0 — 2026-12-03
+
+From a real Nashville run that came back $47 over with no food money:
+- **Verdict line** under the title: `✅ Fits · $215 left for food` or `⚠️ $47 over · fix below`.
+- **No food money counts as not fitting.** "Left for food" is always the real number, negative when over.
+- If one change within what you asked for makes the plan fit, it makes that change before answering.
+- **Car prices must be read, not estimated.** The checker rejects `~` car totals.
+- **Links go to the thing named.** Two options can't share a link; a search page has to be called a search.
+- **Stay table has a Notes column** for beds, parking and breakfast. With 3+ people it must say the beds.
+- Every Ways to save tip needs its amount and a link to where the number came from.
+
 ## 0.6.0 — 2026-12-03
 
 - **🚗 Car section.** When you rent, you get a table of up to 3 cars (Turo, a rental counter, an off-airport pickup) with the all-in total, like flights and stays.

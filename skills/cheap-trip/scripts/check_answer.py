@@ -96,7 +96,7 @@ def _section_key(heading):
     return None
 
 
-def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False, shared_ok=False):
+def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False, shared_ok=False, food_min=None):
     errors, warnings = [], []
     raw = [l.rstrip() for l in text.replace("️", "").strip().splitlines()]
     lines = [l for l in raw if l.strip()]
@@ -158,6 +158,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     option_rows, first_price, bullets = {}, {}, {}
     total_rows, total_cell, each_cell, food_cell = [], None, None, None
     prose_lines, checked = 0, False
+    headers, verdict = [], None
+    section_links, car_rows = {}, []
     prev_was_table_line = False
 
     for i, line in enumerate(stripped):
@@ -178,7 +180,10 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             continue
         if s.startswith("|"):
             is_header = i + 1 < len(stripped) and _is_separator(stripped[i + 1])
-            if _is_separator(s) or is_header:
+            if is_header:
+                headers = [c.lower() for c in _cells(s)]
+                continue
+            if _is_separator(s):
                 continue
             cells = _cells(s)
             for c in cells:
@@ -210,14 +215,37 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                     errors.append("stay option %d is a dorm bed (only if the traveler asked for a hostel: --shared-ok)" % n)
                 if n == 1 and _prices(s) and "check price" not in s.lower():
                     first_price[key] = _prices(s)[0]
+                col = dict(zip(headers, cells)) if len(headers) == len(cells) else {}
+                for text_, url in LINK.findall(lines[i]):
+                    is_search = "search" in text_.lower()
+                    if key in ("transport", "stay", "car") and url in section_links.setdefault(key, []) and not is_search:
+                        errors.append("two %s options share one link: each named option needs its own page, or call the link a search" % key)
+                    section_links.setdefault(key, []).append(url)
+                    if key == "stay" and not is_search and re.search(r"Hotel-Search|searchresults|/search\?|[?&]q=", url):
+                        errors.append("stay option %d is named but links to a search page: link the place itself, or name the link a search" % n)
+                if key == "car":
+                    price_cell = cells[1] if len(cells) > 1 else ""
+                    if "~" in price_cell:
+                        errors.append("car option %d price is an estimate (~): set the driver's age on the site and read the total, or write check price" % n)
+                    car_rows.append((col.get("from", "").split("·")[0].strip().lower(), _prices(price_cell)))
+                if key == "stay":
+                    if "rating" in col and len(col["rating"]) > 14:
+                        errors.append("stay option %d: the Rating cell holds more than the rating; put beds, parking and breakfast in Notes" % n)
+                    if people and people >= 3 and "bed" not in col.get("notes", "").lower():
+                        errors.append("stay option %d: with %d people the Notes must say the beds (e.g. 2 queens)" % (n, people))
             continue
         if s.startswith(("- ", "* ")):
             bullets[current] = bullets.get(current, 0) + 1
             if current == "activities" and TOKEN not in s:
                 errors.append("a thing to do has no link: %s" % s[:50])
+            if current == "save" and (TOKEN not in s or not re.search(MONEY, s)):
+                errors.append("a way to save needs an amount and a link to where it came from: %s" % s[:50])
             continue
         if s.startswith("Prices checked "):
             checked = True
+            continue
+        if s.startswith(("✅", "⚠")):
+            verdict = s
             continue
         prose_lines += 1
 
@@ -228,6 +256,11 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("more than 5 things to do (%d)" % bullets["activities"])
     if bullets.get("save", 0) > 4:
         errors.append("more than 4 ways to save (%d)" % bullets["save"])
+    for a in range(len(car_rows)):
+        for b in range(a + 1, len(car_rows)):
+            (sa, pa), (sb, pb) = car_rows[a], car_rows[b]
+            if sa and sa == sb and pa and pb and abs(pa[0] - pb[0]) <= 0.1 * max(pa[0], pb[0]):
+                warnings.append("two cars from %s within 10%% of each other: show cars that differ (source, pickup, fees)" % sa)
     if prose_lines > 5:
         errors.append("too much prose: %d plain lines (keep it to the sections)" % prose_lines)
 
@@ -257,8 +290,6 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     says_over = bool(re.search(r"\bover\b", total_cell, re.I))
     if over > 0.5 and not says_over:
         errors.append("over budget by %g but presented as fitting" % over)
-    if over > 0.5 and says_over and not bullets.get("save"):
-        errors.append("over budget without a fix in Ways to save")
     if over <= 0.5 and says_over:
         errors.append('says "over" but the total is within the budget')
 
@@ -292,8 +323,24 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("per-person share is wrong: %g each, expected %g" % (_prices(each_cell)[0], round(total / people)))
     if each_cell and people == 1:
         warnings.append('"Each" shown for one traveler')
-    if food_cell and _prices(food_cell) and abs(_prices(food_cell)[0] - (line_budget - total)) > 1:
-        errors.append("left for food is wrong: %g, expected %g" % (_prices(food_cell)[0], line_budget - total))
+    left = line_budget - total
+    if food_cell:
+        if not _prices(food_cell):
+            errors.append("Left for food must be a number (%g), not %r" % (left, food_cell))
+        else:
+            shown = _prices(food_cell)[0] * (-1 if re.match(r"^\s*[−–-]", food_cell) else 1)
+            if abs(shown - left) > 1:
+                errors.append("left for food is wrong: %g, expected %g" % (shown, left))
+    floor = food_min if food_min is not None else 0.01
+    tight = bool(food_cell) and left < floor
+    if verdict is None:
+        errors.append("no verdict line under the title (✅ Fits · ... or ⚠️ ...)")
+    elif verdict.startswith("✅") and (over > 0.5 or tight):
+        errors.append("verdict says it fits, but %s" % ("the plan is over budget" if over > 0.5 else "too little is left for food (%g)" % left))
+    elif verdict.startswith("⚠") and over <= 0.5 and not tight:
+        errors.append("verdict warns, but the plan fits with %g left for food" % left)
+    if (over > 0.5 or tight) and not bullets.get("save"):
+        errors.append("over budget or no food money, with no fix in Ways to save")
     if not food_cell and over <= 0.5 and not per_night_cap:
         warnings.append('no "Left for food" row (fine only if the budget excludes food)')
     if not checked:
@@ -331,6 +378,7 @@ def main(argv=None):
     p.add_argument("--people", type=int)
     p.add_argument("--nights", type=int)
     p.add_argument("--budget", type=float)
+    p.add_argument("--food-min", type=float, help="split.food from budget.py: less than this left for food is a warning verdict")
     p.add_argument("--allow-example", action="store_true", help="accept example.com links (docs only)")
     p.add_argument("--shared-ok", action="store_true", help="the traveler asked for a hostel or shared room")
     p.add_argument("--partial", action="store_true", help="a recheck or one-line reply, not a full summary")
@@ -345,7 +393,7 @@ def main(argv=None):
         sys.stderr.write("check_answer.py: error: %s\n" % exc)
         return 2
     result = check(text, people=args.people, nights=args.nights, budget=args.budget,
-                   allow_example=args.allow_example, partial=args.partial, shared_ok=args.shared_ok)
+                   allow_example=args.allow_example, partial=args.partial, shared_ok=args.shared_ok, food_min=args.food_min)
     json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
     return 0 if result["ok"] else 1

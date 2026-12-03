@@ -15,6 +15,7 @@ ca = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ca)
 
 GOOD = """## Chicago · May 14–17 · 2 people · $900
+✅ Fits · $208 left for food
 
 ### ✈️ Flight
 | | Price | Flight | Times | Bags |
@@ -23,11 +24,11 @@ GOOD = """## Chicago · May 14–17 · 2 people · $900
 | ② | $268 | [Sample Jet nonstop](https://air.test/f2) | Out 1:15 PM → 4:30 PM · Back 8:05 PM | carry-on included |
 
 ### 🏨 Stay
-| | Per night | Place | Area | Rating |
-|---|---|---|---|---|
-| ① | **$98** | [Loop Hotel](https://stay.test/1) | Loop | 8.4 |
-| ② | $109 | [River Studio](https://stay.test/2) | River North | 4.8★ |
-| ③ | $121 | [Lake Inn](https://stay.test/3) | Streeterville | 8.9 |
+| | Per night | Place | Area | Rating | Notes |
+|---|---|---|---|---|---|
+| ① | **$98** | [Loop Hotel](https://stay.test/1) | Loop | 8.4 | 1 queen |
+| ② | $109 | [River Studio](https://stay.test/2) | River North | 4.8★ | kitchen |
+| ③ | $121 | [Lake Inn](https://stay.test/3) | Streeterville | 8.9 | breakfast |
 
 ### 🚇 Getting around
 - Car: not needed, trains go everywhere
@@ -107,17 +108,19 @@ class CheckAnswerTest(unittest.TestCase):
         over = GOOD.replace("2 people · $900", "2 people · $600").replace("$692 of $900", "$692 of $600") \
                    .replace("| Left for food | $208 |\n", "")
         self.assertTrue(has(errs(over), "presented as fitting"))
-        flagged = over.replace("**$692 of $600**", "**$692 of $600 — $92 over**")
+        flagged = over.replace("**$692 of $600**", "**$692 of $600 — $92 over**") \
+                      .replace("✅ Fits · $208 left for food", "⚠️ $92 over · fix below")
+        self.assertTrue(has(errs(flagged.replace("⚠️ $92 over · fix below", "✅ Fits")), "verdict says it fits"))
         self.assertEqual(errs(flagged), [])                      # the fix lives in Ways to save
         no_fix = flagged.split("### 💡 Ways to save")[0] + "Prices checked May 2 · book the flight first\n"
-        self.assertTrue(has(errs(no_fix), "without a fix"))
+        self.assertTrue(has(errs(no_fix), "no fix in Ways to save"))
         self.assertTrue(has(errs(GOOD.replace("$692 of $900", "$692 of $950").replace("| $208 |", "| $258 |")), "differ"))
 
     def test_layout(self):
         self.assertTrue(has(errs(GOOD.replace("## Chicago", "**Chicago")), "title"))
         split = GOOD.replace("## Chicago · May 14–17 · 2 people · $900", "## Chicago · May 14–17\n2 people · budget $900")
         self.assertTrue(has(errs(split), "belong in the title"))
-        self.assertTrue(has(errs(GOOD.replace("Rating |\n|---|---|---|---|---|\n| ① | **$98**", "Rating |\n|---|---|---|---|---|\n| 1 | **$98**")), "① ② ③"))
+        self.assertTrue(has(errs(GOOD.replace("| ① | **$98**", "| 1 | **$98**")), "① ② ③"))
         crammed = GOOD.replace("\n\n### 🏨 Stay", "\n### 🏨 Stay")
         self.assertTrue(has(errs(crammed), "no blank line"))
         swapped = GOOD.replace("### 🏨 Stay", "### X").replace("### 🎟 Things to do", "### 🏨 Stay") \
@@ -153,14 +156,40 @@ class CheckAnswerTest(unittest.TestCase):
         with_car = GOOD.replace("### 🚇 Getting around", car + "### 🚇 Getting around") \
             .replace("| Getting around | $40 |", "| Car ① | $212 |\n| Getting around | $40 |") \
             .replace("$692 of $900", "$904 of $1200").replace("2 people · $900", "2 people · $1200") \
-            .replace("| Each | $346 |", "| Each | $452 |").replace("| Left for food | $208 |", "| Left for food | $296 |")
+            .replace("| Each | $346 |", "| Each | $452 |").replace("| Left for food | $208 |", "| Left for food | $296 |") \
+            .replace("$208 left for food", "$296 left for food")
         r = ca.check(with_car)
         self.assertEqual(r["errors"], [])
         self.assertEqual(r["computed"]["total"], 904.0)
         self.assertTrue(has(errs(with_car.replace("| Car ① | $212 |", "| Car ① | $112 |")), "Car row"))
+        self.assertTrue(has(errs(with_car.replace("| ① | **$212** |", "| ① | **~$212** |")), "is an estimate"))
+        self.assertTrue(has(errs(with_car.replace("https://car.test/2", "https://car.test/1")), "share one link"))
         self.assertTrue(has(errs(with_car.replace("[Toyota Corolla](https://car.test/1)", "Toyota Corolla")), "car option 1 has no link"))
         late = GOOD.replace("### 💰 Total", car + "### 💰 Total")
         self.assertTrue(has(errs(late), "out of order"))
+
+    def test_verdict_and_food_money(self):
+        self.assertTrue(has(errs(GOOD.replace("✅ Fits · $208 left for food\n", "")), "no verdict line"))
+        self.assertTrue(has(errs(GOOD.replace("✅ Fits · $208 left for food", "⚠️ Tight")), "verdict warns"))
+        self.assertTrue(has(errs(GOOD, food_min=300), "too little is left for food"))
+        tight = GOOD.replace("✅ Fits · $208 left for food", "⚠️ Fits, but only $208 left for food · fix below")
+        self.assertEqual(errs(tight, food_min=300), [])
+        self.assertTrue(has(errs(GOOD.replace("| Left for food | $208 |", "| Left for food | none |")), "must be a number"))
+        over = GOOD.replace("2 people · $900", "2 people · $650").replace("✅ Fits · $208 left for food", "⚠️ $42 over · fix below") \
+                   .replace("**$692 of $900**", "**$692 of $650 — $42 over**").replace("| Left for food | $208 |", "| Left for food | −$42 |")
+        self.assertEqual(errs(over), [])
+        self.assertTrue(has(errs(over.replace("−$42 |", "$42 |")), "left for food is wrong"))
+
+    def test_stay_notes_links_and_estimates(self):
+        self.assertTrue(has(errs(GOOD.replace("| Loop | 8.4 | 1 queen |", "| Loop | 8.4 · queen + sofa bed · parking | |")), "Rating cell"))
+        three = GOOD.replace("2 people", "3 people").replace("| Each | $346 |", "| Each | $231 |") \
+                    .replace("| Things to do | $122 |", "| Things to do | $122 |")
+        self.assertTrue(has(errs(three), "must say the beds"))
+        self.assertTrue(has(errs(GOOD.replace("https://stay.test/2", "https://stay.test/1")), "share one link"))
+        self.assertTrue(has(errs(GOOD.replace("https://stay.test/3", "https://www.expedia.com/Hotel-Search?destination=Chicago")), "links to a search page"))
+        ok = GOOD.replace("[Lake Inn](https://stay.test/3)", "[Expedia search, Streeterville](https://www.expedia.com/Hotel-Search?destination=Chicago)")
+        self.assertEqual(errs(ok), [])
+        self.assertTrue(has(errs(GOOD.replace("saves $110 · [Example Air via Detroit](https://air.test/f3)", "saves a lot")), "needs an amount and a link"))
 
     def test_wording(self):
         for bad in (GOOD.replace("### ✈️ Flight", "Here's your trip!\n\n### ✈️ Flight"),

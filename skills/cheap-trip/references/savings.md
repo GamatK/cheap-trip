@@ -49,7 +49,7 @@ Look for these on the pages you already opened. Name only what a page showed in 
 
 ## 4. Format
 
-Up to 4 bullets, biggest saving first. Bold what to do, then the saving, the link, and the cost in time or comfort.
+Up to 4 bullets, biggest saving first. Every bullet has its amount and a link to where that number came from (a rideshare tip links a fare estimate for the actual route, not the company's home page). When the verdict is ⚠️, the first bullet is the change that makes the plan fit. Bold what to do, then the saving, the link, and the cost in time or comfort.
 
 ```
 ### 💡 Ways to save

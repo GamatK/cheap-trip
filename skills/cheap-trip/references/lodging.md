@@ -83,6 +83,8 @@ Rates 2x the split or more across the whole area: an event or holiday is likely.
 
 ## 4. Quality floor
 
+Beds must fit the group: 3 adults need two real beds, or the Notes say plainly `1 queen + sofa bed`. Prefer two real beds when the price is within ~10%.
+
 | Check | Default minimum |
 |---|---|
 | Score | 8.0/10 (Booking) or 4.0/5 (Google, Airbnb 4.5/5) |

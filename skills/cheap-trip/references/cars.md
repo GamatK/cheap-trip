@@ -76,6 +76,7 @@ car total = (daily rate x days)
 
 **Ask the age of the oldest person who can drive, every time a car is rented.** Age changes the price more than the car does.
 
+- Read the total from the page with the age set. A guessed fee (`~$100 under-25 fee`) is not a price: the checker rejects `~` car prices. Page unreadable: `check price`.
 - Search and price with that driver's age set on the site (Turo, Kayak and the rental counters all have an age field). Never quote the default 25+ rate to a younger driver.
 - The oldest eligible driver should be the one who books and drives: 25 or older avoids the young-driver fee. Say so in one note when the group has both: `book under the 25+ driver`.
 - 21–24: add the young-driver fee to the total; check Turo's young-driver rules for that car. Under 21: many companies will not rent; say which do, read live.
