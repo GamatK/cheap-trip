@@ -29,6 +29,8 @@ python3 scripts/links.py hotels --city "City, ST" --checkin D --checkout D --adu
 python3 scripts/links.py airbnb --city "City, ST" --checkin D --checkout D --adults N --max-price PER_NIGHT
 ```
 
+trivago tool in the session: call `trivago-accommodation-radius-search` first (`live-feeds.md`), then cross-check the pick on one site below.
+
 Hotels:
 1. Open `google_hotels` (aggregates most sites). Sort by price, filter rating 4.0+, read the map for the chosen area.
 2. Take the 4–6 cheapest that pass the quality floor.

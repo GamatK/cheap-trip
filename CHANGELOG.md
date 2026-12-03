@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-03
+
+- **Live price feeds, free.** Uses Kiwi.com's flight feed and trivago's hotel feed when connected: priced results in seconds, no key. The Claude Code plugin connects both (`.mcp.json`); in the Claude app, add them as connectors.
+- Feeds are a first source, not the only one: Google Flights and a booking site are still cross-checked. In testing, Kiwi's cheapest New York to Miami fare was $778 with a stop while Google Flights had a $752 nonstop.
+- New guide: `references/live-feeds.md`.
+
 ## 0.3.0 — 2026-12-03
 
 - **Checks its own math.** `check_answer.py` re-adds every answer before it is sent: sums, budget cap, per-person share, food money, 3-option limit, links, filler words.

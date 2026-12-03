@@ -7,7 +7,7 @@ Find the cheapest *sensible* flight. Prices only from live results. Never invent
 1. Build links:
    `python3 scripts/links.py flights --from ORIGIN --to DEST --depart YYYY-MM-DD --return YYYY-MM-DD --adults N`
    Returns `google_flights`, `kayak`, `skyscanner` URLs.
-2. Open **Google Flights** first. Read cheapest total, cheapest nonstop, times, stops, bag icons.
+2. Kiwi.com `search-flight` tool in the session: call it first (`live-feeds.md`). Then open **Google Flights** anyway; it often has nonstops the feed lacks. Read cheapest total, cheapest nonstop, times, stops, bag icons.
 3. Cross-check **one** aggregator (Kayak for US, Skyscanner for international). Keep the lower price.
 4. Check carriers aggregators miss or show badly (table below) on the airline's own site.
 5. Re-run with alternate airports (section 2) on both ends.

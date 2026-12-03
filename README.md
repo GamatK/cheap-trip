@@ -26,6 +26,15 @@ Skills need "Code execution and file creation" switched on under Settings → Ca
 /plugin install cheap-trip@cheap-trip
 ```
 
+## Faster, real prices (free)
+
+Two travel companies run free price feeds Claude can query directly: **Kiwi.com** for flights and **trivago** for hotels. No key, no account. With them connected, prices come back in seconds instead of Claude reading web pages.
+
+- **Claude Code:** nothing to do. The plugin connects both.
+- **Claude app:** Customize → Connectors, then add Kiwi.com and trivago. If one isn't listed, add it as a custom connector with its address: `https://mcp.kiwi.com` or `https://mcp.trivago.com/mcp`.
+
+It still double-checks Google Flights and a booking site, because no single feed has every fare. Without the feeds everything works as before, just slower.
+
 ## Say this
 
 | You want | Type |
@@ -67,10 +76,10 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 
 | | Sites |
 |---|---|
-| ✈️ Flights | Google Flights, Kayak, Skyscanner |
+| ✈️ Flights | Kiwi.com feed, Google Flights, Kayak, Skyscanner |
 | 🚙 Drive | Google Maps, live gas and tolls |
 | 🚆 Bus and train | Rome2Rio, Wanderu |
-| 🏨 Hotels | Booking, Google Hotels, Hotels.com, Expedia, Kayak |
+| 🏨 Hotels | trivago feed, Booking, Google Hotels, Hotels.com, Expedia, Kayak |
 | 🏠 Rentals | Airbnb, Vrbo |
 | 🚗 Cars | Turo, Kayak, Expedia |
 | 🎟 Things to do | TripAdvisor, Viator, GetYourGuide, Groupon |
@@ -88,7 +97,8 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 
 - It finds and links. It never books or pays.
 - "Cheapest found", not guaranteed cheapest. It can only compare pages it could read, and prices move.
-- Without web search you get pre-filled search links instead of prices.
+- Without web search or the price feeds you get pre-filled search links instead of prices.
+- The feeds are run by Kiwi.com and trivago, not by this project. They can change or go away; the skill then falls back to reading pages.
 - Groupon and some other sites block automated reading. You get the link to check yourself.
 - Travel sites change their URLs. If a link opens the wrong page, [tell me](https://github.com/GamatK/cheap-trip/issues/new/choose).
 

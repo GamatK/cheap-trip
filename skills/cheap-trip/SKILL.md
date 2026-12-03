@@ -25,7 +25,10 @@ Paths below are relative to this skill folder.
 10. **Answer.** Read `references/output.md` and write the draft in its template exactly.
 11. **Check it.** Pipe the draft to `python3 scripts/check_answer.py -`. Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
 
-Live prices: open the `links.py` URLs with whatever live tool the session has (web search, web fetch, browser) and read the prices. No live tool: give the links marked `check price`.
+Live prices, in this order:
+1. **Feeds.** If the session has the Kiwi.com `search-flight` tool or the trivago `trivago-accommodation-radius-search` tool, read `references/live-feeds.md` and call them first: prices in seconds.
+2. **Pages.** Open the `links.py` URLs with whatever live tool the session has (web search, web fetch, browser) and read the prices. Do this even after a feed answered, for at least Google Flights and one stay site: one source is not "cheapest found".
+3. **Neither.** Give the links marked `check price`.
 
 ## Links
 
@@ -119,6 +122,7 @@ After an answer the user may send one word. Redo only that part; reply with only
 | `references/activities.md` | Always, unless the user wants no activities |
 | `references/output.md` | Always, last. The answer format |
 | `references/links.md` | Only when Python cannot run |
+| `references/live-feeds.md` | When the Kiwi.com or trivago tools are in the session |
 
 ## Honesty rules
 
