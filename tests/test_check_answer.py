@@ -14,8 +14,7 @@ _spec = importlib.util.spec_from_file_location("cheap_trip_check", SCRIPT)
 ca = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ca)
 
-GOOD = """## Chicago · May 14–17
-2 people · budget $900
+GOOD = """## Chicago · May 14–17 · 2 people · $900
 
 ### ✈️ Flight
 | | Price | Flight | Times | Bags |
@@ -105,7 +104,7 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(has(errs(GOOD.replace("| Left for food | $208 |", "| Left for food | $308 |")), "left for food"))
 
     def test_budget_cap(self):
-        over = GOOD.replace("budget $900", "budget $600").replace("$692 of $900", "$692 of $600") \
+        over = GOOD.replace("2 people · $900", "2 people · $600").replace("$692 of $900", "$692 of $600") \
                    .replace("| Left for food | $208 |\n", "")
         self.assertTrue(has(errs(over), "presented as fitting"))
         flagged = over.replace("**$692 of $600**", "**$692 of $600 — $92 over**")
@@ -116,6 +115,8 @@ class CheckAnswerTest(unittest.TestCase):
 
     def test_layout(self):
         self.assertTrue(has(errs(GOOD.replace("## Chicago", "**Chicago")), "title"))
+        split = GOOD.replace("## Chicago · May 14–17 · 2 people · $900", "## Chicago · May 14–17\n2 people · budget $900")
+        self.assertTrue(has(errs(split), "belong in the title"))
         self.assertTrue(has(errs(GOOD.replace("Rating |\n|---|---|---|---|---|\n| ① | **$98**", "Rating |\n|---|---|---|---|---|\n| 1 | **$98**")), "① ② ③"))
         crammed = GOOD.replace("\n\n### 🏨 Stay", "\n### 🏨 Stay")
         self.assertTrue(has(errs(crammed), "no blank line"))
@@ -142,7 +143,7 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(has(errs(tips), "more than 4 ways to save"))
 
     def test_wording(self):
-        for bad in (GOOD.replace("2 people ·", "Here's your trip! 2 people ·"),
+        for bad in (GOOD.replace("### ✈️ Flight", "Here's your trip!\n\n### ✈️ Flight"),
                     GOOD + "Let me know if you want changes.\n",
                     GOOD.replace("| Loop | 8.4 |", "| Loop, guaranteed lowest | 8.4 |"),
                     GOOD.replace("| Loop | 8.4 |", "| the cheapest in town | 8.4 |")):
@@ -153,8 +154,7 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(has(errs(GOOD.replace("Prices checked May 2 · book the flight first\n", "")), "Prices checked"))
 
     def test_check_price_summary(self):
-        text = """## Miami · Mar 12–15
-2 people · budget $500
+        text = """## Miami · Mar 12–15 · 2 people · $500
 
 ### ✈️ Flight
 | | Price | Search |

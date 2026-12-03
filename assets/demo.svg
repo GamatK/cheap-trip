@@ -6,8 +6,8 @@
     .b { font-weight: 700; } .dim { fill: #8b96a3; } .link { fill: #6cb0ff; } .ok { fill: #5fd38d; } .small { font-size: 12px; }
   </style>
   <rect width="760" height="650" rx="14" fill="#0f1419"/>
-  <text class="h" x="40" y="52" >Chicago · May 14–17</text>
-  <text class="t dim" x="40" y="78" >2 people · budget $900</text>
+  <text class="h" x="40" y="58" >Chicago · May 14–17 · 2 people · $900</text>
+  
   <text class="s" x="40" y="118" >✈️  Flight</text>
   <line x1="40" y1="130" x2="720" y2="130" stroke="#2a323c"/>
   <text class="t" x="40" y="154" >①</text>

@@ -14,7 +14,7 @@ Usage:
 Prints JSON: {"ok", "mode", "errors", "warnings", "computed", "stated"}
 Exit code: 0 ok, 1 errors found, 2 bad usage.
 
-The summary format is in references/output.md: a "## City · dates" title, then
+The summary format is in references/output.md: a "## City · dates · N people · $budget" title, then
 "### " sections (Flight, Stay, Getting around, Things to do, Total, Ways to
 save). The rows of the Total table must add up to its Total row.
 """
@@ -123,7 +123,9 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     # ---- title
     title = lines[0]
     if not (title.startswith("## ") and "·" in title):
-        errors.append('first line must be the title: "## City · dates"')
+        errors.append('first line must be the title: "## City · dates · N people · $budget"')
+    if len(stripped) > 1 and re.match(r"^\d+\s+(people|person)\b.*budget", stripped[1], re.I):
+        errors.append("people and budget belong in the title line, not on a line of their own")
     top = " ".join(stripped[:3])
     hp = re.search(r"(\d+)\s*(?:people|person|adults?|travelers?|travellers?)", top, re.I)
     if people is None and hp:
@@ -131,6 +133,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     hb = re.search(r"budget\s+" + MONEY, top, re.I)
     if budget is None and hb:
         budget = _num(hb.group(1))
+    elif budget is None and _prices(LINK.sub(TOKEN, title)):
+        budget = _prices(LINK.sub(TOKEN, title))[-1]
     per_night_cap = bool(re.search(r"/\s*night", top))
     if nights is None:
         nights = _nights(title)

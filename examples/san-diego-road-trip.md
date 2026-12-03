@@ -8,8 +8,7 @@ Prices read live on **Dec 3, 2026**. They will have moved; this shows what a sum
 
 **Answered**
 
-## San Diego · Jan 15–17
-2 people · budget $500
+## San Diego · Jan 15–17 · 2 people · $500
 
 ### 🚙 Drive
 - ~$46 gas · 2 h 8 m · 120 mi each way · [route](https://www.google.com/maps/dir/?api=1&origin=Los%20Angeles%2C%20CA&destination=San%20Diego%2C%20CA&travelmode=driving)

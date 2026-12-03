@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — 2026-12-03
+
+- People and budget now sit in the title: `Chicago · May 14–17 · 2 people · $900`.
+
 ## 0.5.0 — 2026-12-03
 
 From the second real run:

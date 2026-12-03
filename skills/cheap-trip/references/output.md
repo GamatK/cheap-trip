@@ -5,8 +5,7 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 ## Template
 
 ```
-## {City} · {Mon D–D}
-{N} people · budget ${budget}
+## {City} · {Mon D–D} · {N} people · ${budget}
 
 ### ✈️ Flight
 | | Price | Flight | Times | Bags |
@@ -50,7 +49,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 
 | Part | Rule |
 |---|---|
-| Title | `## City · dates`. Next line: people and budget. Nothing else up top except one short `Assumed:` line when a default was used |
+| Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. The only thing allowed under it is one short `Assumed:` line when a default was used |
 | Sections | Always in this order. A blank line before every `###`. Drop a section the trip does not need (no Flight section on a road trip) |
 | Option rows | Start with ① ② ③. Max 3. Cheapest first. The pick you counted in the total has its price in **bold** |
 | Cells | A few words. Times as `1:35 PM → 8:13 PM`. No sentences in a table |
@@ -99,8 +98,7 @@ The Total row then reads `**check prices · target ≤ $500**`, and the "Prices 
 Transport alone is over ~60% of the total. Do not build the plan. Short and plain:
 
 ```
-## Miami · Mar 12–15
-2 people · budget $500
+## Miami · Mar 12–15 · 2 people · $500
 
 ✈️ Flights alone: $752 · [Google Flights](url)
 
@@ -116,8 +114,7 @@ Each way out has a live price or `~`. Ways out, in order: other dates, nearby ai
 Destination open. Three places, then the user picks.
 
 ```
-## From Phoenix · Mar 12–15
-2 people · budget $500
+## From Phoenix · Mar 12–15 · 2 people · $500
 
 | | Place | Getting there | Why |
 |---|---|---|---|
@@ -167,8 +164,7 @@ Checked May 9
 ## Example (EXAMPLE DATA: names, prices and links are made up)
 
 ```
-## Chicago · May 14–17
-2 people · budget $900
+## Chicago · May 14–17 · 2 people · $900
 
 ### ✈️ Flight
 | | Price | Flight | Times | Bags |
