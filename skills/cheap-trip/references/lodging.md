@@ -1,0 +1,133 @@
+# Lodging
+
+Find 3 places to stay under `lodging_per_night` (from `scripts/budget.py`), inside the area chosen in `where-to-stay.md`.
+
+Hard rules: prices, names and ratings come only from live search/browser results. Never invent them. No live tool -> output the search links labeled "check price". Say "cheapest found". Links only; never book or pay.
+
+## 1. Hotel or rental?
+
+| Situation | Search first | Why |
+|---|---|---|
+| 1–2 people, 1–3 nights | Hotel | Cleaning + service fees wreck short rental stays |
+| 1–2 people, 4 nights | Both | Compare totals |
+| 4+ people | Rental (Airbnb/Vrbo) | One rental usually beats 2+ rooms |
+| 5+ nights, any size | Rental | Weekly discounts; cleaning fee spread thin |
+| Kitchen needed (food budget tight, kids, diet) | Rental or aparthotel | Saved meals count toward the budget |
+| 3 people | Both | One room with 2 beds vs. small rental |
+| Per-night cap very low (under ~$40 US, ~$25 abroad) | Hostel private room / dorm, guesthouse | Often the only thing that fits, esp. abroad |
+| Car on the trip, big city | Hotel/rental with free parking | Parking can cost $30–70/night |
+| Late arrival / 1-night stopover | Hotel | 24h desk, no check-in coordination |
+
+Cleaning-fee test: `(nightly × nights + cleaning + service + tax) ÷ nights`. If that is over the hotel all-in rate, pick the hotel.
+
+## 2. Search procedure
+
+Build links:
+
+```
+python3 scripts/links.py hotels --city "City, ST" --checkin D --checkout D --adults N --max-price PER_NIGHT --near "Area"
+python3 scripts/links.py airbnb --city "City, ST" --checkin D --checkout D --adults N --max-price PER_NIGHT
+```
+
+Hotels:
+1. Open `google_hotels` (aggregates most sites). Sort by price, filter rating 4.0+, read the map for the chosen area.
+2. Take the 4–6 cheapest that pass the quality floor.
+3. Cross-check the 1–2 cheapest on `booking` and the hotel's own site (member/direct rates are sometimes lower).
+4. Use `hotels_com`, `expedia`, `kayak` only if the first two disagree or return little.
+5. Hostels (very low cap): search "hostel <city>" on Hostelworld / Booking property-type filter.
+
+Rentals:
+1. Open `airbnb` and `vrbo`. Turn on total-price display (fees included).
+2. Filter: entire place (or private room if cap is very low), guest count = headcount, beds >= needed.
+3. Take the 4–6 cheapest totals that pass the floor.
+
+Same property on several sites -> link the cheapest found all-in price. Link the property page with dates filled in, not a search page, when possible.
+
+## 3. All-in price rule
+
+Compare **total for the stay**, then divide by nights for the displayed `/night`.
+
+Total = room rate × nights + taxes + resort/destination/amenity fee + cleaning fee + service fee + parking (if driving) + tourist tax paid on site.
+
+| Fee trap | Where | What to do |
+|---|---|---|
+| Resort fee | Las Vegas, Orlando, Hawaii, beach resorts | Add per night; often not in the headline rate |
+| Resort / amenity fee | Miami Beach | Add per night |
+| Destination / facility fee | NYC, some big-city hotels | Add per night |
+| Cleaning + service fee | Airbnb, Vrbo | Use total-price view; brutal on 1–2 nights |
+| City tourist tax, paid at property | Much of Europe (Italy, France, Spain, Netherlands, Germany...), per person per night | Add it; usually not in the online total |
+| Hotel parking | Any downtown | Add per night or pick a place with free parking |
+| Extra-guest fee | Rentals, some hotels over 2 adults | Search with the real headcount |
+| Currency / "pay at property" | Abroad | Convert to user's currency; note it is approximate |
+| Non-refundable rate | Everywhere | Label it; see quality floor |
+
+Fee amount not visible in the results -> read it from the booking page. Still unknown -> write "+ fees, check" next to the price, and do not count the option as under the cap unless it has clear headroom.
+
+The all-in /night must be <= `lodging_per_night`. No exceptions without telling the user.
+
+## 4. Quality floor
+
+| Check | Default minimum |
+|---|---|
+| Score | 8.0/10 (Booking) or 4.0/5 (Google, Airbnb 4.5/5) |
+| Review count | 100+ hotels, 20+ rentals, 50+ hostels |
+| Recent reviews (last ~6 months) | No bedbugs, roaches, mold, theft, break-ins, unsafe block, fake photos, host cancellations |
+| Rental host | Not brand new with zero reviews |
+| Bathroom | Private, unless user accepted hostel/shared |
+| Cancellation | Prefer free cancellation when within ~10% of the non-refundable price |
+
+Skip anything failing the red-flag check, whatever the price. Lower the score floor (to 7.5 / 3.8) only after the over-budget levers in section 7, and say so in one short line.
+
+## 5. Picking the 3
+
+| Slot | Pick |
+|---|---|
+| 1 | Cheapest all-in that passes the floor in the chosen area |
+| 2 | Best value: highest rating + best location per dollar |
+| 3 | Best location still under the cap (walkable to the trip's main things / transit) |
+
+- All three inside the area from `where-to-stay.md`.
+- All three under the cap. Order cheapest first.
+- Three different properties. Mix hotel and rental if both fit.
+- Fewer than 3 fit -> widen the area along transit lines before lowering quality. Still fewer -> show what exists, do not pad.
+
+## 6. Groups
+
+| Headcount | Hotel rooms | Compare against |
+|---|---|---|
+| 1–2 | 1 room | — |
+| 3–4 | 1 room with 2 queens/doubles (check max occupancy) or 2 rooms | 1 rental, 2 bedrooms |
+| 5–6 | 2 rooms (3 if couples need privacy) | 1 rental, 3 bedrooms |
+| 7+ | 3+ rooms | 1 large rental or 2 rentals close together |
+
+- Compare **total for the group for the stay**: `rooms × all-in rate × nights` vs. rental all-in total.
+- Search with the real headcount; never 2 adults for a group of 5.
+- Count real beds, not sofa beds, unless the user said that is fine.
+- Kids: enter ages when the site asks; many hotels sleep kids free in existing beds.
+- Displayed price is the group total per night; add per-person in brackets if the group splits costs.
+
+## 7. Over budget — levers, in order
+
+1. Shift the area one transit stop/line out (keep the commute under ~30 min).
+2. Drop a star class (4★ -> 3★, 3★ -> 2★ / motel with good reviews).
+3. Hostel private room, private room in a rental, or guesthouse.
+4. Shorten the stay by a night (ask first; one line).
+5. Shift dates off the weekend / event if the user is flexible.
+6. Move budget from another category (re-run `budget.py`).
+
+Nothing works -> say so in one line with the cheapest all-in price found and the gap to the cap.
+
+## 8. Output
+
+Format lives in `output.md`. One line per option:
+
+```
+🏨 Stay — pick 1
+1. [Name](url) — $89/night · South Beach · 8.6
+2. [Name](url) — $97/night · Mid-Beach · 9.0
+3. [Name](url) — $104/night · South Beach · 8.8
+```
+
+- Price = all-in per night, for the whole group.
+- Fields: name link, price, area, rating. Optional short tag: `free cancel`, `kitchen`, `free parking`, `2 rooms`, `+ city tax on site`.
+- No live prices available -> list the search links instead, each labeled "check price".

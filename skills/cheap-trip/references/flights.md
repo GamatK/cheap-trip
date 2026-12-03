@@ -1,0 +1,119 @@
+# Flights
+
+Find the cheapest *sensible* flight. Prices only from live results. Never invent a fare, airline, time or flight number.
+
+## 1. Search procedure
+
+1. Build links:
+   `python3 scripts/links.py flights --from ORIGIN --to DEST --depart YYYY-MM-DD --return YYYY-MM-DD --adults N`
+   Returns `google_flights`, `kayak`, `skyscanner` URLs.
+2. Open **Google Flights** first. Read cheapest total, cheapest nonstop, times, stops, bag icons.
+3. Cross-check **one** aggregator (Kayak for US, Skyscanner for international). Keep the lower price.
+4. Check carriers aggregators miss or show badly (table below) on the airline's own site.
+5. Re-run with alternate airports (section 2) on both ends.
+6. If the user allowed flexible dates: check ±1–3 days with the date grid / price graph. Tue/Wed/Sat departures are often cheapest; verify, don't assume.
+7. No live web/browser tool: output the links.py URLs labeled "check price". No dollar figures.
+
+| Carrier / case | Why check directly |
+|---|---|
+| Southwest (US) | On Google Flights and Kayak, missing from most others (e.g. Skyscanner, many OTAs). Confirm on southwest.com. |
+| Allegiant (US) | Spotty aggregator coverage; flies few days per week from secondary airports. Check allegiantair.com. |
+| Avelo, Breeze, Sun Country (US) | Coverage varies by site. Check direct if they serve the route. |
+| Ryanair, Wizz, easyJet, other LCCs | Listed, but aggregator price is often an OTA resale. Use airline site price. |
+| Any fare from an unknown OTA | Link to the airline's own page when the price is within a few dollars. |
+
+Always link to the airline or Google Flights result, not a no-name OTA.
+
+## 2. Alternate airports
+
+Search the metro code or each airport. Add the transfer cost difference before calling one cheaper.
+
+| Metro | Airports |
+|---|---|
+| New York | JFK, LGA, EWR (+ HPN, ISP, SWF) |
+| Los Angeles | LAX, BUR, LGB, SNA, ONT |
+| SF Bay | SFO, OAK, SJC |
+| Chicago | ORD, MDW |
+| Washington DC | DCA, IAD, BWI |
+| South Florida | MIA, FLL, PBI |
+| Dallas | DFW, DAL |
+| Houston | IAH, HOU |
+| Boston | BOS, PVD, MHT |
+| Orlando / Tampa | MCO, SFB / TPA, PIE |
+| Phoenix | PHX, AZA |
+| London | LHR, LGW, STN, LTN, LCY, SEN |
+| Paris | CDG, ORY, BVA (far) |
+| Milan | MXP, LIN, BGY |
+| Rome | FCO, CIA |
+| Tokyo | HND, NRT |
+| Osaka | KIX, ITM |
+| Seoul | ICN, GMP |
+| Bangkok | BKK, DMK |
+| São Paulo | GRU, CGH, VCP |
+| Toronto | YYZ, YTZ (+ YHM) |
+
+Budget-carrier "city" airports can be 60–100+ km out (BVA, SEN, HHN, NYO, SWF). Count the bus fare and time.
+
+## 3. True cost
+
+`flight total = fare × people + bags + seats + airport transfers`
+
+- Read the price as the **all-in total for all travelers, round trip**. Confirm the passenger count is set.
+- Bags: ask or assume from trip length (≤3 nights = personal item only; longer = one carry-on each). Look up the carrier's **current** bag fee page; never quote fees from memory.
+- Ultra-low-cost carriers charge for carry-on and checked bags, often more at the airport than online: Spirit, Frontier, Allegiant, Avelo, Breeze, Ryanair, Wizz Air, easyJet, Vueling, Volaris, AirAsia, Scoot. Add the fee before comparing.
+- Basic economy on legacy carriers: check whether a carry-on is included (varies by airline and route). If the group needs bags, compare basic + bag fee vs. main cabin.
+- Seats: assume free random seating. Add seat fees only if the user needs to sit together (e.g. kids) and the airline charges for it.
+- Airport transfer into the city (train, bus, rideshare, parking at origin) counts toward the cap. Search the real fare; a cheap flight to a far airport can lose.
+- Use Google Flights' bag filter where available to price with a carry-on included.
+
+## 4. Pick rules
+
+Cheapest **true cost** wins, unless it has any of:
+
+| Reject if | Then |
+|---|---|
+| Overnight layover | Show next cheapest |
+| 2+ stops | Show next cheapest |
+| Arrives so late (or leaves so early) it costs an extra hotel night or loses a trip day | Show next cheapest, or add the night to its cost |
+| Layover under ~45 min domestic / ~90 min international, or separate tickets | Show next cheapest |
+| Total travel time more than ~2× the nonstop | Show next cheapest |
+
+If the rejected fare is much cheaper, mention it in one short line; let the user decide.
+
+Options to show (max 3):
+
+| Slot | What |
+|---|---|
+| 1 | Cheapest that passes the rules |
+| 2 | Best nonstop (if not already #1) |
+| 3 | Best timing: maximizes time at destination |
+
+Show only **1** when: the others cost over ~25% more, only one fits the budget, or all three are the same flight at different sites. Never pad with worse options.
+
+Line shape: `✈️ Flight — $142 · [Spirit nonstop](url)`; price is the true-cost total for the group. Say "cheapest found", never "guaranteed cheapest". Fares move; no booking, links only.
+
+## 5. Flights blow the budget
+
+Try in this order, stop at the first that fits:
+
+1. Alternate airports + bag-free packing.
+2. Shift dates ±1–3 days (ask first if dates were given as fixed).
+3. Drive: if under roughly 6–7 h one way, go to `drive.md`. With 3+ people driving usually wins well beyond that.
+4. Bus / train:
+
+| Region | Check |
+|---|---|
+| USA / Canada | Amtrak, FlixBus, Greyhound, Megabus, regional (Brightline, VIA Rail) |
+| Europe | FlixBus, national rail (DB, SNCF/Ouigo, Trenitalia/Italo, Renfe), Eurostar; compare on Trainline or Omio |
+| Asia | JR / Shinkansen, KTX, China high-speed rail, 12Go for SE Asia buses/trains |
+| Latin America | Long-distance coach (ADO, Busbud listings) |
+
+5. Still over: tell the user the lowest total found and the gap. Do not shrink lodging below safe/sane to force a fit.
+
+## 6. International
+
+- Passport/visa: one-line reminder to check passport validity (often 6 months) and visa/eTA/ESTA/ETIAS rules on the official government site. Entry fees count toward the cap.
+- Open-jaw (fly into A, out of B): price it with multi-city search when the trip covers two cities; skips the backtrack fare.
+- Low-cost long-haul: check carriers such as Norse Atlantic, French bee, PLAY, ZIPAIR, Scoot, AirAsia X, Jetstar, LEVEL. Verify they still fly the route; bags and meals are extra.
+- Self-transfer / separate tickets: only with a long buffer, and say plainly that a missed connection is not protected.
+- Prices in other currencies: convert with the live rate and note card foreign-transaction fees may apply.

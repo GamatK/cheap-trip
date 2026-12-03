@@ -1,0 +1,11 @@
+{
+  "name": "cheap-trip",
+  "owner": { "name": "GamatK" },
+  "plugins": [
+    {
+      "name": "cheap-trip",
+      "source": "./",
+      "description": "Plan a whole trip under one budget: flights or drive, hotel or Airbnb, car or Turo, and things to do. Short answers, direct links."
+    }
+  ]
+}
