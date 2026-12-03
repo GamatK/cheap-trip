@@ -1,20 +1,41 @@
 # Real run: Los Angeles → San Diego
 
-Prices read live on **Dec 3, 2026**. They will have moved; this shows what an answer looks like, not what to pay.
+Prices read live on **Dec 3, 2026**. They will have moved; this shows what a summary looks like, not what to pay.
 
 **Asked**
 
-> LA → San Diego, Jan 15–17, 2 people, $500, driving
+> LA → San Diego, Jan 15–17, 2 people, $500, driving, hotel
 
 **Answered**
 
-**San Diego · Jan 15–17 · 2 people · $500**
-🚙 Drive — ~$46 · 2 h 8 m · 120 mi · [route](https://www.google.com/maps/dir/?api=1&origin=Los%20Angeles%2C%20CA&destination=San%20Diego%2C%20CA&travelmode=driving)
-🏨 Stay — [California Dreams Hostel, Ocean Beach](https://www.booking.com/hotel/us/california-dreams-hostel-ocean-beach-san-diego.html) — $110/night · private double · 8.1
-🚗 Car — not needed, own car
-🎟 Do — [Harbor cruise](https://www.viator.com/searchResults/all?text=San%20Diego%2C%20CA) $37
-**Total ≈ $340 / $500** · $170 each · $160 left for food
-Checked Dec 3 · book the stay first
+## San Diego · Jan 15–17
+2 people · budget $500
+
+### 🚙 Drive
+- ~$46 gas · 2 h 8 m · 120 mi each way · [route](https://www.google.com/maps/dir/?api=1&origin=Los%20Angeles%2C%20CA&destination=San%20Diego%2C%20CA&travelmode=driving)
+
+### 🏨 Stay
+| | Per night | Place | Area | Rating |
+|---|---|---|---|---|
+| ① | **$110** | [California Dreams Hostel, private double](https://www.booking.com/hotel/us/california-dreams-hostel-ocean-beach-san-diego.html) | Ocean Beach | 8.1 |
+
+### 🚇 Getting around
+- Car: not needed, you have your own
+
+### 🎟 Things to do
+- [Harbor cruise](https://www.viator.com/searchResults/all?text=San%20Diego%2C%20CA) — $37 each
+
+### 💰 Total
+| | |
+|---|---|
+| Drive | $46 |
+| Stay ① · 2 nights | $220 |
+| Things to do | $74 |
+| **Total** | **$340 of $500** |
+| Each | $170 |
+| Left for food | $160 |
+
+Prices checked Dec 3 · book the stay first
 
 ## Where each number came from
 
@@ -27,6 +48,7 @@ Checked Dec 3 · book the stay first
 
 ## What this run taught
 
-- The four cheapest Booking results were dorm beds, not rooms. The skill now reads the room type on every card.
+- The four cheapest Booking results were dorm beds, not rooms. The skill now refuses to list dorm beds unless asked.
 - Booking's list price may leave out taxes. The skill now opens the listing before quoting.
 - Only one stay is shown because nothing else private passed the review floor under the cap.
+- This run predates the "Ways to save" section, so it has none.

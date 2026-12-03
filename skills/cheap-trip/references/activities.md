@@ -1,6 +1,6 @@
 # Activities
 
-Goal: up to 3 things to do, at least one free, total ≤ the `activities` amount from `scripts/budget.py`.
+Goal: up to 5 things to do, at least one free, total ≤ the `activities` amount from `scripts/budget.py`.
 
 Start: `python3 scripts/links.py activities --city "<city>"` → search links for groupon, tripadvisor, viator, getyourguide. Open them with the live web/browser tool. No live tool → give those links labeled "check price"; name no prices.
 
@@ -102,7 +102,7 @@ One line; shape and wording rules in `output.md`:
 
 `🎟 Do — [Thing](url) $20 · [Thing](url) free · [Thing](url) $35`
 
-- Prices per person. Up to 3 items. At least one free.
+- Prices per person. Up to 5 items. At least one free.
 - Link goes to the cheapest-found page for that item (the deal page, not a homepage).
 - Unverified price → `[Thing](url) check price`.
 - Short flags only when needed: `(tip)`, `(reserve ahead)`, `(Sat only)`, `(no refund)`.

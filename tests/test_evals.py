@@ -44,7 +44,7 @@ class EvalsTest(unittest.TestCase):
         self.assertEqual(mode, "plan")
 
     def test_bad_answers_fail(self):
-        wrong_sum = real_run().replace("$340 / $500", "$240 / $500")
+        wrong_sum = real_run().replace("$340 of $500", "$240 of $500")
         ok, _, problems = score.score(self.trips["road-trip"], wrong_sum)
         self.assertFalse(ok)
         self.assertTrue(any("add up" in p for p in problems), problems)

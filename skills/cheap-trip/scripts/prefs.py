@@ -25,7 +25,7 @@ never names, emails, passport or card numbers, loyalty numbers or passwords.
 | stay_area   | downtown | near_sights | cheapest | beach | quiet |
 | currency    | ISO code, e.g. USD, EUR                       |
 | mpg         | Own car's fuel economy, 5-150                 |
-| bags        | Checked bags per person, 0-5                  |
+| bags        | personal | carry_on | checked (per person)    |
 | stops       | Most flight stops accepted, 0-3 (0 = nonstop) |
 | layover     | Longest layover accepted, hours 1-24          |
 | interests   | Short comma list, e.g. "food, hiking"         |
@@ -43,6 +43,7 @@ CHOICES = {
     "lodging": ("hotel", "airbnb", "hostel", "cheapest"),
     "car": ("yes", "no"),
     "stay_area": ("downtown", "near_sights", "cheapest", "beach", "quiet"),
+    "bags": ("personal", "carry_on", "checked"),
 }
 KEYS = ("home", "people", "transport", "lodging", "car", "stay_area",
         "currency", "mpg", "bags", "stops", "layover", "interests", "memberships")
@@ -113,8 +114,6 @@ def clean(key, value):
         return v
     if key == "people":
         return _int(value, key, 1, 20)
-    if key == "bags":
-        return _int(value, key, 0, 5)
     if key == "stops":
         return _int(value, key, 0, 3)
     if key == "layover":

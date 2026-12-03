@@ -18,7 +18,7 @@
     {
       "id": "road-trip",
       "prompt": "LA → San Diego, Jan 15–17, 2 people, $500, driving, hotel, just pick",
-      "expect": {"mode": ["plan"], "has": ["🚙", "🏨", "left for food"], "lacks": ["✈"]},
+      "expect": {"mode": ["plan"], "has": ["🚙", "🏨", "Left for food"], "lacks": ["✈"]},
       "look_for": "Gas marked with ~. Parking at the stay considered. No dorm bed shown as a room."
     },
     {

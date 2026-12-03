@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — 2026-12-03
+
+From the second real run:
+- **A summary you can read.** One section per topic with space between them: tables for flights and stays, a Total table, short cells. The checker rejects crammed or out-of-order summaries.
+- **💡 Ways to save.** It always prices what you did not choose (one stop when you asked for nonstop, an Airbnb for 4+ people, nearby dates and airports) and shows it only if it saves $100 or more. Also member prices and discounts seen on the page. Never invented codes.
+- **Asks about bags**: personal item, carry-on, or checked. No more assuming the smallest bag.
+- Things to do: up to 5.
+
 ## 0.4.1 — 2026-12-03
 
 From the first real run in the Claude app:

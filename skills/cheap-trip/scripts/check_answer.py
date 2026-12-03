@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
-"""Check a cheap-trip answer before it is sent.
+"""Check a cheap-trip summary before it is sent.
 
-Reads the draft answer (file path or stdin) and verifies the things that are
-easy to get wrong by eye: the arithmetic, the budget cap, the 3-option limit,
-links, and wording. Stdlib only, no network.
+Reads the draft (file path or stdin) and verifies what is easy to get wrong by
+eye: the layout, the arithmetic, the budget cap, the option limit, links and
+wording. Stdlib only, no network.
 
 Usage:
     check_answer.py draft.md
-    echo "$DRAFT" | check_answer.py - [--people N] [--nights N] [--budget N] [--allow-example]
-    echo "$DRAFT" | check_answer.py - --partial     # a tweak or recheck reply: changed lines only
+    echo "$DRAFT" | check_answer.py - [--people N] [--nights N] [--budget N]
+    echo "$DRAFT" | check_answer.py - --partial     # a recheck / one-line reply
+    flags: --shared-ok (traveler asked for a hostel)  --allow-example (docs only)
 
-Prints JSON: {"ok": bool, "mode": "...", "errors": [...], "warnings": [...],
-              "computed": {...}, "stated": {...}}
+Prints JSON: {"ok", "mode", "errors", "warnings", "computed", "stated"}
 Exit code: 0 ok, 1 errors found, 2 bad usage.
 
-How the total is recomputed (same rules as references/output.md):
-    transport   first price on the Flight / Drive / Train / Bus line (x people if marked "pp")
-    stay        option 1 price per night x nights
-    car         "$X total" if shown, else "$X/day" x days, else the first price; "not needed" = 0
-    around      first price on the Around line
-    activities  every price on the Do line x people
+The summary format is in references/output.md: a "## City · dates" title, then
+"### " sections (Flight, Stay, Getting around, Things to do, Total, Ways to
+save). The rows of the Total table must add up to its Total row.
 """
 from __future__ import annotations
 
@@ -32,27 +29,26 @@ import sys
 MONEY = r"~?(?:US)?[$€£]\s?(\d[\d,]*(?:\.\d+)?)"
 LINK = re.compile(r"\[([^\]]*)\]\((https?://[^)\s]+)\)")
 TOKEN = "⟦L⟧"
+CIRCLES = "①②③④⑤"
 
-CATEGORIES = {
-    "✈": "transport",     # ✈ flight
-    "\U0001F699": "transport",  # 🚙 drive
-    "\U0001F686": "transport",  # 🚆 train
-    "\U0001F68C": "transport",  # 🚌 bus
-    "\U0001F3E8": "stay",       # 🏨
-    "\U0001F697": "car",        # 🚗
-    "\U0001F687": "around",     # 🚇
-    "\U0001F39F": "activities",  # 🎟
-}
+SECTIONS = [  # (key, words that identify the heading), in the required order
+    ("transport", ("flight", "drive", "train", "bus")),
+    ("stay", ("stay",)),
+    ("around", ("getting around",)),
+    ("activities", ("things to do",)),
+    ("days", ("day by day",)),
+    ("total", ("total",)),
+    ("save", ("ways to save",)),
+]
+ORDER = [k for k, _ in SECTIONS]
 
 BANNED = [
     "guaranteed", "best price", "best deal", "here's", "here is your", "here are your",
     "let me know", "want me to", "would you like me", "i found", "great choice",
     "happy to", "feel free", "i hope", "i recommend",
 ]
-
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
-DAY_LINE = re.compile(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\s+[—-]\s")
 
 
 def _num(text):
@@ -63,8 +59,8 @@ def _prices(text):
     return [_num(m) for m in re.findall(MONEY, text)]
 
 
-def _nights_from_header(header, today=None):
-    m = re.search(r"\b([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s*[–—-]\s*(?:([A-Z][a-z]{2})[a-z]*\.?\s+)?(\d{1,2})\b", header)
+def _nights(title, today=None):
+    m = re.search(r"\b([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s*[–—-]\s*(?:([A-Z][a-z]{2})[a-z]*\.?\s+)?(\d{1,2})\b", title)
     if m:
         m1 = MONTHS.get(m.group(1).lower())
         m2 = MONTHS.get((m.group(3) or m.group(1)).lower())
@@ -76,22 +72,37 @@ def _nights_from_header(header, today=None):
             end = _dt.date(year + (1 if m2 < m1 else 0), m2, int(m.group(4)))
         except ValueError:
             return None
-        nights = (end - start).days
-        return nights if 0 <= nights <= 60 else None
-    if re.search(r"\b([A-Z][a-z]{2})[a-z]*\.?\s+\d{1,2}\b", header):
-        return 0  # a single date: day trip
+        n = (end - start).days
+        return n if 0 <= n <= 60 else None
+    if re.search(r"\b([A-Z][a-z]{2})[a-z]*\.?\s+\d{1,2}\b", title):
+        return 0
+    return None
+
+
+def _cells(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def _is_separator(line):
+    return bool(re.fullmatch(r"\|[\s:|-]+\|?", line.strip()))
+
+
+def _section_key(heading):
+    low = heading.lower()
+    for key, words in reversed(SECTIONS):          # "ways to save" before "total" etc.
+        if any(w in low for w in words):
+            return key
     return None
 
 
 def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False, shared_ok=False):
     errors, warnings = [], []
-    raw_lines = [l.rstrip() for l in text.replace("️", "").strip().splitlines()]
-    lines = [l for l in raw_lines if l.strip()]
+    raw = [l.rstrip() for l in text.replace("️", "").strip().splitlines()]
+    lines = [l for l in raw if l.strip()]
     if not lines:
-        return {"ok": False, "mode": "empty", "errors": ["empty answer"], "warnings": [],
-                "computed": {}, "stated": {}}
+        return _result(["empty answer"], [], "empty", {}, {})
 
-    # ---- links
+    # ---- links and wording (every mode)
     urls = [u for l in lines for _, u in LINK.findall(l)]
     if not allow_example and any("example.com" in u for u in urls):
         errors.append("example.com link in a real answer")
@@ -99,8 +110,6 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     for l in stripped:
         if re.search(r"https?://", l):
             errors.append("bare URL (every link needs a name): %s" % l.strip()[:70])
-
-    # ---- wording
     prose = " ".join(stripped).lower()
     for phrase in BANNED:
         if phrase in prose:
@@ -108,198 +117,200 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     if re.search(r"\bcheapest\b(?!\s+found)", prose):
         errors.append('"cheapest" without "found"')
 
-    # ---- header
-    header = "" if partial else lines[0]
-    if not partial and not (header.startswith("**") and "·" in header
-                            and not header.lstrip("*").startswith("Total")):
-        errors.append("first line is not the bold header (City · dates · people · budget)")
-    hp = re.search(r"(\d+)\s*(?:people|person|adults?|travelers?|travellers?)", header, re.I)
+    if partial:
+        return _check_partial(stripped, errors, warnings)
+
+    # ---- title
+    title = lines[0]
+    if not (title.startswith("## ") and "·" in title):
+        errors.append('first line must be the title: "## City · dates"')
+    top = " ".join(stripped[:3])
+    hp = re.search(r"(\d+)\s*(?:people|person|adults?|travelers?|travellers?)", top, re.I)
     if people is None and hp:
         people = int(hp.group(1))
-    header_money = _prices(header)
-    if budget is None and header_money:
-        budget = header_money[-1]
+    hb = re.search(r"budget\s+" + MONEY, top, re.I)
+    if budget is None and hb:
+        budget = _num(hb.group(1))
+    per_night_cap = bool(re.search(r"/\s*night", top))
     if nights is None:
-        nights = _nights_from_header(header)
+        nights = _nights(title)
 
-    # ---- mode
     joined = "\n".join(stripped)
-    if partial:
-        mode = "partial"
-    elif "Fits instead:" in joined:
+    if "Fits instead:" in joined:
         mode = "fail_fast"
     elif re.search(r"^Pick 1(, 2)?( or 3)?\.?$", joined, re.M):
         mode = "anywhere"
     else:
         mode = "plan"
 
-    # ---- walk the lines
-    amounts = {}          # category -> amount
-    unpriced = []         # categories shown as "check price"
-    options = {}          # category -> numbered option count
-    option1 = {}          # category -> text of option 1
-    current = None
-    prose_lines = 0
-    total_line = None
-    has_checked = False
+    # ---- blank line before every section
+    for i, l in enumerate(raw):
+        if l.startswith("### ") and i > 0 and raw[i - 1].strip():
+            errors.append("no blank line before section: %s" % l[4:].strip())
+
+    # ---- walk
+    current, seen = None, []
+    option_rows, first_price, bullets = {}, {}, {}
+    total_rows, total_cell, each_cell, food_cell = [], None, None, None
+    prose_lines, checked = 0, False
+    prev_was_table_line = False
 
     for i, line in enumerate(stripped):
         s = line.strip()
-        bare = s.lstrip("*").strip()
-        cat = CATEGORIES.get(s[:1])
-        if i == 0 and not partial:
+        if i == 0:
             continue
-        if cat:
-            current = cat
-            body = s.split("—", 1)[1] if "—" in s else s
-            if "check price" in body.lower():
-                unpriced.append(cat)
-            elif cat == "car" and "not needed" in body.lower():
-                amounts[cat] = 0.0
-            elif cat == "activities":
-                n_items = body.count(TOKEN)
-                if n_items > 3:
-                    errors.append("more than 3 things on the Do line (%d)" % n_items)
-                if _prices(body) and TOKEN not in body:
-                    errors.append("Do line has prices but no links")
-                amounts[cat] = sum(_prices(body)) * (people or 1)
+        if s.startswith("### "):
+            current = _section_key(s[4:])
+            if current is None:
+                errors.append("unknown section: %s" % s[4:].strip())
+            elif current in seen:
+                errors.append("section appears twice: %s" % s[4:].strip())
             else:
-                prices = _prices(body)
-                if prices:
-                    if TOKEN not in body:
-                        errors.append("%s line has a price but no link" % cat)
-                    amounts[cat] = _line_amount(cat, body, prices, people, nights, warnings)
+                if seen and ORDER.index(current) < ORDER.index(seen[-1]):
+                    errors.append("sections out of order: %s comes after %s" % (current, seen[-1]))
+                seen.append(current)
+            prev_was_table_line = False
             continue
-        m = re.match(r"^([\u2460-\u2464])\s*(.*)$", s)
-        legacy = re.match(r"^(\d)[.)]\s+(.*)$", s)
-        if legacy and not m and mode in ("plan", "anywhere"):
-            errors.append('options must start with \u2460 \u2461 \u2462, not "%s." (a numbered list breaks the layout)' % legacy.group(1))
-            m = legacy
-        if m and mode in ("plan", "partial") and current:
-            n = int(m.group(1)) if m.group(1) in "0123456789" else ord(m.group(1)) - 0x245F
-            options[current] = max(options.get(current, 0), n)
-            if TOKEN not in m.group(2):
-                errors.append("%s option %d has no link" % (current, n))
-            if current == "stay" and not shared_ok and re.search(r"\bdorm", m.group(2), re.I):
-                errors.append("stay option %d is a dorm bed (allowed only if the traveler asked for a hostel or shared room: --shared-ok)" % n)
-            if n == 1:
-                option1[current] = m.group(2)
+        if s.startswith("|"):
+            is_header = i + 1 < len(stripped) and _is_separator(stripped[i + 1])
+            if _is_separator(s) or is_header:
+                continue
+            cells = _cells(s)
+            for c in cells:
+                if len(c.replace(TOKEN, "link")) > 80:
+                    errors.append("table cell too long (a few words per cell): %s..." % c[:40])
+            first = cells[0].replace("*", "").strip()
+            if current == "total":
+                label = cells[0].replace("*", "").strip()
+                value = cells[1] if len(cells) > 1 else ""
+                low = label.lower()
+                if low.startswith("total"):
+                    total_cell = value.replace("*", "")
+                elif low.startswith("each"):
+                    each_cell = value
+                elif low.startswith("left for food"):
+                    food_cell = value
+                else:
+                    total_rows.append((label, value))
+                continue
+            if first[:1] in CIRCLES or re.fullmatch(r"\d[.)]?", first):
+                if first[:1] not in CIRCLES:
+                    errors.append("option rows must start with ① ② ③, not %r" % first)
+                key = current or "options"
+                option_rows[key] = option_rows.get(key, 0) + 1
+                n = option_rows[key]
+                if TOKEN not in s:
+                    errors.append("%s option %d has no link" % (key, n))
+                if key == "stay" and not shared_ok and re.search(r"\bdorm", s, re.I):
+                    errors.append("stay option %d is a dorm bed (only if the traveler asked for a hostel: --shared-ok)" % n)
+                if n == 1 and _prices(s) and "check price" not in s.lower():
+                    first_price[key] = _prices(s)[0]
             continue
-        if bare.startswith("Total"):
-            total_line = s
+        if s.startswith(("- ", "* ")):
+            bullets[current] = bullets.get(current, 0) + 1
+            if current == "activities" and TOKEN not in s:
+                errors.append("a thing to do has no link: %s" % s[:50])
             continue
-        if bare.startswith("Checked "):
-            has_checked = True
-            continue
-        if m or bare.startswith(("Assumed:", "Fix:", "Fits instead:", "Which one?", "Pick 1")) \
-                or DAY_LINE.match(bare):
+        if s.startswith("Prices checked "):
+            checked = True
             continue
         prose_lines += 1
 
-    for cat, n in options.items():
+    for key, n in option_rows.items():
         if n > 3:
-            errors.append("more than 3 %s options (%d)" % (cat, n))
-    for cat, body in option1.items():
-        if cat in amounts or cat in unpriced:
-            continue
-        if "check price" in body.lower():
-            unpriced.append(cat)
-            continue
-        prices = _prices(body)
-        if prices:
-            amounts[cat] = _line_amount(cat, body, prices, people, nights, warnings)
+            errors.append("more than 3 %s options (%d)" % (key, n))
+    if bullets.get("activities", 0) > 5:
+        errors.append("more than 5 things to do (%d)" % bullets["activities"])
+    if bullets.get("save", 0) > 4:
+        errors.append("more than 4 ways to save (%d)" % bullets["save"])
+    if prose_lines > 5:
+        errors.append("too much prose: %d plain lines (keep it to the sections)" % prose_lines)
 
-    if prose_lines > 2:
-        errors.append("too much prose: %d lines outside the template (max 2: one note, one question)" % prose_lines)
+    stated = {"budget": budget} if budget is not None else {}
+    if mode != "plan":
+        return _result(errors, warnings, mode, {}, stated)
 
-    computed = dict(amounts)
-    stated = {}
-    if budget is not None:
-        stated["budget"] = budget
+    # ---- total
+    if "total" not in seen or total_cell is None:
+        errors.append("no 💰 Total section with a Total row")
+        return _result(errors, warnings, mode, {}, stated)
+    if "check price" in total_cell.lower():
+        if checked:
+            warnings.append('"Prices checked" line present but nothing was priced')
+        return _result(errors, warnings, mode, {}, stated)
 
-    if mode not in ("plan", "partial"):
-        return _result(errors, warnings, mode, computed, stated)
-    if partial:
-        computed = {}   # changed lines only: nothing to re-add
-
-    # ---- total line
-    if not total_line:
-        if not partial:
-            errors.append("no Total line")
-        return _result(errors, warnings, mode, computed, stated)
-
-    tl = total_line.replace("*", "")
-    if "check price" in tl.lower():
-        if has_checked:
-            warnings.append('"Checked" line present but nothing was priced')
-        return _result(errors, warnings, mode, computed, stated)
-
-    m = re.search(r"Total\s*≈\s*" + MONEY + r"(\s*\+\s*[A-Za-z ]+?)?\s*/\s*" + MONEY, tl)
+    m = re.search(MONEY + r"\s+of\s+" + MONEY, total_cell)
     if not m:
-        errors.append("Total line is not in the form: Total ≈ $sum / $budget")
-        return _result(errors, warnings, mode, computed, stated)
-    total, some_unpriced, line_budget = _num(m.group(1)), bool(m.group(2)), _num(m.group(3))
+        errors.append("Total row must read: **$sum of $budget**")
+        return _result(errors, warnings, mode, {}, stated)
+    total, line_budget = _num(m.group(1)), _num(m.group(2))
     stated.update(total=total, budget=line_budget)
-    per_night_cap = bool(re.search(r"/\s*night", header))   # "just a hotel, under $90 a night"
     if budget is not None and not per_night_cap and abs(budget - line_budget) > 0.5:
-        errors.append("budget in the header (%g) and on the Total line (%g) differ" % (budget, line_budget))
+        errors.append("budget under the title (%g) and in the Total row (%g) differ" % (budget, line_budget))
 
     over = total - line_budget
-    says_over = re.search(r"\bover\b", tl, re.I)
+    says_over = bool(re.search(r"\bover\b", total_cell, re.I))
     if over > 0.5 and not says_over:
         errors.append("over budget by %g but presented as fitting" % over)
-    if over > 0.5 and says_over and not any(l.strip().startswith("Fix:") for l in stripped):
-        errors.append('over budget without a "Fix:" line')
+    if over > 0.5 and says_over and not bullets.get("save"):
+        errors.append("over budget without a fix in Ways to save")
     if over <= 0.5 and says_over:
         errors.append('says "over" but the total is within the budget')
 
-    if not partial and not unpriced and not some_unpriced:
-        if "stay" in amounts and nights is None:
-            warnings.append("could not read the nights from the header; arithmetic not checked (pass --nights)")
-        else:
-            computed_total = round(sum(amounts.values()), 2)
-            computed["total"] = computed_total
-            tolerance = max(5.0, 0.02 * total)
-            if abs(computed_total - total) > tolerance:
-                parts = ", ".join("%s %g" % (k, v) for k, v in amounts.items())
-                errors.append("total does not add up: lines give %g (%s), answer says %g"
-                              % (computed_total, parts, total))
+    computed = {}
+    unpriced = False
+    for label, value in total_rows:
+        p = _prices(value)
+        if not p:
+            unpriced = True
+            continue
+        computed[label] = p[0]
+    if not unpriced:
+        row_sum = round(sum(computed.values()), 2)
+        computed["total"] = row_sum
+        if abs(row_sum - total) > max(2.0, 0.01 * total):
+            errors.append("total does not add up: rows give %g, Total row says %g" % (row_sum, total))
 
-    m = re.search(MONEY + r"\s+each\b", tl)
-    if m and people and people >= 2 and abs(_num(m.group(1)) - total / people) > 1:
-        errors.append("per-person share is wrong: %g each, expected %g" % (_num(m.group(1)), round(total / people)))
-    if m and people == 1:
-        warnings.append('"each" shown for one traveler')
-    m = re.search(MONEY + r"\s+left for food", tl)
-    if m and abs(_num(m.group(1)) - (line_budget - total)) > 1:
-        errors.append("left for food is wrong: %g, expected %g" % (_num(m.group(1)), line_budget - total))
-    if not m and over <= 0.5 and not some_unpriced and not partial:
-        warnings.append('no "left for food" on the Total line (fine only if the budget excludes food)')
+    for label, amount in list(computed.items()):
+        low = label.lower()
+        if low.startswith("flight") and "transport" in first_price and abs(first_price["transport"] - amount) > 2:
+            errors.append("Flight row (%g) differs from flight option ① (%g)" % (amount, first_price["transport"]))
+        if low.startswith("stay") and "stay" in first_price and nights:
+            expect = first_price["stay"] * nights
+            if abs(expect - amount) > max(5.0, 0.02 * expect):
+                errors.append("Stay row (%g) differs from option ① × %d nights (%g)" % (amount, nights, expect))
 
-    if not partial and amounts and any(v > 0 for v in amounts.values()) and not has_checked:
-        errors.append('priced answer without a "Checked {date}" line')
+    if each_cell and people and people >= 2 and _prices(each_cell) \
+            and abs(_prices(each_cell)[0] - total / people) > 1:
+        errors.append("per-person share is wrong: %g each, expected %g" % (_prices(each_cell)[0], round(total / people)))
+    if each_cell and people == 1:
+        warnings.append('"Each" shown for one traveler')
+    if food_cell and _prices(food_cell) and abs(_prices(food_cell)[0] - (line_budget - total)) > 1:
+        errors.append("left for food is wrong: %g, expected %g" % (_prices(food_cell)[0], line_budget - total))
+    if not food_cell and over <= 0.5 and not per_night_cap:
+        warnings.append('no "Left for food" row (fine only if the budget excludes food)')
+    if not checked:
+        errors.append('priced answer without a "Prices checked {date}" line')
     return _result(errors, warnings, mode, computed, stated)
 
 
-def _line_amount(cat, body, prices, people, nights, warnings):
-    first = prices[0]
-    low = body.lower()
-    if cat == "stay":
-        if re.search(MONEY + r"\s*/\s*night", body):
-            return first * (nights or 0)
-        return first
-    if cat == "car":
-        m = re.search(MONEY + r"\s+total", body)
-        if m:
-            return _num(m.group(1))
-        if re.search(MONEY + r"\s*/\s*day", body):
-            days = max(1, nights or 1)
-            warnings.append("car priced per day; counted %d day(s). Show the trip total to be exact" % days)
-            return first * days
-        return first
-    if cat == "transport" and re.search(MONEY + r"\s*(pp|per person|each)\b", low):
-        return first * (people or 1)
-    return first
+def _check_partial(stripped, errors, warnings):
+    """A recheck or one-line reply: only the cap and the food money on a Total line."""
+    stated = {}
+    for l in stripped:
+        tl = l.replace("*", "")
+        m = re.search(r"Total\s*≈\s*" + MONEY + r"\s*/\s*" + MONEY, tl) or \
+            re.search(r"Total\s*\|?\s*" + MONEY + r"\s+of\s+" + MONEY, tl)
+        if not m:
+            continue
+        total, line_budget = _num(m.group(1)), _num(m.group(2))
+        stated = {"total": total, "budget": line_budget}
+        if total - line_budget > 0.5 and not re.search(r"\bover\b", tl, re.I):
+            errors.append("over budget by %g but presented as fitting" % (total - line_budget))
+        f = re.search(MONEY + r"\s+left for food", tl)
+        if f and abs(_num(f.group(1)) - (line_budget - total)) > 1:
+            errors.append("left for food is wrong: %g, expected %g" % (_num(f.group(1)), line_budget - total))
+    return _result(errors, warnings, "partial", {}, stated)
 
 
 def _result(errors, warnings, mode, computed, stated):
@@ -308,15 +319,14 @@ def _result(errors, warnings, mode, computed, stated):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="check_answer.py", description="Check a cheap-trip answer (JSON on stdout).")
+    p = argparse.ArgumentParser(prog="check_answer.py", description="Check a cheap-trip summary (JSON on stdout).")
     p.add_argument("file", nargs="?", default="-", help="draft answer file, or - for stdin")
     p.add_argument("--people", type=int)
     p.add_argument("--nights", type=int)
     p.add_argument("--budget", type=float)
     p.add_argument("--allow-example", action="store_true", help="accept example.com links (docs only)")
     p.add_argument("--shared-ok", action="store_true", help="the traveler asked for a hostel or shared room")
-    p.add_argument("--partial", action="store_true",
-                   help="a tweak or recheck reply (changed lines only): skip the header and re-adding")
+    p.add_argument("--partial", action="store_true", help="a recheck or one-line reply, not a full summary")
     args = p.parse_args(argv)
     try:
         if args.file == "-":

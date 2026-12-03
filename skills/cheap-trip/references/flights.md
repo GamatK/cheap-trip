@@ -59,7 +59,7 @@ Budget-carrier "city" airports can be 60–100+ km out (BVA, SEN, HHN, NYO, SWF)
 `flight total = fare × people + bags + seats + airport transfers`
 
 - Read the price as the **all-in total for all travelers, round trip**. Confirm the passenger count is set.
-- Bags: ask or assume from trip length (≤3 nights = personal item only; longer = one carry-on each). Look up the carrier's **current** bag fee page; never quote fees from memory.
+- Bags: use the traveler's answer (personal item only, carry-on, or checked bag), for every traveler. Never assume a smaller bag to make a fare look cheaper. Look up the carrier's **current** bag fee page; never quote fees from memory.
 - Ultra-low-cost carriers charge for carry-on and checked bags, often more at the airport than online: Spirit, Frontier, Allegiant, Avelo, Breeze, Ryanair, Wizz Air, easyJet, Vueling, Volaris, AirAsia, Scoot. Add the fee before comparing.
 - Basic economy on legacy carriers: check whether a carry-on is included (varies by airline and route). If the group needs bags, compare basic + bag fee vs. main cabin.
 - Seats: assume free random seating. Add seat fees only if the user needs to sit together (e.g. kids) and the airline charges for it.
@@ -69,6 +69,8 @@ Budget-carrier "city" airports can be 60–100+ km out (BVA, SEN, HHN, NYO, SWF)
 - Book-first rule: fares move faster than room rates, so the answer tells the user to book the flight first. In the US, airline-direct bookings made 7+ days before departure can be cancelled free within 24 hours; mention it only if the user hesitates.
 
 ## 4. Pick rules
+
+Whatever they chose, also price the option they did not choose (nonstop chosen: search 1 stop; a layover limit: the next longer one). If it saves $100 or more for the group it goes in Ways to save, with the extra time (`savings.md`).
 
 The traveler's answers come first: never show a flight with more stops or a longer layover than they accepted (`flight.max_stops`, `flight.max_layover_hours` in the trip brief). Each flight line states stops and the longest layover: `1 stop · 2 h 10 m in ATL`. Nothing fits their limits: say so in one line and show the nearest option with its stops and layover.
 

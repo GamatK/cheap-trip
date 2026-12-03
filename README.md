@@ -2,9 +2,9 @@
 
 **Tell Claude your budget. Get the whole trip back as links.**
 
-Flights or drive, hotel or Airbnb, car or no car, things to do. One total, fees included. Three picks per category, no essays.
+Flights or drive, hotel or Airbnb, car or no car, things to do. A clean summary: up to three picks per section, one total with fees included, and the ways you could pay less.
 
-![Example answer: LA to San Diego, 2 people, $500. Drive $46, stay $110 a night, harbor cruise $37, total $340.](assets/demo.svg)
+![Example summary: flight options, stay options, a total against the budget, and ways to save.](assets/demo.svg)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/GamatK/cheap-trip?style=social)](https://github.com/GamatK/cheap-trip/stargazers)
@@ -44,7 +44,7 @@ It still double-checks Google Flights and a booking site, because no single feed
 | No idea where | `Where can I go from Phoenix for $400, Mar 12–15?` |
 | One thing only | `Just a hotel in Lisbon, May 3–7, under $90 a night` |
 
-It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, car or not, where to stay, and for flights whether stops are OK and how long a layover you'll accept. Say `just pick` to skip the questions.
+It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, car or not, where to stay, and for flights: stops, longest layover, and what bags you're bringing. Say `just pick` to skip the questions.
 
 In Claude Code you can also start with `/trip`.
 
@@ -87,6 +87,7 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 ## What makes it different
 
 - **One number.** Your budget covers everything: bags, resort fees, cleaning fees, parking, airport rides. It shows what's left for food.
+- **Shows you the cheaper road not taken.** Asked for nonstop? It still prices one stop, and tells you if it saves $100 or more. Four or more people in hotel rooms? It prices one Airbnb split between you. Plus member prices and discounts it actually saw.
 - **Tells you early.** If flights alone break the budget, it says so first and offers two priced ways out.
 - **No car, no problem.** Flying without a car? It picks an area you can walk, close to what you came to see.
 - **No made-up prices.** A price shows only if it was read live. Otherwise you get the link, marked "check price".

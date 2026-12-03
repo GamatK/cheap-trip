@@ -5,13 +5,13 @@ description: Plan the cheapest trip that fits a total budget - use when the user
 
 # cheap-trip
 
-Find transport, a place to stay, a car (only if needed) and things to do, all under one total budget. Answer with links and prices, almost no words.
+Find transport, a place to stay, a car (only if needed) and things to do, all under one total budget. Answer with a clean, sectioned summary: tables for choices, short cells, links, a total, and ways to save.
 
 Paths below are relative to this skill folder.
 
 ## Workflow
 
-1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. People, hotel or Airbnb, car, stay area, and (when flying) stops and longest layover are never assumed: ask unless said, saved, or the user says "just pick". Never ask twice. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
+1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. People, hotel or Airbnb, car, stay area, and (when flying) stops, longest layover and bags are never assumed: ask unless said, saved, or the user says "just pick". Never ask twice. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
 2. **Split the budget.**
    `python3 scripts/budget.py --total N --people N --nights N --transport fly|drive|none --car yes|no`
    `split` is a starting target; only the total is fixed. Act on `notes` (table below).
@@ -21,9 +21,10 @@ Paths below are relative to this skill folder.
 6. **Lodging.** `references/lodging.md`. Hotel and Airbnb/Vrbo, compared on the all-in total for the stay.
 7. **Getting around.** No car: price the airport transfer and local transit ("No car: getting around" in `references/cars.md`).
 8. **Activities.** `references/activities.md`. Free first, then deals.
-9. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `split.food`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Budget can't be met" in `references/output.md`.
-10. **Answer.** Read `references/output.md` and write the draft in its template exactly.
-11. **Check it.** Pipe the draft to `python3 scripts/check_answer.py -`. Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
+9. **Ways to save.** Read `references/savings.md`. Price the option the traveler did not choose (a stop instead of nonstop, an Airbnb instead of rooms for 4+, nearby dates or airports) and look for member prices and discounts on the pages already open. Anything that saves $100 or more becomes a bullet.
+10. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `split.food`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Budget can't be met" in `references/output.md`.
+11. **Answer.** Read `references/output.md` and write the draft in its template exactly.
+12. **Check it.** Pipe the draft to `python3 scripts/check_answer.py -`. Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
 
 Live prices, in this order:
 1. **Feeds.** If the session has the Kiwi.com `search-flight` tool or the trivago `trivago-accommodation-radius-search` tool, read `references/live-feeds.md` and call them first: prices in seconds.
@@ -91,6 +92,7 @@ After an answer the user may send one word. Redo only that part; reply with only
 | `car` / `no car` | Flip the car decision; re-check the area |
 | `hotel` / `airbnb` / `hostel` | Switch lodging type |
 | `swap 2` | Replace option 2 with the next best |
+| `take the stop` / `yes to 1` | Accept a Ways to save tip: make it option ① and redo the total |
 | `days` | Add the day-by-day plan (`references/output.md`) |
 | `why 1` | One line: why that pick |
 | `recheck` | Re-open every linked page in the plan (this chat, or one the user pastes), re-read the prices, answer in the Recheck format |
@@ -120,7 +122,8 @@ After an answer the user may send one word. Redo only that part; reply with only
 | `references/where-to-stay.md` | Always, before lodging: which area |
 | `references/lodging.md` | Always: hotel vs Airbnb, fees |
 | `references/activities.md` | Always, unless the user wants no activities |
-| `references/output.md` | Always, last. The answer format |
+| `references/savings.md` | Always, before the answer: the unchosen option and discounts |
+| `references/output.md` | Always, last. The summary layout. Line shapes shown in other files describe content only; the layout is this file's |
 | `references/links.md` | Only when Python cannot run |
 | `references/live-feeds.md` | When the Kiwi.com or trivago tools are in the session |
 

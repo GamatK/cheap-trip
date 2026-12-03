@@ -18,6 +18,8 @@ Hard rules: prices, names and ratings come only from live search/browser results
 | Car on the trip, big city | Hotel/rental with free parking | Parking can cost $30–70/night |
 | Late arrival / 1-night stopover | Hotel | 24h desk, no check-in coordination |
 
+Always price the type they did not choose as well (`savings.md`). With 4 or more people, search one Airbnb/Vrbo for the whole group even if they said hotel: split between them it usually beats several rooms. $100 or more saved: it goes in Ways to save.
+
 Cleaning-fee test: `(nightly × nights + cleaning + service + tax) ÷ nights`. If that is over the hotel all-in rate, pick the hotel.
 
 ## 2. Search procedure
