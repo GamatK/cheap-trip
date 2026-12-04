@@ -25,6 +25,12 @@ Prices read live on **Dec 3, 2026**. They will have moved; this shows what a sum
 ### 🎟 Things to do
 - [Harbor cruise](https://www.viator.com/searchResults/all?text=San%20Diego%2C%20CA) — $37 each
 
+### 🅿️ Parking
+| Near | Park at | Price | Hours |
+|---|---|---|---|
+| Hotel | [Map search, parking in Ocean Beach](https://www.google.com/maps/search/parking+near+Ocean+Beach+San+Diego) | check price | check hours |
+| Harbor cruise | [Map search, parking at the Embarcadero](https://www.google.com/maps/search/parking+near+Embarcadero+San+Diego) | check price | check hours |
+
 ### 💰 Total
 | | |
 |---|---|
@@ -35,6 +41,7 @@ Prices read live on **Dec 3, 2026**. They will have moved; this shows what a sum
 | Each | $170 |
 | Left for food | $160 |
 
+Also checked: nothing else was priced on this run
 Prices checked Dec 3 · book the stay first
 
 ## Where each number came from
@@ -51,4 +58,4 @@ Prices checked Dec 3 · book the stay first
 - The four cheapest Booking results were dorm beds, not rooms. The skill now refuses to list dorm beds unless asked.
 - Booking's list price may leave out taxes. The skill now opens the listing before quoting.
 - Only one stay is shown because nothing else private passed the review floor under the cap.
-- This run predates the "Ways to save" section, so it has none.
+- This run predates the Ways to save, Also checked and Parking parts. Parking was not looked up, so it shows "check price" rather than a made-up rate, and it is not in the total.

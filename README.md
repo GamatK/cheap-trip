@@ -89,6 +89,8 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 - **One number.** Your budget covers everything: bags, resort fees, cleaning fees, parking, airport rides. It shows what's left for food.
 - **Shows you the cheaper road not taken.** Asked for nonstop? It still prices one stop, and tells you if it saves $100 or more. Four or more people in hotel rooms? It prices one Airbnb split between you. Plus member prices and discounts it actually saw.
 - **Verdict first.** The line under the title says whether it fits and how much is left for food. If it doesn't fit, the fix is the first tip.
+- **Parking sorted.** Bringing or renting a car? It favors stays with parking included and adds a Parking section: where to park at the hotel and near each activity, with price and opening hours.
+- **Shows its work.** An "Also checked" line lists the alternatives it priced and what each would have saved.
 - **Tells you early.** If flights alone break the budget, it says so first and offers two priced ways out.
 - **No car, no problem.** Flying without a car? It picks an area you can walk, close to what you came to see.
 - **No made-up prices.** A price shows only if it was read live. Otherwise you get the link, marked "check price".

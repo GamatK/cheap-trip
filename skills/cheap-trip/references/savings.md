@@ -59,3 +59,5 @@ Up to 4 bullets, biggest saving first. Every bullet has its amount and a link to
 ```
 
 Nothing clears the bar: drop the section. Do not pad it.
+
+Everything you priced that did not clear the bar goes on the `Also checked:` line with its result, so the traveler can see the search happened: `Also checked: 1 stop (saves $38) · Airbnb (no saving)`.

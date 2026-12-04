@@ -37,6 +37,7 @@ SECTIONS = [  # (key, words that identify the heading), in the required order
     ("car", ("car",)),
     ("around", ("getting around",)),
     ("activities", ("things to do",)),
+    ("parking", ("parking",)),
     ("days", ("day by day",)),
     ("total", ("total",)),
     ("save", ("ways to save",)),
@@ -159,6 +160,7 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     total_rows, total_cell, each_cell, food_cell = [], None, None, None
     prose_lines, checked = 0, False
     headers, verdict = [], None
+    parking_rows, has_drive, also_checked = 0, False, False
     section_links, car_rows = {}, []
     prev_was_table_line = False
 
@@ -168,6 +170,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             continue
         if s.startswith("### "):
             current = _section_key(s[4:])
+            if current == "transport" and "drive" in s.lower():
+                has_drive = True
             if current is None:
                 errors.append("unknown section: %s" % s[4:].strip())
             elif current in seen:
@@ -202,6 +206,19 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                     food_cell = value
                 else:
                     total_rows.append((label, value))
+                continue
+            if current == "parking":
+                parking_rows += 1
+                col = dict(zip(headers, cells)) if len(headers) == len(cells) else {}
+                if TOKEN not in s:
+                    errors.append("parking row %d has no link to the lot or garage" % parking_rows)
+                price_ = col.get("price", "")
+                if not (_prices(price_) or re.search(r"free|check price", price_, re.I)):
+                    errors.append("parking row %d needs a price, free, or check price" % parking_rows)
+                if "~" in price_:
+                    errors.append("parking row %d price is an estimate (~): read it or write check price" % parking_rows)
+                if not col.get("hours", "").strip():
+                    errors.append("parking row %d needs the hours it is open (or check hours)" % parking_rows)
                 continue
             if first[:1] in CIRCLES or re.fullmatch(r"\d[.)]?", first):
                 if first[:1] not in CIRCLES:
@@ -244,6 +261,9 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         if s.startswith("Prices checked "):
             checked = True
             continue
+        if s.startswith("Also checked:"):
+            also_checked = True
+            continue
         if s.startswith(("✅", "⚠")):
             verdict = s
             continue
@@ -261,6 +281,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             (sa, pa), (sb, pb) = car_rows[a], car_rows[b]
             if sa and sa == sb and pa and pb and abs(pa[0] - pb[0]) <= 0.1 * max(pa[0], pb[0]):
                 warnings.append("two cars from %s within 10%% of each other: show cars that differ (source, pickup, fees)" % sa)
+    if parking_rows > 6:
+        errors.append("more than 6 parking rows (%d)" % parking_rows)
     if prose_lines > 5:
         errors.append("too much prose: %d plain lines (keep it to the sections)" % prose_lines)
 
@@ -345,6 +367,10 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         warnings.append('no "Left for food" row (fine only if the budget excludes food)')
     if not checked:
         errors.append('priced answer without a "Prices checked {date}" line')
+    if not also_checked:
+        errors.append('no "Also checked:" line (the alternatives you priced and what each would save)')
+    if ("car" in seen or has_drive) and "stay" in seen and not parking_rows:
+        errors.append("a car is on the trip but there is no 🅿️ Parking section (hotel first, then each activity: place, price, hours)")
     return _result(errors, warnings, mode, computed, stated)
 
 

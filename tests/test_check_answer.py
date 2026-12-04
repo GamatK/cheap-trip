@@ -53,6 +53,7 @@ GOOD = """## Chicago · May 14–17 · 2 people · $900
 ### 💡 Ways to save
 - **Take 1 stop instead of nonstop** — saves $110 · [Example Air via Detroit](https://air.test/f3) · adds 1 h 50 m
 
+Also checked: Airbnb (no saving) · Wed–Sat (saves $30)
 Prices checked May 2 · book the flight first
 """
 
@@ -158,9 +159,25 @@ class CheckAnswerTest(unittest.TestCase):
             .replace("$692 of $900", "$904 of $1200").replace("2 people · $900", "2 people · $1200") \
             .replace("| Each | $346 |", "| Each | $452 |").replace("| Left for food | $208 |", "| Left for food | $296 |") \
             .replace("$208 left for food", "$296 left for food")
+        self.assertTrue(has(errs(with_car), "no 🅿️ Parking section"))
+        parking = """### 🅿️ Parking
+| Near | Park at | Price | Hours |
+|---|---|---|---|
+| Hotel | [Included at the hotel](https://stay.test/1p) | free | 24 h |
+| Boat tour | [Dock Garage](https://park.test/1) | $12/day | 6 AM–midnight |
+
+"""
+        with_car = with_car.replace("### 💰 Total", parking + "### 💰 Total") \
+            .replace("| Things to do | $122 |", "| Things to do | $122 |\n| Parking | $12 |") \
+            .replace("$904 of $1200", "$916 of $1200").replace("| Each | $452 |", "| Each | $458 |") \
+            .replace("| Left for food | $296 |", "| Left for food | $284 |").replace("$296 left for food", "$284 left for food")
         r = ca.check(with_car)
         self.assertEqual(r["errors"], [])
-        self.assertEqual(r["computed"]["total"], 904.0)
+        self.assertEqual(r["computed"]["total"], 916.0)
+        self.assertTrue(has(errs(with_car.replace("| $12/day | 6 AM–midnight |", "| $12/day | |")), "needs the hours"))
+        self.assertTrue(has(errs(with_car.replace("| $12/day |", "| ~$12/day |")), "is an estimate"))
+        self.assertTrue(has(errs(with_car.replace("[Dock Garage](https://park.test/1)", "Dock Garage")), "no link to the lot"))
+        self.assertTrue(has(errs(with_car.replace("| $12/day |", "| cheap |")), "needs a price"))
         self.assertTrue(has(errs(with_car.replace("| Car ① | $212 |", "| Car ① | $112 |")), "Car row"))
         self.assertTrue(has(errs(with_car.replace("| ① | **$212** |", "| ① | **~$212** |")), "is an estimate"))
         self.assertTrue(has(errs(with_car.replace("https://car.test/2", "https://car.test/1")), "share one link"))
@@ -198,6 +215,9 @@ class CheckAnswerTest(unittest.TestCase):
                     GOOD.replace("| Loop | 8.4 |", "| the cheapest in town | 8.4 |")):
             self.assertTrue(errs(bad), bad[:40])
         self.assertEqual(errs(GOOD.replace("| Loop | 8.4 |", "| Loop · cheapest found | 8.4 |")), [])
+
+    def test_also_checked_required(self):
+        self.assertTrue(has(errs(GOOD.replace("Also checked: Airbnb (no saving) · Wed–Sat (saves $30)\n", "")), "Also checked"))
 
     def test_checked_line_required(self):
         self.assertTrue(has(errs(GOOD.replace("Prices checked May 2 · book the flight first\n", "")), "Prices checked"))

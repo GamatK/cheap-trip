@@ -20,11 +20,12 @@ Paths below are relative to this skill folder.
 5. **Car and area.** `references/cars.md` decides car vs no car. `references/where-to-stay.md` picks the area. Decide together: a cheap stay far out that forces a car is not cheap.
 6. **Lodging.** `references/lodging.md`. Hotel and Airbnb/Vrbo, compared on the all-in total for the stay.
 7. **Getting around.** No car: price the airport transfer and local transit ("No car: getting around" in `references/cars.md`).
-8. **Activities.** `references/activities.md`. Free first, then deals.
-9. **Ways to save.** Read `references/savings.md`. Price the option the traveler did not choose (a stop instead of nonstop, an Airbnb instead of rooms for 4+, nearby dates or airports) and look for member prices and discounts on the pages already open. Anything that saves $100 or more becomes a bullet.
-10. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `split.food`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Budget can't be met" in `references/output.md`.
-11. **Answer.** Read `references/output.md` and write the draft in its template exactly.
-12. **Check it.** Pipe the draft to `python3 scripts/check_answer.py - --food-min <split.food>`. Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
+8. **Parking.** Any car on the trip, own or rented: "Parking" in `references/cars.md`. Hotel parking first, then where to park for each activity, with price and hours.
+9. **Activities.** `references/activities.md`. Free first, then deals.
+10. **Ways to save.** Read `references/savings.md`. Price the option the traveler did not choose (a stop instead of nonstop, an Airbnb instead of rooms for 4+, nearby dates or airports) and look for member prices and discounts on the pages already open. Anything that saves $100 or more becomes a bullet.
+11. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `split.food`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Budget can't be met" in `references/output.md`.
+12. **Answer.** Read `references/output.md` and write the draft in its template exactly.
+13. **Check it.** Pipe the draft to `python3 scripts/check_answer.py - --food-min <split.food>`. Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
 
 Live prices, in this order:
 1. **Feeds.** If the session has the Kiwi.com `search-flight` tool or the trivago `trivago-accommodation-radius-search` tool, read `references/live-feeds.md` and call them first: prices in seconds.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 — 2026-12-03
+
+- **🅿️ Parking section** on any trip with a car: where to park at the hotel and near each activity, with price and opening hours. Stays with parking included are preferred, and room + parking is what gets compared.
+- **"Also checked" line**: the alternatives it priced and what each would save, so you can see the search happened.
+- **Honest about the area.** If the area you asked for doesn't fit, it says how far out it put you and still shows the cheapest option inside your area.
+- **Paid highlights** when the budget has room, not only free things.
+- Nothing is written above the title any more.
+
 ## 0.7.0 — 2026-12-03
 
 From a real Nashville run that came back $47 over with no food money:

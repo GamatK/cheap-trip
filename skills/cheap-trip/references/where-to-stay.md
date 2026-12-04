@@ -12,6 +12,8 @@ Pick the area BEFORE searching rooms. Pass it to `scripts/links.py hotels ... --
 
 Count transport saved as part of the room price. Compare totals, not nightly rates.
 
+If the traveler named an area ("downtown", "near the beach") and nothing there fits the budget, do not quietly move them. Pick the nearest area that fits, say exactly how far it is, and still show the cheapest option inside the area they asked for (`output.md`).
+
 ## Method
 
 1. List the top 8–10 sights/activities for this group (from intake + activities).

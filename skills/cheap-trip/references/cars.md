@@ -98,7 +98,20 @@ Check before recommending. Ask only if unknown and it changes the answer.
 | Cross-border / ferries | Often banned or surcharged. Check the rental terms if the route crosses a border. |
 | Local access rules | Low-emission or restricted-traffic zones, vignettes, winter-tyre rules. Check when driving into European city centres or mountain areas. |
 
-## 6. No car: getting around
+## 6. Parking (any trip with a car)
+
+A car is not priced until its parking is. Do this for a rental and for the traveler's own car.
+
+1. **Stay first.** Filter stays for free or included parking and prefer them: compare `room + parking` totals, never room alone. Put the parking fact in the stay's Notes (`parking incl.`, `parking $35/night`).
+2. **Hotel charges for parking:** look for a cheaper garage within a few minutes' walk (SpotHero, ParkWhiz, the city's public garages; abroad Parkopedia). Take the cheaper of the two.
+3. **Each activity or area they will drive to:** the closest lot that is also the cheapest found. The attraction's own "parking" page first, then the apps. A deal found on Groupon or elsewhere gets the same: where to park for it.
+4. **Read and report three things:** the place (as a link), the price (`$12/day`, `$3/h`, `free`), and the hours it is open, with overnight rules when they stay late. Street parking only with the posted rule read live.
+5. Not readable: `check price` and `check hours` with the search link. Never a guessed rate.
+6. Add it up into the Total's Parking row: nights at the hotel + each paid visit.
+
+These go in the 🅿️ Parking section (`output.md`): one row per place, hotel first.
+
+## 7. No car: getting around
 
 Price it; it counts toward the cap and gets its own line.
 
@@ -114,7 +127,7 @@ Price it; it counts toward the cap and gets its own line.
 - Line: `🚇 Around — ~$34 · [3-day pass ×2](url)`. No live fare: `🚇 Around — check price · [transit fares](url)`.
 - Everything walkable from the stay and the airport ride is the only cost: put that one fare on the line.
 
-## 7. Pick rules and output
+## 8. Pick rules and output
 
 Line shape (see `output.md`):
 

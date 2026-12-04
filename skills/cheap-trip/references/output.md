@@ -36,6 +36,12 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 - [{Thing}]({url}) — free
 - [{Thing}]({url}) — ${n} each
 
+### 🅿️ Parking
+| Near | Park at | Price | Hours |
+|---|---|---|---|
+| Hotel | [{Garage or "included at the hotel"}]({url}) | {$n/night or free} | {24 h or open–close} |
+| {Activity or area} | [{Garage or lot}]({url}) | {$n/day or $n/h} | {open–close} |
+
 ### 💰 Total
 | | |
 |---|---|
@@ -44,6 +50,7 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 | Car ① | ${n} |
 | Getting around | ${n} |
 | Things to do | ${n} |
+| Parking | ${n} |
 | **Total** | **${sum} of ${budget}** |
 | Each | ${sum ÷ people} |
 | Left for food | ${budget − sum} |
@@ -51,6 +58,7 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 ### 💡 Ways to save
 - **{What to do}** — saves ${n} · [{link}]({url})
 
+Also checked: {1 stop (saves $38)} · {Airbnb (no saving)}
 Prices checked {Mon D} · book the {flight|stay} first
 ```
 
@@ -68,12 +76,16 @@ Prices checked {Mon D} · book the {flight|stay} first
 | 🏨 Stay | Price per night all-in (taxes and fees spread over the nights). Rating holds only the rating. Notes holds beds, parking, breakfast; with 3 or more people it must say the beds (`2 queens`, `1 queen + sofa bed`). A hostel private room says so. A dorm bed is never listed unless the user asked for a hostel |
 | 🚗 Car | Only when a car is rented. Up to 3 cars, cheapest all-in first, from different sources where possible (Turo, a rental counter, an off-airport pickup). Price is the total for the trip with every fee, read from the page with the driver's age set: never a `~` estimate (page unreadable: `check price`). The three must differ in a way that matters, not three near-identical cars from one site. Notes: `unlimited miles`, `200 mi/day`, `under-25 fee incl.`, `15 min shuttle` |
 | 🚇 Getting around | No rental: first bullet is `Car: not needed, ...`, then airport ride and transit for everyone. With a rental: no car bullet; list `~$48 gas` and `~$40 parking` here |
-| 🎟 Things to do | Up to 5 bullets, at least one free. Price per person, written `$37 each` |
+| 🎟 Things to do | Up to 5 bullets, at least one free. Price per person, written `$37 each`. When money is left beyond the food floor, include 1 or 2 paid highlights the place is known for and count them in the total. A paid one that would not fit is written `$32 each (optional, not in total)` |
+| 🅿️ Parking | **Whenever there is a car on the trip** (own or rented). One row per place they will park: the hotel first, then each activity or area. The closest lot or garage that is also the cheapest found, as a link, with its price and its opening hours, all read live (see `cars.md`). Unknown: `check price` / `check hours`, never a guess. Free at the hotel: say `included at the hotel`. The Total gets a Parking row |
+| Also checked | One line above "Prices checked": every alternative you priced that did not make Ways to save, with its result: `Also checked: 1 stop (saves $38) · Airbnb (no saving) · Sat–Tue (saves $20)`. It proves the search happened. Never list something you did not price |
 | 💰 Total | One row per section with what it adds for the whole group, then **Total**, then `Each` (2+ people), then `Left for food`. The rows must add up to the Total |
 | 💡 Ways to save | See `savings.md`. Up to 4 bullets, each with a real number and a link. No tip worth showing: drop the section |
 | Last line | `Prices checked {date} · book the {flight|stay} first`. Flight first when flying |
 
 - Every place, flight and thing is a link. No bare URLs.
+- Asked-for area does not fit the budget: say it, do not hide it. Keep the Area cell exact (`East Bank, 0.6 mi from downtown`), and make the last stay option the cheapest one inside the area they asked for, with `your area · +$210 total` in Notes, even if that option is over budget.
+- Nothing before the title. No "first I'll price the flights" line.
 - A named option links to its own page. If all you have is a search page, name the link that way: `[Kayak search, economy](url)`. Two options never share one link.
 - Every Ways to save bullet carries its amount and a link to where the number came from.
 - Left for food is always the real number, `budget − total`, negative when over: `−$47`. Never "none". Budget excludes food: drop that row.
@@ -95,6 +107,17 @@ With a rental car the middle of the summary looks like this (EXAMPLE DATA):
 
 ### 🚇 Getting around
 - ~$48 gas · ~$40 parking at the stay
+```
+
+With a car, parking gets its own section (EXAMPLE DATA):
+
+```
+### 🅿️ Parking
+| Near | Park at | Price | Hours |
+|---|---|---|---|
+| Hotel | [Included at the hotel](https://example.com/h) | free | 24 h |
+| Broadway | [Example Library Garage](https://example.com/p1) | $12/day | 6 AM–midnight |
+| Studio tour | [Lot C at the venue](https://example.com/p2) | $15/day | 8 AM–6 PM |
 ```
 
 ## Wording rules
@@ -233,5 +256,6 @@ Checked May 9
 - **Take 1 stop instead of nonstop** — saves $110 · [Example Air via Detroit](https://example.com/f3) · adds 1 h 50 m
 - **Join the hotel's free member program** — saves $12 a night · [member rate](https://example.com/member)
 
+Also checked: Airbnb (no saving) · Wed–Sat (saves $30)
 Prices checked May 2 · book the flight first
 ```
