@@ -108,7 +108,7 @@ What the words mean, and what to distrust:
 - **Hotel** is a private room with its own bathroom, in a hotel, guesthouse or B&B. Hostels and whole apartments are other types ("Hostels" in section 1). A bathroom that is private but outside the room, or shared: say so in Notes. Not stated: `private bath: ask`.
 - **Airbnb** is a whole-home rental from Airbnb or Vrbo. Name the site in Notes.
 - A tax you found and added (a city tax per person per night) is written `incl. city tax`. The 15% test is only for taxes you could not find, never on top of ones you added. Only last year's rate is published: use it and say so on the last line (`city tax at the 2026 rate`). City tax added but other taxes still unknown: write both, `incl. €21 city tax · before other taxes`.
-- One seller 40% or more below every other price for the same room: add `far below other sellers: confirm`, and make sure the plan still fits at the next price. If it would not, the verdict is ⚠️.
+- One seller 40% or more below every other price for the same room: add `far below other sellers: confirm`, and make sure the plan still fits at the next price. If it would not, the verdict is ⚠️. With no budget set, show the next price in Notes instead (`next seller $148`).
 - A group needing more than one room: say `2 rooms` and price them together. Parking is per car.
 
 ## 4. Quality floor

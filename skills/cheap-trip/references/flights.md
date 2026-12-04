@@ -78,8 +78,8 @@ Within those limits, cheapest **true cost** wins, unless it has any of:
 
 | Reject if | Then |
 |---|---|
-| Overnight layover | Show next cheapest |
-| 2+ stops | Show next cheapest |
+| Overnight layover, unless they said any layover is fine | Show next cheapest |
+| 2+ stops, unless they said that is fine | Show next cheapest |
 | Arrives so late (or leaves so early) it costs an extra hotel night or loses a trip day | Show next cheapest, or add the night to its cost |
 | Layover under ~45 min domestic / ~90 min international, or separate tickets | Show next cheapest |
 | Total travel time more than ~2× the nonstop | Show next cheapest |
@@ -128,7 +128,7 @@ Try in this order, stop at the first that fits:
 
 ## 6. International
 
-- Passport/visa: one-line reminder to check passport validity (often 6 months) and visa/eTA/ESTA/ETIAS rules on the official government site. Entry fees count toward the cap.
+- Passport/visa: one-line reminder to check passport validity (often 6 months) and visa/eTA/ESTA/ETIAS rules on the official government site. Entry fees count toward the cap: an `Entry fees` row in the Total (`output.md`).
 - Open-jaw (fly into A, out of B): price it with multi-city search when the trip covers two cities; skips the backtrack fare.
 - Low-cost long-haul: check carriers such as Norse Atlantic, French bee, PLAY, ZIPAIR, Scoot, AirAsia X, Jetstar, LEVEL. Verify they still fly the route; bags and meals are extra.
 - Self-transfer / separate tickets: only with a long buffer, and say plainly that a missed connection is not protected.

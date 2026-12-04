@@ -25,6 +25,8 @@ Whatever the traveler picked, search the alternative too. If it saves enough, sa
 | Downtown | One transit stop out | $100 or more over the stay, after transit fares |
 
 - Under $100 saved: not worth their time. Do not mention it. The one exception is a plan that is over budget: then show the biggest savings you found, whatever their size.
+- The same stay is not on sale for the other dates: compare with the lowest stay in the same area that passes the floor, and name it in the bullet.
+- A hostel whose room type you could not read may be a bullet on any plan, worded `if the room is private`.
 - Driving their own car: there is nothing to compare for the way there. Still check the other stay type and the dates.
 - A price-driving event that runs for days (a festival, a convention): look up to a week either side, three extra searches at most.
 - Trip budget under $600: use $50 instead of $100.

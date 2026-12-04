@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.1 — 2026-12-04
+
+The leftover findings from the last tester reports.
+
+- "Any number of stops" and "any layover" are respected: the flight guide no longer rejects 2 stops or an overnight layover when you said they are fine.
+- The area guide asked for a "Stay in ..." line the layout has no place for. The area goes in the stay rows.
+- Entry fees have a named row in the total.
+- Comparing other dates when the same stay is not on sale; a too-good seller price when no budget is set; hostel tips on any plan.
+
 ## 0.13.0 — 2026-12-04
 
 From a real run: asked for the budget, the traveler answered "I don't know, cheap options please".

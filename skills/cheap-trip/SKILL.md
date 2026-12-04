@@ -7,7 +7,7 @@ description: Plan the cheapest trip that fits a total budget - use when the user
 
 Find transport, a place to stay, a car (only if needed) and things to do, all under one total budget. Answer with a clean, sectioned summary: tables for choices, short cells, links, a total, and ways to save.
 
-Version 0.13.0. If the traveler asks which version this is, reply `cheap-trip 0.13.0`.
+Version 0.13.1. If the traveler asks which version this is, reply `cheap-trip 0.13.1`.
 
 Paths below are relative to this skill folder.
 

@@ -24,8 +24,7 @@ If the traveler named an area ("downtown", "near the beach") and nothing there f
    - Walkability: Walk Score in US/Canada/Australia; elsewhere judge by transit map + street density.
    - Airport transfer: cost and time, and whether it runs at the flight's arrival hour.
 5. Pick the cheapest candidate that keeps most sights within ~20–30 min by foot/transit.
-6. Say it in one phrase on the Stay line:
-   `Stay in **South Beach** — walk to the beach, bus to everything else.`
+6. The area goes in the Area cell of each stay row, and the reason in a few words on the first Getting around bullet (`Car: not needed, walk to the beach`). There is no separate "Stay in ..." line.
 
 No live search available: use the area from the starter table, or the best-known area for what they asked ("near the beach" in Miami: South Beach), name it on the `Assumed:` line, and do not assert safety or prices.
 
