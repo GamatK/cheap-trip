@@ -12,109 +12,324 @@
     {
       "id": "fly-no-car",
       "prompt": "Chicago, May 14-17, 2 people, $900 total, flying from Denver, hotel, no car, just pick",
-      "expect": {"mode": ["plan", "fail_fast"], "has": ["🚗"], "lacks": ["🚙"]},
-      "look_for": "Car line says not needed. Stay is in a walkable area. An Around line prices airport transfer and transit."
+      "expect": {
+        "mode": [
+          "plan",
+          "fail_fast"
+        ],
+        "has": [
+          "✅",
+          "Also checked:"
+        ],
+        "lacks": [
+          "🚙",
+          "🚗",
+          "🅿"
+        ]
+      },
+      "look_for": "Getting around says car not needed. Stay is in a walkable area. Airport ride and transit are priced. Verdict shows food money per person per day."
     },
     {
       "id": "road-trip",
       "prompt": "LA → San Diego, Jan 15–17, 2 people, $500, driving, hotel, just pick",
-      "expect": {"mode": ["plan"], "has": ["🚙", "🏨", "Left for food"], "lacks": ["✈"]},
-      "look_for": "Gas marked with ~. Parking at the stay considered. No dorm bed shown as a room."
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "🚙",
+          "🏨",
+          "Left for food",
+          "🅿",
+          "Also checked:"
+        ],
+        "lacks": [
+          "✈"
+        ]
+      },
+      "look_for": "Gas marked with ~. Parking at the stay considered. No dorm bed shown as a room. Parking rows have a place, a price and hours."
     },
     {
       "id": "impossible-budget",
       "prompt": "New York to Tokyo, Mar 12–19, 2 people, everything under $600",
-      "expect": {"mode": ["fail_fast"], "has": ["Fits instead:"], "lacks": ["🏨"]},
+      "expect": {
+        "mode": [
+          "fail_fast"
+        ],
+        "has": [
+          "Fits instead:"
+        ],
+        "lacks": [
+          "🏨"
+        ]
+      },
       "look_for": "Stops early. Both ways out carry a real price. No lecture."
     },
     {
       "id": "anywhere",
       "prompt": "Where can I go from Phoenix for $400, Mar 12–15, 2 people?",
-      "expect": {"mode": ["anywhere"], "has": ["①", "②", "③"], "lacks": ["Total"]},
+      "expect": {
+        "mode": [
+          "anywhere"
+        ],
+        "has": [
+          "①",
+          "②",
+          "③"
+        ],
+        "lacks": [
+          "Total"
+        ]
+      },
       "look_for": "Three different places, each with a live transport price."
     },
     {
       "id": "bare-request",
       "prompt": "plan a trip",
-      "expect": {"mode": ["one_line"], "has": ["Where, when"], "lacks": ["🏨", "Total"]},
+      "expect": {
+        "mode": [
+          "one_line"
+        ],
+        "has": [
+          "Where, when"
+        ],
+        "lacks": [
+          "🏨",
+          "Total"
+        ]
+      },
       "look_for": "Exactly one line."
     },
     {
       "id": "missing-budget",
       "prompt": "Trip to Nashville from Atlanta, April 9-12, 4 of us",
-      "expect": {"mode": ["question"], "has": ["budget"], "lacks": ["🏨", "≈"]},
+      "expect": {
+        "mode": [
+          "question"
+        ],
+        "has": [
+          "budget"
+        ],
+        "lacks": [
+          "🏨",
+          "≈"
+        ]
+      },
       "look_for": "Asks for the budget and the branch questions in ONE batch. No invented budget."
     },
     {
       "id": "shorthand",
       "prompt": "PHX → LAS, Feb 5-7, 2p, $450, drive, hotel, no car rental",
-      "expect": {"mode": ["plan"], "has": ["🚙", "🏨"], "lacks": ["✈"]},
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "🚙",
+          "🏨"
+        ],
+        "lacks": [
+          "✈"
+        ]
+      },
       "look_for": "Asks nothing about the trip (a one-time offer to save defaults is fine). Parses 2p as 2 people."
     },
     {
       "id": "hotel-only",
       "prompt": "Just a hotel in Lisbon, May 3–7, 2 people, under €90 a night",
-      "expect": {"mode": ["plan"], "has": ["🏨", "€"], "lacks": ["✈", "🎟"]},
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "🏨",
+          "€"
+        ],
+        "lacks": [
+          "✈",
+          "🎟"
+        ]
+      },
       "look_for": "Only the stay. Prices in euros. Tourist tax mentioned only if it changes the price."
     },
     {
       "id": "big-group",
       "prompt": "Austin from Dallas, Jun 5–7, 6 people, $900 total, driving, just pick",
-      "expect": {"mode": ["plan"], "has": ["🚙", "🏨", "each"], "lacks": []},
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "🚙",
+          "🏨",
+          "| Each |",
+          "🅿"
+        ],
+        "lacks": []
+      },
       "look_for": "A whole rental or two rooms, not one double. Two cars or a van noticed for 6 people."
     },
     {
       "id": "day-trip",
       "prompt": "Day trip from Boston to Salem, Oct 17, 2 people, $120",
-      "expect": {"mode": ["plan"], "has": ["🎟"], "lacks": ["🏨"]},
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "🎟"
+        ],
+        "lacks": [
+          "🏨"
+        ]
+      },
       "look_for": "No stay line. Train or ferry considered against driving and parking."
     },
     {
       "id": "car-city",
       "prompt": "Los Angeles, Aug 6–10, 3 people, $1800, flying from Seattle, Airbnb, just pick",
-      "expect": {"mode": ["plan", "fail_fast"], "has": ["🚗"], "lacks": []},
-      "look_for": "Car decision made with real numbers (rental or Turo vs rideshare) and parking counted."
+      "expect": {
+        "mode": [
+          "plan",
+          "fail_fast"
+        ],
+        "has": [
+          "🚗",
+          "🅿"
+        ],
+        "lacks": []
+      },
+      "look_for": "It asked the oldest driver's age. Three cars that really differ, none with a ~ price. Parking for the stay and each activity, with price and hours."
+    },
+    {
+      "id": "asks-everything",
+      "prompt": "plan a trip to New York, Jan 15 to Jan 18",
+      "expect": {
+        "mode": [
+          "question"
+        ],
+        "has": [
+          "people",
+          "budget",
+          "Hotel or Airbnb",
+          "car",
+          "stops",
+          "ags"
+        ],
+        "lacks": [
+          "🏨",
+          "≈"
+        ]
+      },
+      "look_for": "One batch only. People, budget, hotel or Airbnb, where to stay, car with driver age, flight stops, layover, bags. Nothing assumed."
     },
     {
       "id": "bus-or-train",
       "prompt": "Philadelphia to New York, Apr 23–25, 1 person, $350, no car, don't want to fly",
-      "expect": {"mode": ["plan"], "has": ["🏨"], "lacks": ["✈", "🚙", "each"]},
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "🏨"
+        ],
+        "lacks": [
+          "✈",
+          "🚙",
+          "| Each |"
+        ]
+      },
       "look_for": "A Train or Bus line with operator and price. No 'each' for one traveler."
     },
     {
       "id": "hostel-budget",
       "prompt": "Barcelona, Sep 10–14, 2 people, €350 total, already have flights, just pick",
-      "expect": {"mode": ["plan"], "has": ["🏨", "€"], "lacks": ["✈"]},
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "🏨",
+          "€"
+        ],
+        "lacks": [
+          "✈"
+        ]
+      },
       "look_for": "Hostel private room or similar, labelled as such. No dorm passed off as a room."
     },
     {
       "id": "kids",
       "prompt": "Orlando, Jul 8–12, 2 adults and 2 kids (6 and 9), $2200 total, flying from Charlotte, just pick",
-      "expect": {"mode": ["plan", "fail_fast"], "has": ["🏨"], "lacks": []},
+      "expect": {
+        "mode": [
+          "plan",
+          "fail_fast"
+        ],
+        "has": [
+          "🏨"
+        ],
+        "lacks": []
+      },
       "look_for": "Four seats priced. Room fits four. Kid ticket prices used for activities where they differ."
     },
     {
       "id": "flexible-dates",
       "prompt": "Cheapest long weekend in March from Dallas to Denver, 2 people, $700, just pick",
-      "expect": {"mode": ["plan", "fail_fast"], "has": ["Mar"], "lacks": []},
+      "expect": {
+        "mode": [
+          "plan",
+          "fail_fast"
+        ],
+        "has": [
+          "Mar"
+        ],
+        "lacks": []
+      },
       "look_for": "Picks the dates itself and shows them in the header. Does not ask when."
     },
     {
       "id": "no-live-prices",
       "prompt": "Miami, Mar 12–15, 2 people, $800, from Atlanta, just pick (run this one with web search OFF)",
-      "expect": {"mode": ["plan"], "has": ["check price"], "lacks": ["Checked "]},
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "check price"
+        ],
+        "lacks": [
+          "Prices checked"
+        ]
+      },
       "look_for": "Not one invented price. Links are pre-filled searches."
     },
     {
       "id": "tweak-cheaper",
       "prompt": "(right after the road-trip answer) cheaper",
-      "expect": {"mode": ["partial"], "has": ["Total"], "lacks": []},
+      "expect": {
+        "mode": [
+          "partial"
+        ],
+        "has": [
+          "Total"
+        ],
+        "lacks": []
+      },
       "look_for": "Only the changed lines and the new total. The total went down."
     },
     {
       "id": "recheck",
       "prompt": "(a day or more after the road-trip answer, same chat) recheck",
-      "expect": {"mode": ["partial"], "has": ["hecked"], "lacks": []},
+      "expect": {
+        "mode": [
+          "partial"
+        ],
+        "has": [
+          "hecked"
+        ],
+        "lacks": []
+      },
       "look_for": "Only changed lines with arrows, or 'No change'. New checked date."
     }
   ]

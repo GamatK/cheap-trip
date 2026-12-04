@@ -287,5 +287,14 @@ class Cli(unittest.TestCase):
         self.assertEqual(json.loads(p.stdout)["total"], 500)
 
 
+class FoodFloorTest(unittest.TestCase):
+    def test_food_floor(self):
+        r = budget.split(1800, 3, 3, "fly", False)
+        self.assertEqual(r["food_floor"], min(r["split"]["food"], 225))
+        self.assertEqual(budget.split(200, 2, 2, "drive", False)["food_floor"], budget.split(200, 2, 2, "drive", False)["split"]["food"])
+        self.assertEqual(budget.split(500, 2, 0, "drive", False)["food_floor"], min(budget.split(500, 2, 0, "drive", False)["split"]["food"], 50))
+        self.assertEqual(budget.split(900, 2, 3, "fly", False, food=False)["food_floor"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

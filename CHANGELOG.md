@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.2 — 2026-12-03
+
+Fixes from a full review:
+- Four guides still showed the old one-line answer format; the layout now lives only in `output.md`.
+- Food floor no longer grows with the trip size: it is the food share, capped at a lean $25 a person a day. The old rule would have flagged a plan with $28 a person a day as failing.
+- Test trips updated to the current layout; added one that checks it asks everything (19 trips).
+- Hotel name check no longer relies on a hard-coded city name.
+- README says plainly what the price feeds receive.
+
 ## 0.8.1 — 2026-12-03
 
 - Verdict shows food money per person per day: `✅ Fits · $249 left for food · about $28 a person a day`.

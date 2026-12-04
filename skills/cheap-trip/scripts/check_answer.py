@@ -49,6 +49,9 @@ BANNED = [
     "let me know", "want me to", "would you like me", "i found", "great choice",
     "happy to", "feel free", "i hope", "i recommend",
 ]
+GENERIC = ("hotel", "hotels", "suites", "suite", "downtown", "stadium", "resort", "hostel", "airport",
+           "house", "apartment", "apartments", "rooms", "room", "city", "center", "centre", "north",
+           "south", "east", "west", "beach", "park", "plaza", "place", "lodge", "motel", "collection")
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
@@ -241,7 +244,7 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                     if key == "stay" and not is_search and "/hotel/" in url:
                         slug = re.sub(r"[^a-z]+", " ", url.split("/hotel/")[1].split("?")[0].lower())
                         words = [w for w in re.findall(r"[a-z]{4,}", text_.lower())
-                                 if w not in ("hotel", "suites", "inn", "downtown", "stadium", "nashville", "resort", "hostel")]
+                                 if w not in GENERIC and w not in title.lower()]
                         if words and not any(w in slug for w in words):
                             errors.append("stay option %d: the link address names a different property than %r; open it and use the name on the page" % (n, text_))
                     if key == "stay" and not is_search and re.search(r"Hotel-Search|searchresults|/search\?|[?&]q=", url):
@@ -417,7 +420,7 @@ def main(argv=None):
     p.add_argument("--people", type=int)
     p.add_argument("--nights", type=int)
     p.add_argument("--budget", type=float)
-    p.add_argument("--food-min", type=float, help="split.food from budget.py: less than this left for food is a warning verdict")
+    p.add_argument("--food-min", type=float, help="food_floor from budget.py: less than this left for food is a warning verdict")
     p.add_argument("--allow-example", action="store_true", help="accept example.com links (docs only)")
     p.add_argument("--shared-ok", action="store_true", help="the traveler asked for a hostel or shared room")
     p.add_argument("--partial", action="store_true", help="a recheck or one-line reply, not a full summary")

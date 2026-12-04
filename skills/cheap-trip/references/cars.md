@@ -124,23 +124,18 @@ Price it; it counts toward the cap and gets its own line.
 
 - Multiply fares by people. Kids' fares differ; check.
 - Bike/scooter share: only if the user asked.
-- Line: `🚇 Around — ~$34 · [3-day pass ×2](url)`. No live fare: `🚇 Around — check price · [transit fares](url)`.
+- These are bullets in the 🚇 Getting around section (`output.md`). No live fare: `check price` with the transit fares link.
 - Everything walkable from the stay and the airport ride is the only cost: put that one fare on the line.
 
 ## 8. Pick rules and output
 
-Line shape (see `output.md`):
-
-```
-🚗 Car — $41/day · [Turo Corolla](url)
-🚗 Car — not needed, walkable
-```
+Layout: the 🚗 Car table in `output.md`. Nothing here overrides it.
 
 | Situation | Show |
 |---|---|
-| No car needed | One line: `🚗 Car — not needed, walkable` (or `transit`, `rideshare ~$X total` if a live estimate exists) |
-| Car only for a day trip | One line, cheapest 1-day option, with the day: `🚗 Car — $38 · 1 day (Sat) · [Kayak Economy](url)` |
-| Car needed | Up to 3 lines, cheapest all-in first |
+| No car needed | No Car section. First bullet of Getting around: `Car: not needed, walkable` (or `transit`) |
+| Car only for a day trip | One row, cheapest 1-day option, with the day in Notes: `1 day (Sat)` |
+| Car needed | Up to 3 rows, cheapest all-in first |
 | Only one source has a live price | That line, then the other links labeled "check price" |
 | No live prices at all | The 3 search links labeled "check price" |
 | Nothing fits the budget | Cheapest found plus how far over, or drop the car and say what changes |
@@ -153,7 +148,7 @@ Choosing the 3:
 3. A real alternative: off-airport pickup, the next size up when the group plus bags is tight, or rideshare-only if within about 20% of #1.
 
 - Never show 3 near-identical cars from one site. Drop a slot instead of padding.
-- Sort by all-in total. Show per-day price plus total when they could be confused: `$41/day · $164 total`.
-- Each line: price, source, car class or model, link. Nothing else.
+- Sort by all-in total. The Total column is the whole trip, never a per-day rate.
+- Each row: total, car class or model (the link), source and pickup, one note.
 - Add a short flag only when it changes the decision: `under-25 fee incl.`, `200 mi/day limit`, `manual`, `off-airport`, `+ parking $X/night`.
 - Say "cheapest found", never "cheapest". Links only; never book, reserve or pay.

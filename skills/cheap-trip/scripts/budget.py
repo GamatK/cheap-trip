@@ -237,6 +237,9 @@ def split(total, people, nights, transport, car, food=True,
             "food": out["food"],
             "buffer": buffer,
         },
+        # Least food money a plan may leave before the summary must warn:
+        # the food share, but never more than a lean $25 a person a day.
+        "food_floor": min(out["food"], 25 * people * max(nights, 1)),
         "over_by": over_by,
         "notes": notes,
     }

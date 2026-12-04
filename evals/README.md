@@ -1,6 +1,6 @@
 # Test trips
 
-18 trips that cover what people really ask: fly, drive, bus, no destination, impossible budget, one part only, groups, kids, other currencies, no web search, and follow-ups.
+19 trips that cover what people really ask: fly, drive, bus, no destination, impossible budget, one part only, groups, kids, other currencies, no web search, and follow-ups.
 
 "Better" should be measured, not guessed. Run these before and after any change to the skill.
 

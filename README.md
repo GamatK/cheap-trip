@@ -102,6 +102,7 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 - It finds and links. It never books or pays.
 - "Cheapest found", not guaranteed cheapest. It can only compare pages it could read, and prices move.
 - Without web search or the price feeds you get pre-filled search links instead of prices.
+- With the feeds connected, your search details (cities, dates, group size) go to Kiwi.com and trivago. Nothing personal is sent by the skill.
 - The feeds are run by Kiwi.com and trivago, not by this project. They can change or go away; the skill then falls back to reading pages.
 - Groupon and some other sites block automated reading. You get the link to check yourself.
 - Travel sites change their URLs. If a link opens the wrong page, [tell me](https://github.com/GamatK/cheap-trip/issues/new/choose).
@@ -115,7 +116,7 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 - ⭐ Star it if it saved you money.
 - A link broke or a plan was bad? [Open an issue](https://github.com/GamatK/cheap-trip/issues/new/choose).
 - Ran a trip? Add it to [examples/](examples). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Changing the skill? Run the [18 test trips](evals) before and after.
+- Changing the skill? Run the [19 test trips](evals) before and after.
 
 ## Inside
 
@@ -127,7 +128,7 @@ skills/cheap-trip/
   scripts/budget.py        splits the budget across categories
   scripts/check_answer.py  re-adds an answer and checks the rules before it is sent
   scripts/prefs.py         remembers your trip defaults
-evals/               18 test trips and a scorer
+evals/               19 test trips and a scorer
 tests/               python3 -m unittest discover -s tests
 ```
 

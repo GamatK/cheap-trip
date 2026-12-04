@@ -96,7 +96,7 @@ Options to show (max 3):
 
 Show only **1** when: the others cost over ~25% more, only one fits the budget, or all three are the same flight at different sites. Never pad with worse options.
 
-Line shape: `✈️ Flight — $142 · [Spirit nonstop](url)`; price is the true-cost total for the group. Say "cheapest found", never "guaranteed cheapest". Fares move; no booking, links only.
+Layout: the ✈️ Flight table in `output.md`. Price is the true-cost total for the group, with their bags. Say "cheapest found", never "guaranteed cheapest". Fares move; no booking, links only.
 
 ## 5. Flights blow the budget
 

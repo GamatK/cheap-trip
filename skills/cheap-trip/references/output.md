@@ -67,7 +67,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 | Part | Rule |
 |---|---|
 | Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. The only thing allowed under it is one short `Assumed:` line when a default was used |
-| Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $249 left for food · about $28 a person a day` (left ÷ people ÷ nights, so they can judge it themselves) when the total is within budget and at least `split.food` (from `budget.py`) is left. Otherwise `⚠️ $47 over, nothing left for food · fix below` or `⚠️ Fits, but only $20 left for food · fix below`. A ⚠️ always comes with a fix as the first Ways to save bullet |
+| Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $249 left for food · about $28 a person a day` (left ÷ people ÷ nights, so they can judge it themselves) when the total is within budget and at least `food_floor` (from `budget.py`) is left. Otherwise `⚠️ $47 over, nothing left for food · fix below` or `⚠️ Fits, but only $20 left for food · fix below`. A ⚠️ always comes with a fix as the first Ways to save bullet |
 | Sections | Always in this order. A blank line before every `###`. Drop a section the trip does not need (no Flight section on a road trip) |
 | Option rows | Start with ① ② ③. Max 3. Cheapest first. The pick you counted in the total has its price in **bold** |
 | Cells | A few words. Times as `1:35 PM → 8:13 PM`. No sentences in a table |
@@ -94,7 +94,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 - Too little left for food counts as not fitting, even when the total is under the budget.
 - A single change that makes the plan fit (dropping the car, one stop, a cheaper stay) and stays within what the traveler asked for: make it before answering. Only show a ⚠️ plan when fitting needs something they said no to.
 - One part only ("just a hotel under $90 a night"): only that section, then Total against cap × nights.
-- Before sending, the draft must pass `python3 scripts/check_answer.py - --food-min <split.food>`.
+- Before sending, the draft must pass `python3 scripts/check_answer.py - --food-min <food_floor>`.
 
 With a rental car the middle of the summary looks like this (EXAMPLE DATA):
 

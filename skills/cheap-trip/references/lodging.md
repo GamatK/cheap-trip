@@ -141,15 +141,8 @@ Nothing works -> say so in one line with the cheapest all-in price found and the
 
 ## 8. Output
 
-Format lives in `output.md`. One line per option:
-
-```
-🏨 Stay — pick 1
-① [Name](url) — $89/night · South Beach · 8.6
-② [Name](url) — $97/night · Mid-Beach · 9.0
-③ [Name](url) — $104/night · South Beach · 8.8
-```
+Layout: the 🏨 Stay table in `output.md` (Per night, Place, Area, Rating, Notes). Nothing here overrides it.
 
 - Price = all-in per night, for the whole group.
-- Fields: name link, price, area, rating. Optional short tag: `free cancel`, `kitchen`, `free parking`, `2 rooms`, `+ city tax on site`.
-- No live prices available -> list the search links instead, each labeled "check price".
+- Notes: beds (always with 3+ people), `parking incl.` / `parking $35/night`, `breakfast`, `free cancel`, `kitchen`, `2 rooms`, `+ city tax on site`.
+- No live prices: the cell says `check price` and links the pre-filled search.

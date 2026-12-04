@@ -98,11 +98,9 @@ Still verify open days. Flag any parking or transit cost.
 
 ## Output
 
-One line; shape and wording rules in `output.md`:
+Layout: the 🎟 Things to do bullets in `output.md`. Nothing here overrides it.
 
-`🎟 Do — [Thing](url) $20 · [Thing](url) free · [Thing](url) $35`
-
-- Prices per person. Up to 5 items. At least one free.
+- Prices per person (`$37 each`). Up to 5 items. At least one free.
 - Link goes to the cheapest-found page for that item (the deal page, not a homepage).
-- Unverified price → `[Thing](url) check price`.
-- Short flags only when needed: `(tip)`, `(reserve ahead)`, `(Sat only)`, `(no refund)`.
+- Unverified price: `check price`.
+- Short flags only when needed: `(tip)`, `(reserve ahead)`, `(Sat only)`, `(no refund)`, `(optional, not in total)`.

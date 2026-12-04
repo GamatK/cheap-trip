@@ -130,18 +130,9 @@ Decision: 5–8 h band with 2 people, and driving is cheaper, so drive. Parking 
 
 ## 9. Output
 
-One line per option, cheapest first. Parking is reported in the lodging line when it is a hotel fee.
+Layout: the 🚙 Drive, 🚆 Train or 🚌 Bus section in `output.md`, in place of ✈️ Flight. Nothing here overrides it.
 
-```
-🚙 Drive — ~$121 gas+tolls · 7h 15m · [route](url)
-🚆 Train — $88 pp · 9h 40m · [Amtrak](url)
-🚌 Bus — $54 pp · 10h 5m · [FlixBus](url)
-```
-
-No live prices:
-
-```
-🚙 Drive — 475 mi · 7h 15m · [route](url) · [gas: check price](url) · [tolls: check price](url)
-```
-
-State assumptions in one short line: `Assumes 28 mpg, own car, wear not counted.` Say "cheapest found", never "cheapest". Never book or pay.
+- Drive: one bullet with `~$gas+tolls`, time, distance, and the route link. Parking goes in the 🅿️ Parking section.
+- Train or bus: a table like flights, cheapest first, price for the whole group.
+- Not readable live: `check price` with the link; distance and time still shown if the map gave them.
+- State the assumption once: `Assumes 28 mpg, own car, wear not counted.`
