@@ -113,6 +113,9 @@ Skip anything failing the red-flag check, whatever the price. Lower the score fl
 
 ## 5. Picking the 3
 
+The area they asked for outranks price. Inside the area first; a place outside it earns a slot only by saving $100 or more over the stay, and never takes slot ① while an in-area stay fits the budget (`output.md`).
+
+
 | Slot | Pick |
 |---|---|
 | 1 | Cheapest all-in that passes the floor in the chosen area |

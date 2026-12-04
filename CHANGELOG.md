@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3 — 2026-12-03
+
+- Stays inside the area you asked for now come first and are the ones counted in the total. A place outside it is shown only if it saves $100 or more.
+
 ## 0.9.2 — 2026-12-03
 
 Fixes from a second full review:
