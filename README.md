@@ -121,7 +121,7 @@ It keeps only trip defaults: home airport, group size, the ages of the oldest an
 - ⭐ Star it if it saved you money.
 - A link broke or a plan was bad? [Open an issue](https://github.com/GamatK/cheap-trip/issues/new/choose).
 - Ran a trip? Add it to [examples/](examples). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Changing the skill? Run the [22 test trips](evals) before and after.
+- Changing the skill? Run the [23 test trips](evals) before and after.
 
 ## Inside
 
@@ -133,7 +133,7 @@ skills/cheap-trip/
   scripts/budget.py        splits the budget across categories
   scripts/check_answer.py  re-adds an answer and checks the rules before it is sent
   scripts/prefs.py         remembers your trip defaults
-evals/               22 test trips and a scorer
+evals/               23 test trips and a scorer
 tests/               python3 -m unittest discover -s tests
 ```
 

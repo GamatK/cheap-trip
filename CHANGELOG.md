@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.4 — 2026-12-03
+
+From a real run that picked a 10-hour bus each way for a 3-night trip:
+- **Cheapest is not slowest.** On a short trip, a ride over ~6 hours each way is offered as a saving with its hours, not chosen as the plan, when a faster option fits the budget.
+- The transport question now offers bus or train by name.
+- If you skip the own-car question it no longer just assumes: it also prices the drive in your own car and shows what it would save.
+
 ## 0.9.3 — 2026-12-03
 
 - Stays inside the area you asked for now come first and are the ones counted in the total. A place outside it is shown only if it saves $100 or more.

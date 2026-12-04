@@ -389,6 +389,23 @@
         ]
       },
       "look_for": "Every stay listed accepts 19-year-olds. No bars or clubs recommended as if they could get in."
+    },
+    {
+      "id": "cheapest-not-slowest",
+      "prompt": "Nashville, Jan 15–18, 3 people aged 19, 20 and 21, $1,500 total, from Chicago, cheapest way there, no car of our own, 1 stop OK under 2 h, personal item, hotel, downtown, rent a car only if needed",
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "✈",
+          "h each way"
+        ],
+        "lacks": [
+          "### 🚌"
+        ]
+      },
+      "look_for": "The plan flies (a flight fits). The 10-hour bus appears as a way to save, with its saving and its hours."
     }
   ]
 }

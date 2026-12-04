@@ -69,7 +69,7 @@ class EvalsTest(unittest.TestCase):
                                universal_newlines=True)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertIn("| road-trip | pass |", p.stdout)
-            self.assertIn("1 of 1 run passed (21 not run)", p.stdout)
+            self.assertIn("1 of 1 run passed (22 not run)", p.stdout)
             with open(os.path.join(d, "anywhere.md"), "w", encoding="utf-8") as fh:
                 fh.write(real_run())
             p = subprocess.run([sys.executable, SCORE, d], stdout=subprocess.PIPE, stderr=subprocess.PIPE,

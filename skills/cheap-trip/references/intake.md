@@ -63,6 +63,21 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 
 "Rent a car? Yes" never turns a drive in their own car into a rental.
 
+## "Cheapest" is not "slowest"
+
+Time on the road is part of the price. When they say cheapest (or leave it to you):
+
+| Travel time, one way | Trip of 3 nights or fewer | Longer trips |
+|---|---|---|
+| Up to ~6 h by bus, train or car | Fine as the plan | Fine as the plan |
+| Over ~6 h | The plan is the cheapest option under ~6 h door to door (usually a flight) **if it fits the budget with the food floor**. The long ride goes in Ways to save with its saving and its hours: `saves $336 · 10 h each way` | Fine as the plan if it saves $100 or more; say the hours |
+
+Only pick the long ride as the plan when nothing faster fits, or they asked for bus, train or driving by name.
+
+## A must-ask question went unanswered
+
+They answered the batch but skipped one. Do not ask again. Take the cautious default (no car of their own; ages unknown means check every age rule and say so), put it on the `Assumed:` line, and price the other answer too: it goes in Ways to save if it saves $100 or more, else on the Also checked line. Example: `**If you have a car, drive it** — saves $260 · ~$120 gas · 7 h 15 m each way`.
+
 ## Explicit answers are binding
 
 What the traveler answered is never changed to make the plan fit: a car they asked for, hotel vs Airbnb, nonstop only, their area, their dates. Build the plan with their answers. If that breaks the budget, the verdict says so and the first Ways to save bullet is the change that fixes it. "Not sure" is not an answer: decide for them and say why in one line.
@@ -90,7 +105,7 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 | No budget | Total budget? | free text |
 | People not said | How many people? | 1 / 2 / 3 / 4+ |
 | Scope ambiguous | Is that total or per person? | Total / Per person |
-| Drive is possible | Fly or drive? | Fly / Drive / Cheapest |
+| Drive is possible | How do you want to get there? | Fly / Drive / Bus or train / Cheapest that doesn't eat the trip |
 | Drive is possible | Do you have your own car for the drive? | Yes, my own car / No, I would rent one |
 | Flying, not said | Flight stops? | Nonstop only / 1 stop OK / 2+ stops OK |
 | Stops OK | Longest layover? | 2 h / 4 h / 6 h / Any |
@@ -106,7 +121,7 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 Fallback format when no question tool:
 
 ```
-1. Fly or drive? Fly / Drive / Cheapest
+1. How do you want to get there? Fly / Drive / Bus or train / Cheapest that doesn't eat the trip
    Do you have your own car for the drive? Yes, my own car / No, I would rent one
 2. Where to stay? Downtown / Near the sights / Cheapest
 3. Rent a car where you land? Yes / No, keep me walkable / Only if the place needs one

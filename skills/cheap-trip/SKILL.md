@@ -18,7 +18,7 @@ Work silently. Write nothing between steps, not even progress notes like "reload
    `python3 scripts/budget.py --total N --people N --nights N --transport fly|drive|none --car yes|no`
    `split` is a starting target; only the total is fixed. Act on `notes` (table below).
 3. **Price the biggest cost first.** Get the live transport price before anything else (`references/drive.md`; flying: `references/flights.md`). If transport alone is over ~60% of the total, stop and use the fail-fast answer in `references/output.md`. Do not build a full plan that cannot fit.
-4. **Fly, drive, or bus/train.** Compare the real totals. Rerun `budget.py` with `--spent-transport X`.
+4. **Fly, drive, or bus/train.** Compare the real totals and the hours. Cheapest does not mean slowest: on a short trip a ride over ~6 h each way is a tip in Ways to save, not the plan, when something faster fits (`references/intake.md`). Rerun `budget.py` with `--spent-transport X`.
 5. **Car and area.** Their answer on a car stands; `references/cars.md` decides only when they left it to you ("only if the place needs one"). `references/where-to-stay.md` picks the area. Decide together: a cheap stay far out that forces a car is not cheap.
 6. **Lodging.** `references/lodging.md`. Hotel and Airbnb/Vrbo, compared on the all-in total for the stay.
 7. **Getting around.** No car: price the airport transfer and local transit ("No car: getting around" in `references/cars.md`).

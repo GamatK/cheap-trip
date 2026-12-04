@@ -16,7 +16,8 @@ Whatever the traveler picked, search the alternative too. If it saves enough, sa
 | Round trip | Two one-ways, mixing airlines | $100 or more |
 | Multi-city, order not fixed | The reverse order; one multi-city ticket vs separate one-ways | $100 or more |
 | One airport | Nearby airports (`flights.md` table) | $100 or more after the extra transfer cost |
-| Flying, under ~8 h by road | Driving, bus, train | $100 or more |
+| Flying, under ~8 h by road | Driving, bus, train | $100 or more. Give the hours each way |
+| They skipped the own-car question | The drive in their own car | $100 or more: `If you have a car, drive it` |
 | Rental car | No car + transit/rideshare | $100 or more, parking included |
 | A driver under 25 | The same car with an older traveler as the driver, if there is one | Any saving read live: it is usually the whole young-driver fee |
 | Airport pickup | Off-airport pickup, shuttle or ride included | $100 or more ($50 on short rentals) |

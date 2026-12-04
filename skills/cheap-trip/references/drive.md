@@ -84,6 +84,8 @@ A cheaper room plus paid parking can lose to a pricier room with free parking. C
 
 ## 6. No car: bus and train
 
+A ride over ~6 h one way on a trip of 3 nights or fewer is a saving to offer, not the plan, whenever something faster fits the budget (`intake.md`, "Cheapest is not slowest"). Always show the hours each way next to a bus or train price.
+
 Offer as a third option when cheaper than both flying and driving, or when the user has no car.
 
 ```
