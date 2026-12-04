@@ -11,9 +11,9 @@ Paths below are relative to this skill folder.
 
 ## Workflow
 
-Work silently. Write nothing between steps: the first thing the traveler reads is either the one batch of questions or the summary title.
+Work silently. Write nothing between steps, not even progress notes like "reloading the page" or "pricing flights first": the first thing the traveler reads is either the one batch of questions or the summary title.
 
-1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. People, hotel or Airbnb, car, stay area, and (when flying) the ages of the oldest and youngest traveler, and (when flying) stops, longest layover and bags are never assumed: ask unless said, saved, or the user says "just pick". Never ask twice. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
+1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the branch questions that change the plan (fly or drive, hotel or Airbnb, rent a car, where to stay) unless already answered. People, hotel or Airbnb, stay area, whether they have their own car to drive, whether to rent one where they land, and (when flying) the ages of the oldest and youngest traveler, and (when flying) stops, longest layover and bags are never assumed: ask unless said, saved, or the user says "just pick". Never ask twice. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
 2. **Split the budget.**
    `python3 scripts/budget.py --total N --people N --nights N --transport fly|drive|none --car yes|no`
    `split` is a starting target; only the total is fixed. Act on `notes` (table below).
@@ -27,7 +27,7 @@ Work silently. Write nothing between steps: the first thing the traveler reads i
 10. **Ways to save.** Read `references/savings.md`. Price the option the traveler did not choose (a stop instead of nonstop, an Airbnb instead of rooms for 4+, nearby dates or airports) and look for member prices and discounts on the pages already open. Anything that saves $100 or more becomes a bullet.
 11. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `food_floor`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Budget can't be met" in `references/output.md`.
 12. **Answer.** Read `references/output.md` and write the draft in its template exactly.
-13. **Check it.** Pipe the draft to `python3 scripts/check_answer.py - --food-min <food_floor> --car <yes|no>` (`food_floor` is in the `budget.py` output; `--car` is what the traveler answered, omit it if they left it to you). Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
+13. **Check it.** Pipe the draft to `python3 scripts/check_answer.py - --food-min <food_floor> --car <yes|no> --own-car <yes|no>` (`food_floor` is in the `budget.py` output; `--car` is their answer about renting where they land and `--own-car` their answer about driving their own; omit one they left to you). Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
 
 Live prices, in this order:
 1. **Feeds.** If the session has the Kiwi.com `search-flight` tool or the trivago `trivago-accommodation-radius-search` tool, read `references/live-feeds.md` and call them first: prices in seconds.

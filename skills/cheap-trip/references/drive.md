@@ -32,6 +32,8 @@ Adjust:
 
 Always compute both totals when both are plausible. Show the cheaper one first; show the other as an option.
 
+Own car or rental is asked in intake, never assumed. Own car: the drive costs gas, tolls and parking. No car of their own: the drive needs a rental for the whole trip (`cars.md`), which often makes flying cheaper; price both.
+
 ## 3. Cost formula
 
 ```

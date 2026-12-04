@@ -21,7 +21,8 @@ never names, emails, passport or card numbers, loyalty numbers or passwords.
 | people      | Usual number of travelers, 1-20               |
 | transport   | fly | drive | cheapest                        |
 | lodging     | hotel | airbnb | hostel | cheapest            |
-| car         | yes | no                                      |
+| car         | yes | no  (rent one where they land)          |
+| own_car     | yes | no  (has a car to drive there)          |
 | stay_area   | downtown | near_sights | cheapest | beach | quiet |
 | currency    | ISO code, e.g. USD, EUR                       |
 | mpg         | Own car's fuel economy, 5-150                 |
@@ -44,10 +45,11 @@ CHOICES = {
     "transport": ("fly", "drive", "cheapest"),
     "lodging": ("hotel", "airbnb", "hostel", "cheapest"),
     "car": ("yes", "no"),
+    "own_car": ("yes", "no"),
     "stay_area": ("downtown", "near_sights", "cheapest", "beach", "quiet"),
     "bags": ("personal", "carry_on", "checked"),
 }
-KEYS = ("home", "people", "transport", "lodging", "car", "stay_area",
+KEYS = ("home", "people", "transport", "lodging", "car", "own_car", "stay_area",
         "currency", "mpg", "bags", "oldest_age", "youngest_age", "stops", "layover", "interests", "memberships")
 
 # Free-text values that look like identifiers or contact details are refused.

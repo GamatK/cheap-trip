@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1 — 2026-12-03
+
+From a real "anywhere" run that priced a drive as a rental without asking:
+- **Asks whether you have your own car.** Two separate questions now: your own car for the drive, and renting one where you land (yes / no / only if the place needs one). A drive in your own car is priced as gas, tolls and parking, never a rental.
+- "Anywhere" mode leaves out places you say you've already been.
+- One currency per summary; the checker rejects mixed symbols.
+- The hotel name check is now a warning: booking sites keep old web addresses after a hotel changes brand.
+
 ## 0.9.0 — 2026-12-03
 
 - **Multi-city trips.** A Route section with every leg priced, one Stay section per city, and the reverse order checked. New `links.py multicity` (Kayak multi-city search plus a one-way search per leg).

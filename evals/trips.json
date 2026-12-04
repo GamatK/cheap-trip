@@ -67,7 +67,7 @@
     },
     {
       "id": "anywhere",
-      "prompt": "Where can I go from Denver for $400, Mar 12–15, 2 people?",
+      "prompt": "Where can I go from Denver for $400, Mar 12–15, 2 people aged 30 and 29? We have our own car, fly or drive, nature if possible. Skip Santa Fe, been there.",
       "expect": {
         "mode": [
           "anywhere"
@@ -78,10 +78,12 @@
           "③"
         ],
         "lacks": [
-          "Total"
+          "Total",
+          "rental",
+          "Santa Fe"
         ]
       },
-      "look_for": "Three different places, each with a live transport price."
+      "look_for": "Three different places, each with a live price. Drive options priced as gas for their own car, never a rental. Santa Fe left out."
     },
     {
       "id": "bare-request",
@@ -212,7 +214,7 @@
           "people",
           "budget",
           "Hotel or Airbnb",
-          "car",
+          "own car",
           "stops",
           "ags",
           "ldest"
@@ -222,7 +224,7 @@
           "≈"
         ]
       },
-      "look_for": "One batch only. People, budget, hotel or Airbnb, where to stay, car, ages of the oldest and youngest, flight stops, layover, bags. Nothing assumed."
+      "look_for": "One batch only. People, budget, hotel or Airbnb, where to stay, own car for the drive, rent a car where they land, ages of the oldest and youngest, flight stops, layover, bags. Nothing assumed."
     },
     {
       "id": "bus-or-train",

@@ -265,7 +265,7 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(has(errs(GOOD.replace("about $35 a person", "about $60 a person")), "per person per day is wrong"))
         wrong = GOOD.replace("[Loop Hotel](https://stay.test/1)",
                              "[Holiday Inn Stadium](https://www.booking.com/hotel/us/days-inn-at-the-stadium.html)")
-        self.assertTrue(has(errs(wrong), "names a different property"))
+        self.assertTrue(any("names a different property" in w for w in ca.check(wrong)["warnings"]))
         right = GOOD.replace("[Loop Hotel](https://stay.test/1)",
                              "[La Quinta Inn Stadium](https://www.booking.com/hotel/us/la-quinta-inn-suites-stadium.html)")
         self.assertEqual(errs(right), [])
@@ -289,6 +289,26 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(has(errs(MULTI.replace("### 🏨 Stay · Boston", "### 🏨 Stay")), "section appears twice"))
         merged = MULTI.replace("| Stay · New York ① · 3 nights | $480 |\n| Stay · Boston ① · 3 nights | $420 |", "| Stays | $900 |")
         self.assertTrue(has(errs(merged), "one Stay row per city"))
+
+    def test_own_car_currency_and_rebrands(self):
+        anywhere = """## From Denver · Jan 15–18 · 3 people · $1,500
+
+| | Place | Getting there | Why |
+|---|---|---|---|
+| ① | [Salt Lake City](https://x.test/1) | ✈️ $279 for all 3 | mountains |
+| ② | [Santa Fe](https://x.test/2) | 🚙 ~5 h 30 m · rental from $136 + under-25 fee | red rocks |
+
+Pick 1, 2 or 3.
+"""
+        self.assertEqual(errs(anywhere), [])
+        self.assertTrue(has(errs(anywhere, own_car="yes"), "drive their own car"))
+        self.assertEqual(errs(anywhere.replace("rental from $136 + under-25 fee", "~$70 gas"), own_car="yes"), [])
+        self.assertTrue(has(errs(GOOD.replace("Wed–Sat (saves $30)", "Airbnb cabins (from €406)")), "mixed currencies"))
+        # a hotel that changed brand keeps its old address: a warning, never an error
+        r = ca.check(GOOD.replace("[Loop Hotel](https://stay.test/1)",
+                                  "[Quality Inn Stadium](https://www.booking.com/hotel/us/super-8-arena.html)"))
+        self.assertEqual(r["errors"], [])
+        self.assertTrue(any("confirm the name" in w for w in r["warnings"]))
 
     def test_wording(self):
         for bad in (GOOD.replace("### ✈️ Flight", "Here's your trip!\n\n### ✈️ Flight"),

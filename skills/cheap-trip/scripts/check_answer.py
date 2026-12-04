@@ -9,7 +9,7 @@ Usage:
     check_answer.py draft.md
     echo "$DRAFT" | check_answer.py - [--people N] [--nights N] [--budget N]
     echo "$DRAFT" | check_answer.py - --partial     # a recheck / one-line reply
-    flags: --car yes|no (what the traveler answered)  --food-min N (food_floor from budget.py)
+    flags: --car yes|no  --own-car yes|no (what the traveler answered)  --food-min N (food_floor from budget.py)
            --shared-ok (traveler asked for a hostel)  --allow-example (docs only)
 
 Prints JSON: {"ok", "mode", "errors", "warnings", "computed", "stated"}
@@ -101,7 +101,7 @@ def _section_key(heading):
     return None
 
 
-def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False, shared_ok=False, food_min=None, car=None):
+def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False, shared_ok=False, food_min=None, car=None, own_car=None):
     errors, warnings = [], []
     raw = [l.rstrip() for l in text.replace("️", "").strip().splitlines()]
     lines = [l for l in raw if l.strip()]
@@ -122,6 +122,14 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             errors.append('banned wording: "%s"' % phrase)
     if re.search(r"\bcheapest\b(?!\s+found)", prose):
         errors.append('"cheapest" without "found"')
+    symbols = sorted(set(re.findall(r"[$€£]", " ".join(stripped))))
+    if len(symbols) > 1:
+        errors.append("mixed currencies (%s): convert everything to the budget's currency and mark conversions with ~" % " ".join(symbols))
+    if own_car == "yes":
+        for l in stripped:
+            if "\U0001F699" in l and re.search(r"\brent(al|ing)?\b", l, re.I):
+                errors.append("they drive their own car, but a drive is priced with a rental: price gas, tolls and parking only")
+                break
 
     if partial:
         return _check_partial(stripped, errors, warnings)
@@ -267,7 +275,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                         words = [w for w in re.findall(r"[a-z]{4,}", text_.lower())
                                  if w not in GENERIC and w not in title.lower()]
                         if words and not any(w in slug for w in words):
-                            errors.append("stay option %d: the link address names a different property than %r; open it and use the name on the page" % (n, text_))
+                            # Booking keeps old addresses after a hotel changes brand, so this is a prompt to look, not a failure.
+                            warnings.append("stay option %d: the link address names a different property than %r; confirm the name on the page" % (n, text_))
                     if key == "stay" and not is_search and re.search(r"Hotel-Search|searchresults|/search\?|[?&]q=", url):
                         errors.append("stay option %d is named but links to a search page: link the place itself, or name the link a search" % n)
                 if key == "car":
@@ -316,6 +325,10 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                       "show it, and if it breaks the budget say so in the verdict with the fix as the first tip")
     if car == "no" and "car" in seen:
         errors.append("the traveler said no car but there is a 🚗 Car section")
+    if own_car == "yes" and has_drive and "car" in seen:
+        errors.append("they drive their own car, so there should be no 🚗 Car (rental) section")
+    if own_car == "no" and has_drive and "car" not in seen and mode == "plan":
+        errors.append("they have no car of their own, so a drive needs a 🚗 Car section with the rental total")
     if bullets.get("save", 0) > 4:
         errors.append("more than 4 ways to save (%d)" % bullets["save"])
     for a in range(len(car_rows)):
@@ -461,7 +474,8 @@ def main(argv=None):
     p.add_argument("--nights", type=int)
     p.add_argument("--budget", type=float)
     p.add_argument("--food-min", type=float, help="food_floor from budget.py: less than this left for food is a warning verdict")
-    p.add_argument("--car", choices=("yes", "no"), help="what the traveler answered about renting a car")
+    p.add_argument("--car", choices=("yes", "no"), help="what the traveler answered about renting a car where they land")
+    p.add_argument("--own-car", choices=("yes", "no"), help="whether they have their own car to drive there")
     p.add_argument("--allow-example", action="store_true", help="accept example.com links (docs only)")
     p.add_argument("--shared-ok", action="store_true", help="the traveler asked for a hostel or shared room")
     p.add_argument("--partial", action="store_true", help="a recheck or one-line reply, not a full summary")
@@ -476,7 +490,7 @@ def main(argv=None):
         sys.stderr.write("check_answer.py: error: %s\n" % exc)
         return 2
     result = check(text, people=args.people, nights=args.nights, budget=args.budget,
-                   allow_example=args.allow_example, partial=args.partial, shared_ok=args.shared_ok, food_min=args.food_min, car=args.car)
+                   allow_example=args.allow_example, partial=args.partial, shared_ok=args.shared_ok, food_min=args.food_min, car=args.car, own_car=args.own_car)
     json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
     return 0 if result["ok"] else 1

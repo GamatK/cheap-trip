@@ -46,7 +46,7 @@ It still double-checks Google Flights and a booking site, because no single feed
 | One way | `One way Denver to Austin, Mar 12, 2 people, $700, 3 nights` |
 | One thing only | `Just a hotel in Lisbon, May 3–7, under $90 a night` |
 
-It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, car or not, where to stay, the ages of the oldest and youngest traveler, and for flights: stops, longest layover, and what bags you're bringing. Say `just pick` to skip the questions.
+It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, where to stay, whether you have your own car to drive, whether to rent one where you land, the ages of the oldest and youngest traveler, and for flights: stops, longest layover, and what bags you're bringing. Say `just pick` to skip the questions.
 
 In Claude Code you can also start with `/trip`.
 

@@ -23,7 +23,8 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 |---|---|---|
 | Fly or drive | Drive if <= 5 h (~300 mi / 480 km) one way, else fly. Check both when 5-8 h | Only when 5-8 h, or flying 3+ people on a route drivable in a day |
 | Hotel or Airbnb | none | Yes, always |
-| Car | Driving there: own car, no question. Otherwise none | Yes, always when not driving there |
+| Own car | none | Yes, whenever driving is possible (they did not say fly only): do they have a car of their own to drive there? Never assume either way |
+| Car at the destination | none | Yes, when they may fly: rent one there, stay walkable, or decide for them |
 | Stay location | none | Yes, always |
 | Interests | Top free + cheapest well-rated activities | No |
 | Kids | None. If present, need ages (fares, room occupancy) | Ages only, if kids mentioned |
@@ -53,6 +54,15 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 | Things to do | Bars and many music venues are 21+ in the USA (18+ in much of the world); tours have minimum ages. Check against the youngest traveler (`activities.md`) |
 | Flights and rooms | Under 18: child fares and room occupancy rules. A traveler under 18 with no adult: say that most hotels and airlines have unaccompanied-minor rules, and stop to ask |
 
+## Two different car questions
+
+| Question | It decides |
+|---|---|
+| Own car for the drive? | How a drive is priced. **Yes**: gas, tolls and parking only, never a rental. **No**: a drive needs a rental for the whole trip, so price it with every fee for the driver's age, and compare with flying |
+| Rent a car where you land? | Only matters when they fly. **Only if the place needs one**: you decide per destination and say why in one line (parks and spread-out places need one; dense cities do not) |
+
+"Rent a car? Yes" never turns a drive in their own car into a rental.
+
 ## Explicit answers are binding
 
 What the traveler answered is never changed to make the plan fit: a car they asked for, hotel vs Airbnb, nonstop only, their area, their dates. Build the plan with their answers. If that breaks the budget, the verdict says so and the first Ways to save bullet is the change that fixes it. "Not sure" is not an answer: decide for them and say why in one line.
@@ -60,12 +70,12 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 ## Rules
 
 1. Parse the first message completely before asking anything. Use earlier conversation and memory too.
-2. Always ask these when the user has not said them and they are not saved in `prefs.py`: **how many people, budget, hotel or Airbnb, rent a car, where to stay**; plus fly or drive when the drive is under ~10 h; **ages of the oldest and youngest traveler**; plus, when flying, **nonstop or stops**, **longest layover** and **bags**. Never fill them with a guess. Everything else: default silently.
-3. ONE batch, up to 11 questions. Each answerable with one tap or one word. Always show the options. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
+2. Always ask these when the user has not said them and they are not saved in `prefs.py`: **how many people, budget, hotel or Airbnb, where to stay, whether they have their own car to drive, and whether to rent a car at the destination**; plus fly or drive when the drive is under ~10 h; **ages of the oldest and youngest traveler**; plus, when flying, **nonstop or stops**, **longest layover** and **bags**. Never fill them with a guess. Everything else: default silently.
+3. ONE batch, up to 12 questions. Each answerable with one tap or one word. Always show the options. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
 4. Use the `AskUserQuestion` tool if available. Otherwise a short numbered list, options inline.
 5. Never ask the same thing twice. Never ask a follow-up round; unanswered -> default.
 6. "Just pick" / "whatever" / "surprise me" -> use defaults for everything, ask nothing.
-7. "Just pick" is the only thing that lets you skip the rule-2 questions. Then use: 1 adult, cheapest of hotel/Airbnb with fees, no car where transit works, everyone 25 or older, cheapest safe area within 30 min of the sights, up to 1 stop with a layover under 4 h, a carry-on each, and list them on the `Assumed:` line.
+7. "Just pick" is the only thing that lets you skip the rule-2 questions. Then use: 1 adult, cheapest of hotel/Airbnb with fees, no car of their own, no rental where transit works, everyone 25 or older, cheapest safe area within 30 min of the sights, up to 1 stop with a layover under 4 h, a carry-on each, and list them on the `Assumed:` line.
 8. Show assumptions in one line at the top of the answer, e.g. `Assumed: 2 adults, total budget, no car.`
 9. Flying + no car -> stay must be walkable / transit-rich. See `where-to-stay.md`.
 10. No preamble, no "Great choice!". Questions only.
@@ -74,13 +84,14 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 
 | When | Question | Options |
 |---|---|---|
-| No destination | Where to? | free text / Anywhere cheap |
+| No destination | Where to? | free text / Anywhere cheap (and any places to skip, e.g. already been) |
 | No origin | Leaving from? | free text |
 | No dates | When? | Specific dates / Cheapest dates next month / Flexible weekend |
 | No budget | Total budget? | free text |
 | People not said | How many people? | 1 / 2 / 3 / 4+ |
 | Scope ambiguous | Is that total or per person? | Total / Per person |
-| 5-8 h drive | Fly or drive? | Fly / Drive / Cheapest |
+| Drive is possible | Fly or drive? | Fly / Drive / Cheapest |
+| Drive is possible | Do you have your own car for the drive? | Yes, my own car / No, I would rent one |
 | Flying, not said | Flight stops? | Nonstop only / 1 stop OK / 2+ stops OK |
 | Stops OK | Longest layover? | 2 h / 4 h / 6 h / Any |
 | Flying, not said | Bags, per person? | Personal item only / Carry-on / Checked bag |
@@ -89,15 +100,16 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 | No return date | One way or round trip? | One way / Round trip |
 | Not said | Hotel or Airbnb? | Hotel / Airbnb / Cheapest |
 | Not said | Where to stay? | Downtown / Near the sights / Cheapest |
-| Not said, not driving there | Rent a car? | Yes / No — keep me walkable |
+| They may fly | Rent a car where you land? | Yes / No, keep me walkable / Only if the place needs one |
 | Kids mentioned, no ages | Kids' ages? | free text |
 
 Fallback format when no question tool:
 
 ```
 1. Fly or drive? Fly / Drive / Cheapest
+   Do you have your own car for the drive? Yes, my own car / No, I would rent one
 2. Where to stay? Downtown / Near the sights / Cheapest
-3. Rent a car? Yes / No — keep me walkable
+3. Rent a car where you land? Yes / No, keep me walkable / Only if the place needs one
 ```
 
 Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
@@ -137,7 +149,8 @@ Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
   "transport": "fly | drive | none | compare",
   "flight": {"max_stops": 1, "max_layover_hours": 4},
   "lodging": "hotel | airbnb | cheapest",
-  "car": "yes | no",
+  "own_car": "yes | no",
+  "car": "yes | no | if_needed",
   "ages": {"oldest": 26, "youngest": 19},
   "trip_type": "round_trip | one_way | multi_city",
   "legs": [{"city": "New York, NY", "nights": 3}, {"city": "Boston, MA", "nights": 3}],

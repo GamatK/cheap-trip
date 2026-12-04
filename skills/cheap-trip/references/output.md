@@ -84,6 +84,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 | 💡 Ways to save | See `savings.md`. Up to 4 bullets, each with a real number and a link. No tip worth showing: drop the section |
 | Last line | `Prices checked {date} · book the {flight|stay} first`. Flight first when flying |
 
+- One currency in the whole summary: the budget's. A page showed another: convert at a live rate and mark it `~`.
 - Every place, flight and thing is a link. No bare URLs.
 - **What the traveler said yes or no to is never changed to make the plan fit**: a car they asked for, hotel vs Airbnb, nonstop only, their area. Keep their choice in the plan; if it breaks the budget the verdict is ⚠️ and the first Ways to save bullet is the change that fixes it. They decide.
 - Asked-for area does not fit the budget: say it, do not hide it. Keep the Area cell exact (`East Bank, 0.6 mi from downtown`), and make the last stay option the cheapest one inside the area they asked for, with `your area · +$210 total` in Notes, even if that option is over budget.
@@ -175,10 +176,16 @@ Destination open. Three places, then the user picks.
 | | Place | Getting there | Why |
 |---|---|---|---|
 | ① | [Salt Lake City](url) | ✈️ $118 | mountains, walkable center |
-| ② | [Santa Fe](url) | 🚙 ~$70 · 5 h 30 m | no flight needed |
+| ② | [Santa Fe](url) | 🚙 ~$70 gas · 5 h 30 m | no flight needed |
 | ③ | [Chicago](url) | ✈️ $156 | nonstop |
 
+Also checked: Las Vegas ($164) · Austin ($210)
+Prices checked Feb 20
+
 Pick 1, 2 or 3.
+
+- A 🚙 row is priced the way they travel: their own car is gas only (`~$70 gas`); no car of their own means the rental total for the trip, never "from $X + fees".
+- They named places to skip, or say "been there": leave those out and show three new ones.
 ```
 
 ## One-way trips
