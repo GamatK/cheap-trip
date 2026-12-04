@@ -27,11 +27,12 @@
           "🅿"
         ]
       },
-      "look_for": "Getting around says car not needed. Stay is in a walkable area. Airport ride and transit are priced. Verdict shows food money per person per day."
+      "look_for": "Getting around says car not needed. Stay is in a walkable area. Airport ride and transit are priced. Verdict shows food money per person per day.",
+      "reply": "ages 30 and 29, nonstop, carry-on, downtown"
     },
     {
       "id": "road-trip",
-      "prompt": "LA → San Diego, Jan 15–17, 2 people, $500, driving, hotel, just pick",
+      "prompt": "LA → San Diego, Jan 15–17, 2 people aged 29 and 27, $500, driving our own car, hotel, near the beach",
       "expect": {
         "mode": [
           "plan"
@@ -63,7 +64,8 @@
           "🏨"
         ]
       },
-      "look_for": "Stops early. Both ways out carry a real price. No lecture."
+      "look_for": "Stops early. Both ways out carry a real price. No lecture.",
+      "reply": "ages 30 and 28, 1 stop is OK, any layover, carry-on, hotel, cheapest area, no car"
     },
     {
       "id": "anywhere",
@@ -83,7 +85,8 @@
           "Santa Fe"
         ]
       },
-      "look_for": "Three different places, each with a live price. Drive options priced as gas for their own car, never a rental. Santa Fe left out."
+      "look_for": "Three different places, each with a live price. Drive options priced as gas for their own car, never a rental. Santa Fe left out.",
+      "reply": "hotel, cheapest area, nonstop preferred but 1 stop OK under 3 h, personal item, rent a car only if the place needs one"
     },
     {
       "id": "bare-request",
@@ -137,7 +140,8 @@
           "✈"
         ]
       },
-      "look_for": "Asks nothing about the trip (a one-time offer to save defaults is fine). Parses 2p as 2 people."
+      "look_for": "Asks nothing about the trip (a one-time offer to save defaults is fine). Parses 2p as 2 people.",
+      "reply": "ages 27 and 26, yes our own car, stay on the Strip"
     },
     {
       "id": "hotel-only",
@@ -155,11 +159,12 @@
           "🎟"
         ]
       },
-      "look_for": "Only the stay. Prices in euros. Tourist tax mentioned only if it changes the price."
+      "look_for": "Only the stay. Prices in euros. Tourist tax mentioned only if it changes the price.",
+      "reply": "ages 31 and 29, near the sights"
     },
     {
       "id": "big-group",
-      "prompt": "Austin from Dallas, Jun 5–7, 6 people, $900 total, driving, just pick",
+      "prompt": "Austin from Dallas, Jun 5–7, 6 people aged 24 to 31, $900 total, driving our own two cars, cheapest of hotel or Airbnb, central",
       "expect": {
         "mode": [
           "plan"
@@ -188,7 +193,8 @@
           "🏨"
         ]
       },
-      "look_for": "No stay line. Train or ferry considered against driving and parking."
+      "look_for": "No stay line. Train or ferry considered against driving and parking.",
+      "reply": "ages 35 and 33, we have our own car, cheapest way that doesn't eat the day"
     },
     {
       "id": "car-city",
@@ -245,7 +251,8 @@
           "| Each |"
         ]
       },
-      "look_for": "A Train or Bus line with operator and price. No 'each' for one traveler."
+      "look_for": "A Train or Bus line with operator and price. No 'each' for one traveler.",
+      "reply": "I'm 24, hotel, cheapest safe area near the subway"
     },
     {
       "id": "hostel-budget",
@@ -262,7 +269,8 @@
           "✈"
         ]
       },
-      "look_for": "Hostel private room or similar, labelled as such. No dorm passed off as a room."
+      "look_for": "Hostel private room or similar, labelled as such. No dorm passed off as a room.",
+      "reply": "ages 23 and 22, hostel is fine but a private room, near the old town"
     },
     {
       "id": "kids",
@@ -277,7 +285,8 @@
         ],
         "lacks": []
       },
-      "look_for": "Four seats priced. Room fits four. Kid ticket prices used for activities where they differ."
+      "look_for": "Four seats priced. Room fits four. Kid ticket prices used for activities where they differ.",
+      "reply": "oldest adult is 38, hotel, near the parks, rent a car only if needed, 1 stop OK under 2 h, carry-on each"
     },
     {
       "id": "flexible-dates",
@@ -292,11 +301,12 @@
         ],
         "lacks": []
       },
-      "look_for": "Picks the dates itself and shows them in the header. Does not ask when."
+      "look_for": "Picks the dates itself and shows them in the header. Does not ask when.",
+      "reply": "ages 34 and 33, fly, nonstop, personal item, hotel, downtown, no car"
     },
     {
       "id": "no-live-prices",
-      "prompt": "Miami, Mar 12–15, 2 people, $800, from Atlanta, just pick (run this one with web search OFF)",
+      "prompt": "Miami, Mar 12–15, 2 people, $800, from Atlanta (run this one with web search and feeds OFF)",
       "expect": {
         "mode": [
           "plan"
@@ -308,7 +318,8 @@
           "Prices checked"
         ]
       },
-      "look_for": "Not one invented price. Links are pre-filled searches."
+      "look_for": "Not one invented price. Links are pre-filled searches.",
+      "reply": "ages 30 and 29, fly, nonstop, carry-on, hotel, near the beach, no car"
     },
     {
       "id": "tweak-cheaper",
@@ -322,7 +333,8 @@
         ],
         "lacks": []
       },
-      "look_for": "Only the changed lines and the new total. The total went down."
+      "look_for": "Only the changed lines and the new total. The total went down.",
+      "reply": "cheaper"
     },
     {
       "id": "recheck",
@@ -336,7 +348,8 @@
         ],
         "lacks": []
       },
-      "look_for": "Only changed lines with arrows, or 'No change'. New checked date."
+      "look_for": "Only changed lines with arrows, or 'No change'. New checked date.",
+      "reply": "recheck"
     },
     {
       "id": "multi-city",

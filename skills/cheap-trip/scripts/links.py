@@ -92,6 +92,16 @@ def _currency(value):
     return code
 
 
+def _count(value, name, low, high):
+    try:
+        n = int(str(value).strip())
+    except ValueError:
+        raise ValueError("%s must be a whole number" % name)
+    if not low <= n <= high:
+        raise ValueError("%s must be between %d and %d" % (name, low, high))
+    return n
+
+
 def _is_iata(text):
     return bool(_IATA_RE.fullmatch(text))
 
@@ -201,7 +211,7 @@ def _stay(city, checkin, checkout, adults, max_price):
     return city, cin, cout, _adults(adults), _price(max_price)
 
 
-def hotels(city, checkin, checkout, adults=2, max_price=None, near=None, currency="USD"):
+def hotels(city, checkin, checkout, adults=2, max_price=None, near=None, currency="USD", rooms=1, children=0):
     city, cin, cout, n, price = _stay(city, checkin, checkout, adults, max_price)
     cur = _currency(currency)
     near = " ".join(str(near).split()) if near else ""
@@ -209,8 +219,9 @@ def hotels(city, checkin, checkout, adults=2, max_price=None, near=None, currenc
     ci, co = cin.isoformat(), cout.isoformat()
     links = []
 
+    r_, c_ = _count(rooms, "rooms", 1, 8), _count(children, "children", 0, 8)
     booking = [("ss", where), ("checkin", ci), ("checkout", co), ("group_adults", n),
-               ("no_rooms", 1), ("group_children", 0), ("order", "price")]
+               ("no_rooms", r_), ("group_children", c_), ("order", "price")]
     if price:
         booking += [("selected_currency", cur), ("nflt", "price=%s-min-%d-1" % (cur, price))]
     elif cur != "USD":
@@ -224,7 +235,7 @@ def hotels(city, checkin, checkout, adults=2, max_price=None, near=None, currenc
                        "https://www.google.com/travel/search?" + _qs([("q", phrase), ("hl", "en"), ("curr", cur)])))
 
     eg = _qs([("destination", where), ("startDate", ci), ("endDate", co),
-              ("adults", n), ("rooms", 1), ("sort", "PRICE_LOW_TO_HIGH")])
+              ("adults", n), ("rooms", r_), ("sort", "PRICE_LOW_TO_HIGH")])
     links.append(_link("hotels_com", "https://www.hotels.com/Hotel-Search?" + eg))
     links.append(_link("expedia", "https://www.expedia.com/Hotel-Search?" + eg))
 
@@ -234,11 +245,13 @@ def hotels(city, checkin, checkout, adults=2, max_price=None, near=None, currenc
     return links
 
 
-def airbnb(city, checkin, checkout, adults=2, max_price=None, currency="USD"):
+def airbnb(city, checkin, checkout, adults=2, max_price=None, currency="USD", children=0):
     city, cin, cout, n, price = _stay(city, checkin, checkout, adults, max_price)
     ci, co = cin.isoformat(), cout.isoformat()
 
     a = [("checkin", ci), ("checkout", co), ("adults", n)]
+    if _count(children, "children", 0, 8):
+        a.append(("children", _count(children, "children", 0, 8)))
     if price:
         a.append(("price_max", price))
     cur = _currency(currency)
@@ -457,6 +470,8 @@ def _parser():
     s.add_argument("--adults", default=2)
     s.add_argument("--max-price", dest="max_price", metavar="PER_NIGHT")
     s.add_argument("--near", help='area folded into the search text, e.g. "Downtown"')
+    s.add_argument("--rooms", default=1, help="rooms needed (Booking, Hotels.com, Expedia)")
+    s.add_argument("--children", default=0, help="children in the group (Booking)")
     s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
 
     s = sub.add_parser("airbnb", help="airbnb, vrbo")
@@ -465,6 +480,7 @@ def _parser():
     s.add_argument("--checkout", required=True, metavar="YYYY-MM-DD")
     s.add_argument("--adults", default=2)
     s.add_argument("--max-price", dest="max_price", metavar="PER_NIGHT")
+    s.add_argument("--children", default=0, help="children in the group")
     s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
 
     s = sub.add_parser("cars", help="kayak, expedia, turo")

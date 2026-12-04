@@ -12,6 +12,7 @@ Whatever the traveler picked, search the alternative too. If it saves enough, sa
 | A layover limit | The next longer layover | Same $100 rule |
 | Hotel, with **4 or more people** | One Airbnb/Vrbo for the group, all fees in | It saves $100 or more over the rooms they would need. Split per person: `$58 each per night` |
 | Airbnb, 1–2 people, 1–3 nights | Hotels | Same $100 rule (cleaning fees often flip it) |
+| Hotel, 1–3 people | One Airbnb/Vrbo with all fees | Same $100 rule |
 | Fixed dates | ±1–2 days | $100 or more |
 | Round trip | Two one-ways, mixing airlines | $100 or more |
 | Multi-city, order not fixed | The reverse order; one multi-city ticket vs separate one-ways | $100 or more |
@@ -62,5 +63,7 @@ Up to 4 bullets, biggest saving first. Every bullet has its amount and a link to
 ```
 
 Nothing clears the bar: drop the section. Do not pad it.
+
+An alternative or cross-check you tried but could not read still goes on the `Also checked:` line, with what you know and a link (`bus about 10 h each way · [check price](url)`).
 
 Everything you priced that did not clear the bar goes on the `Also checked:` line with its result, so the traveler can see the search happened: `Also checked: 1 stop (saves $38) · Airbnb (no saving)`.

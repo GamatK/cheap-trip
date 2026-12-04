@@ -123,7 +123,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     for l in stripped:
         if re.search(r"https?://", l):
             errors.append("bare URL (every link needs a name): %s" % l.strip()[:70])
-    prose = " ".join(stripped).lower()
+    # The saved-defaults offer may quote a preference such as "cheapest stay".
+    prose = " ".join(l for l in stripped if not re.match(r"^\s*Save .* as your defaults\?\s*$", l)).lower()
     for phrase in BANNED:
         if phrase in prose:
             errors.append('banned wording: "%s"' % phrase)
@@ -187,6 +188,7 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     section_links, car_rows = {}, []
     inst_count, stay_firsts, car_text = {}, [], []
     activity_each, activity_flat = 0.0, 0.0
+    untaxed = False
     is_route, route_rows = False, 0
     prev_was_table_line = False
 
@@ -222,7 +224,7 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                 continue
             cells = _cells(s)
             for c in cells:
-                if len(c.replace(TOKEN, "link")) > 80:
+                if len(c.replace(TOKEN, "link")) > 120:
                     errors.append("table cell too long (a few words per cell): %s..." % c[:40])
             first = cells[0].replace("*", "").strip()
             if current == "car":
@@ -296,6 +298,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                     if "~" in price_cell:
                         errors.append("car option %d price is an estimate (~): set the driver's age on the site and read the total, or write check price" % n)
                     car_rows.append((col.get("from", "").split("·")[0].strip().lower(), _prices(price_cell)))
+                if key == "stay" and re.search(r"before tax", s, re.I):
+                    untaxed = True
                 if key == "stay" and priced:
                     if "check-in" not in col.get("notes", "").lower():
                         errors.append("stay option %d: Notes must give the minimum check-in age read from the listing (check-in 21+), or say check-in age: ask" % n)
@@ -363,6 +367,12 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("too much prose: %d plain lines (keep it to the sections)" % prose_lines)
 
     stated = {"budget": budget} if budget is not None else {}
+    if mode == "fail_fast":
+        if not checked:
+            errors.append('fail-fast answer without a "Prices checked {date}" line')
+        fits = [l for l in stripped if l.strip().startswith("Fits instead:")]
+        if fits and (TOKEN not in fits[0] or not _prices(fits[0])):
+            errors.append('"Fits instead" needs a link and a price for each way out')
     if mode != "plan":
         return _result(errors, warnings, mode, {}, stated)
 
@@ -452,13 +462,19 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             shown = _prices(food_cell)[0] * (-1 if re.match(r"^\s*[−–-]", food_cell) else 1)
             if abs(shown - left) > 1:
                 errors.append("left for food is wrong: %g, expected %g" % (shown, left))
-    floor = food_min if food_min is not None else 0.01
+    _nights_on_rows = sum(int(m_.group(1)) for l_, _ in stay_rows for m_ in [re.search(r"(\d+)\s+nights?", l_)] if m_)
+    lean = 25.0 * (people or 0) * (_nights_on_rows or nights or 0)      # $25 a person a day
+    floor = food_min if food_min is not None else (lean or 0.01)
     tight = bool(food_cell) and left < floor
+    if untaxed and verdict and verdict.startswith("✅") and not re.search(r"before (hotel )?tax", verdict, re.I):
+        errors.append("a stay is marked before taxes, so the verdict must read: ✅ Fits before hotel taxes · ...")
     if verdict is None:
         errors.append("no verdict line under the title (✅ Fits · ... or ⚠️ ...)")
     elif verdict.startswith("✅") and (over > 0.5 or tight):
         errors.append("verdict says it fits, but %s" % ("the plan is over budget" if over > 0.5 else "too little is left for food (%g)" % left))
-    elif verdict.startswith("⚠") and over <= 0.5 and not tight:
+    elif verdict.startswith("✅") and unpriced:
+        errors.append("a line in the Total is not priced, so the verdict cannot say it fits (⚠️ Car not priced · ...)")
+    elif verdict.startswith("⚠") and over <= 0.5 and not tight and not unpriced:
         errors.append("verdict warns, but the plan fits with %g left for food" % left)
     # Nights written on the Stay rows are exact; the title's dates carry no year.
     label_nights = sum(int(m_.group(1)) for l_, _ in stay_rows for m_ in [re.search(r"(\d+)\s+nights?", l_)] if m_)
@@ -470,7 +486,7 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             errors.append("verdict should end with the food money per person per day (about %d a person a day)" % round(expect_day))
         elif abs(_num(m_day.group(1)) - expect_day) > 2:
             errors.append("food money per person per day is wrong: %g, expected about %d" % (_num(m_day.group(1)), round(expect_day)))
-    if (over > 0.5 or tight) and not bullets.get("save"):
+    if (over > 0.5 or tight) and not unpriced and not bullets.get("save"):
         errors.append("over budget or no food money, with no fix in Ways to save")
     if not food_cell and over <= 0.5 and not per_night_cap:
         warnings.append('no "Left for food" row (fine only if the budget excludes food)')

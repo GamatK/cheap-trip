@@ -7,13 +7,15 @@
 ## Run
 
 1. Install the skill and turn web search on.
-2. For each trip in [trips.json](trips.json), paste the `prompt` into a new chat.
-3. Save the reply as `answers/<id>.md` (e.g. `answers/road-trip.md`).
+2. For each trip in [trips.json](trips.json), paste the `prompt` into a new chat. If the skill asks questions, answer with the trip's `reply`.
+3. Save the final reply as `answers/<id>.md` (e.g. `answers/road-trip.md`).
 4. Score:
 
 ```bash
 python3 evals/score.py answers
 ```
+
+To run them with agents instead of by hand, give each agent one trip and the skill folder, tell it to act as the assistant with the skill installed, and have it save its answer and list every instruction that was unclear. `feeds.py` in this folder lets an agent call the Kiwi.com and trivago feeds from a shell.
 
 ## What the score checks
 
@@ -25,10 +27,21 @@ python3 evals/score.py answers
 | Max 3 options, every option linked | Do the links open the right page? |
 | No filler ("Here's your trip", "Let me know") | Would you book it? |
 
+A pass means the answer is well-formed and honest about what it could not price. It does not mean the prices are the lowest.
+
 ## Scorecard
 
-No full run has been recorded yet. Add yours here: date, where you ran it, and the last line `score.py` printed.
+| Date | Skill | How | Live tools | Run | Passed |
+|---|---|---|---|---|---|
+| 2026-12-04 | 0.10.0 | 7 agents reading the skill files | Kiwi and trivago feeds, web search, no browser | 11 | 9 |
+| 2026-12-04 | 0.10.0 plus the fixes from the first run | 6 fresh agents | same | 6 | 6 |
 
-| Date | Where | Web search | Result |
-|---|---|---|---|
-| | | | |
+The answers are in [runs/](runs). Scores are as measured when each run finished.
+
+**First run.** Failed: `car-city` (stopped early at 62% of the budget instead of planning) and `cheapest-not-slowest` (flew, correctly, but never mentioned the bus). Both led to rule changes. Passed: road-trip and its two follow-ups, multi-city, too-young, impossible-budget, and the three question-only chats.
+
+**Second run.** All six passed: car-city again (now a full plan with a warning), kids, big-group, day-trip, hotel-only in euros, anywhere.
+
+**Never run:** fly-no-car, shorthand, bus-or-train, hostel-budget, flexible-dates, no-live-prices, one-way.
+
+**What the runs showed beyond the score.** Without a browser, most travel sites return empty pages, so prices rested on the two feeds alone: stays came back "before taxes", beds and check-in ages often "ask", cars "check price". Answers were honest about it, but thinner than a run with a browser. Every tester also reported instructions that were unclear or contradicted each other; those reports drove versions 0.10.0 to 0.11.0.

@@ -1,6 +1,6 @@
 # Lodging
 
-Find 3 places to stay under `lodging_per_night` (from `scripts/budget.py`), inside the area chosen in `where-to-stay.md`.
+Find up to 3 places to stay, aiming at `lodging_per_night` (a starting target from `scripts/budget.py`, not a cap), inside the area chosen in `where-to-stay.md`.
 
 Hard rules: prices, names and ratings come only from live search/browser results. Never invent them. No live tool -> output the search links labeled "check price". Say "cheapest found". Links only; never book or pay.
 
@@ -18,7 +18,7 @@ Hard rules: prices, names and ratings come only from live search/browser results
 | Car on the trip, big city | Hotel/rental with free parking | Parking can cost $30–70/night |
 | Late arrival / 1-night stopover | Hotel | 24h desk, no check-in coordination |
 
-Always price the type they did not choose as well (`savings.md`). With 4 or more people, search one Airbnb/Vrbo for the whole group even if they said hotel: split between them it usually beats several rooms. $100 or more saved: it goes in Ways to save.
+Always price the type they did not choose as well, whatever the group size (`savings.md`). With 4 or more people, search one Airbnb/Vrbo for the whole group even if they said hotel: split between them it usually beats several rooms. $100 or more saved: it goes in Ways to save.
 
 Cleaning-fee test: `(nightly × nights + cleaning + service + tax) ÷ nights`. If that is over the hotel all-in rate, pick the hotel.
 
@@ -79,9 +79,25 @@ Parking is not part of the room price: it has its own row in the 🅿️ Parking
 
 Fee amount not visible in the results -> read it from the booking page. Still unknown -> write "+ fees, check" next to the price, and do not count the option as under the cap unless it has clear headroom.
 
-The all-in /night must be <= `lodging_per_night`. No exceptions without telling the user.
+The nightly target may be exceeded when the whole trip still fits the total with the food floor. Only the total is a hard cap.
+
+When the listing cannot be opened (a feed price, a blocked page):
+
+| Unknown | Write | Effect |
+|---|---|---|
+| Taxes and fees | `before taxes` in Notes | The verdict reads `✅ Fits before hotel taxes · ...`. If adding 15% would break the budget or the food floor, the verdict is ⚠️ |
+| Beds | `beds: ask` | None |
+| Check-in age | `check-in age: ask` | None. Sites disagree (18 on one, 21 on another): use the stricter one |
 
 Rates 2x the split or more across the whole area: an event or holiday is likely. Search "<city> events <dates>", then offer the nearest dates where rates drop, with the price.
+
+What the words mean, and what to distrust:
+
+- **Hotel** is a private room with its own bathroom, in a hotel, guesthouse or B&B. Hostels, shared bathrooms and whole apartments are other types: offer them only if asked, or as a tip. Bathroom not stated: `private bath: ask`.
+- **Airbnb** is a whole-home rental from Airbnb or Vrbo. Name the site in Notes.
+- A tax you found and added (a city tax per person per night) is written `incl. city tax`. The 15% test is only for taxes you could not find, never on top of ones you added.
+- One seller 40% or more below every other price for the same room: add `far below other sellers: confirm`, and make sure the plan still fits at the next price. If it would not, the verdict is ⚠️.
+- A group needing more than one room: say `2 rooms` and price them together. Parking is per car.
 
 ## 4. Quality floor
 

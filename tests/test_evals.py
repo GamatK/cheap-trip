@@ -31,7 +31,7 @@ class EvalsTest(unittest.TestCase):
         self.assertGreaterEqual(len(trips), 15)
         self.assertEqual(len({t["id"] for t in trips}), len(trips))
         for t in trips:
-            self.assertEqual(set(t), {"id", "prompt", "expect", "look_for"}, t["id"])
+            self.assertTrue({"id", "prompt", "expect", "look_for"} <= set(t) <= {"id", "prompt", "expect", "look_for", "reply"}, t["id"])
             self.assertRegex(t["id"], r"^[a-z0-9-]+$")
             self.assertTrue(t["prompt"].strip() and t["look_for"].strip(), t["id"])
             self.assertTrue(set(t["expect"]["mode"]) <= MODES and t["expect"]["mode"], t["id"])

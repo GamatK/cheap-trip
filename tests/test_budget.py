@@ -288,6 +288,11 @@ class Cli(unittest.TestCase):
 
 
 class FoodFloorTest(unittest.TestCase):
+    def test_food_floor_does_not_move_when_prices_are_locked(self):
+        first = budget.split(1500, 3, 3, "fly", False)["food_floor"]
+        self.assertEqual(budget.split(1500, 3, 3, "fly", False, spent_transport=783)["food_floor"], first)
+        self.assertEqual(budget.split(1500, 3, 3, "fly", False, spent_transport=783, spent_lodging=520)["food_floor"], first)
+
     def test_food_floor(self):
         r = budget.split(1800, 3, 3, "fly", False)
         self.assertEqual(r["food_floor"], min(r["split"]["food"], 225))

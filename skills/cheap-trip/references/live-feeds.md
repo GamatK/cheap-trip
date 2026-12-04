@@ -18,7 +18,7 @@ Checked live 2026-12-03. Tool names may carry a prefix (`mcp__...__search-flight
 | `departureDate`, `returnDate` | **dd/mm/yyyy** (not ISO). Omit `returnDate` for one-way |
 | `adults`, `children`, `infants` | Counts. Children are 2-11 |
 | `currency` | The budget currency. **Defaults to EUR**: always set it |
-| `price_to` | The transport split from `budget.py`, to drop what cannot fit |
+| `price_to` | Do not set it. A cap hides the real fare and returns nothing when the cheapest flight is above it |
 | `departureDateFlexDays`, `returnDateFlexDays` | 1-3 when dates are flexible |
 | `max_sector_stopovers` | What the traveler accepted: `0` nonstop only, `1`, or `2`. Default `1` |
 | `stopover_to` | Their longest layover, in hours |
@@ -29,7 +29,15 @@ Checked live 2026-12-03. Tool names may carry a prefix (`mcp__...__search-flight
 Read from each itinerary: `price` (total, all travelers), `outbound.stops`, `outbound.route`, segment `carrierName`, `baggage` (bags included per type; `cabinBag: 0` means add the carry-on fee if needed), `bookingUrl`.
 
 - **Always cross-check Google Flights.** On JFK to MIA the feed returned only 1-stop fares from $778 while Google Flights showed nonstops at $752. Kiwi does not carry every airline's nonstop fares. Show whichever is lower; one feed alone is not "cheapest found".
-- Zero results with filters on: retry once without `max_sector_stopovers`.
+- Zero results: drop filters one at a time (`max_sector_stopovers`, then `stopover_to`) and try again. Two tries, then use the links.
+- The feed refuses calls (HTTP 403) after about five in quick succession. Make only the calls you need; if refused, wait a little and retry once.
+- Prices move between identical calls. Use the last one read.
+- The feed gives no layover times. Set `stopover_to` to their limit and write `1 stop in Boston, within your layover limit`. Never invent a duration.
+- A price you could not cross-check is a single source: say `flights from Kiwi only` on the last line, add a Google Flights `check price` link, and never fail fast on it.
+- Search the metro's other airports before judging a route too dear (`flights.md`). In one test Long Beach was $370 less than LAX.
+- When Kiwi is the only source you could read, link its `bookingUrl`. The "no unknown booking site" rule in `flights.md` applies when you have a choice.
+- Children: pass `children` (ages 2 to 11) and `infants`.
+- A bag fee you cannot read (some airlines show it only at booking): write `carry-on fee: check` with the airline's bag page, add a `check price` row to the Total, and let the verdict warn.
 - Never call `feedback-to-devs` unless the user asks to send feedback.
 
 ## Stays: `trivago-accommodation-radius-search`
@@ -50,6 +58,8 @@ Read from each item in `accommodations`: `accommodation_name`, `review_rating`, 
 - Results mix hotels and rentals (Airbnb listings appear). Apply `lodging.md` as usual: review-count floor, no dorm beds, fee traps.
 - The feed does not say whether taxes and fees are in the price. Open the pick's `deal_url` to confirm the all-in total, or mark the price `before taxes`.
 - Link the `deal_url`. Name the booking site as the deciding fact when useful: `[Found San Diego](deal_url) — $101/night · Little Italy · 8.8`.
+- With `rooms` above 1, the prices cover all the rooms together and `maxPrice` caps that total.
+- Results are not sorted, and `distance` is measured from a centre the feed picks. Work out the area yourself.
 - Zero results: widen by dropping `review_rating`, then raise `maxPrice`; then fall back to the links.
 - Prices 2x the split: call `trivago-destination-price-trends` for the city and offer the cheaper month or week.
 

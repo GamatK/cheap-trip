@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.11.0 — 2026-12-04
+
+The test trips were run for the first time: 17 answers from 13 agents acting as Claude with the skill installed, in two rounds. 9 of 11 passed the first round, 6 of 6 the second. Their reports, not the scores, drove this release.
+
+**Wrong behaviour fixed**
+- It stopped early at 62% of the budget and refused to plan. Now it stops only when the way there is over ~80% of the budget and confirmed on a second source; otherwise it plans and warns.
+- A hotel price "before taxes" could earn a clean ✅. The verdict must now say "fits before hotel taxes".
+- A price cap on the flight feed hid the real fare. Removed.
+- The food floor changed mid-run. It is now fixed for the whole run.
+- Two opposite rules when your area does not fit, three for a hopeless budget, two for when to ask about a rental car: one rule each now.
+- The checker rejected the skill's own "save your defaults?" line.
+
+**Gaps filled**
+- Day trips, one-part requests (just a hotel), "anywhere" mode and families with children each had missing rules.
+- Things it could not read (a bus fare, a bag fee, a cross-check) now have a place in the answer instead of vanishing.
+- A seller far below every other price is flagged, and the plan must still fit at the next price.
+- "No car", "near the beach" and "A then B" are no longer ambiguous.
+- `links.py hotels --rooms N --children N`, `links.py airbnb --children N`.
+
+**Questions**
+- Flight questions are worded "If you fly: ..." while the way there is open; "When?" also asks the nights; an option that makes no sense is dropped; an obviously hopeless budget is checked before asking anything else.
+
+See `evals/README.md` for the scorecard and `evals/runs/` for every answer.
+
 ## 0.10.0 — 2026-12-03
 
 One full pass over every guide and script, instead of one fix per run.

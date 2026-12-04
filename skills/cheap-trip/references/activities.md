@@ -68,6 +68,10 @@ Groupon blocks most automated page reads (bot check). Never try to get past it: 
 | Transport | No car → only walkable or transit-reachable. Count transit/parking cost if significant. |
 | Arrival / departure days | Only short, flexible, near-stay items. |
 
+## The headline attraction costs more than the budget
+
+A theme park, a big show, a famous tour. Do not leave it out and do not force it in: list it with its price or `check price`, marked `(optional, not in total)`, so they can see what adding it would do.
+
 ## Age limits
 
 Check each pick against the youngest traveler, on the venue's own page.

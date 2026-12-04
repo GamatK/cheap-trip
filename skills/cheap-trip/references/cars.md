@@ -107,7 +107,7 @@ A car is not priced until its parking is. Do this for a rental and for the trave
 3. **Each activity or area they will drive to:** the closest lot that is also the cheapest found. The attraction's own "parking" page first, then the apps. A deal found on Groupon or elsewhere gets the same: where to park for it.
 4. **Read and report three things:** the place (as a link), the price (`$12/day`, `$3/h`, `free`), and the hours it is open, with overnight rules when they stay late. Street parking only with the posted rule read live.
 5. Not readable: `check price` and `check hours` with the search link. Never a guessed rate.
-6. Add it up into the Total's Parking row: nights at the hotel + each paid visit. It is counted there only, never also inside the room price.
+6. Add it up into the Total's Parking row: nights at the hotel + each paid visit, times the number of cars. It is counted there only, never also inside the room price. Parking that comes with an entry fee is written `in the $20 entry` and counted once, under Things to do. Hours not published: `check hours`.
 
 These go in the 🅿️ Parking section (`output.md`): one row per place, hotel first.
 
@@ -123,6 +123,7 @@ Price it; it counts toward the cap and gets its own line.
 | Free | Walking, free trolleys/shuttles, hotel shuttle. Check they run on the trip days |
 
 - Multiply fares by people. Kids' fares differ; check.
+- The ride from home to their own airport or station is not counted unless they ask.
 - Bike/scooter share: only if the user asked.
 - These are bullets in the 🚇 Getting around section (`output.md`). No live fare: `check price` with the transit fares link.
 - Everything walkable from the stay and the airport ride is the only cost: put that one fare on the line.

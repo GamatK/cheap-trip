@@ -38,6 +38,7 @@ Own car or rental is asked in intake, never assumed. Own car: the drive costs ga
 
 ```
 drive total = round-trip distance ÷ fuel economy × fuel price
+            + local driving the plan adds (estimate the miles)
             + tolls (both ways)
             + destination parking × nights
             + overnight-stop hotel (if any)

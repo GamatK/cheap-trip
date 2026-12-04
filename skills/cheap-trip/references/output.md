@@ -1,6 +1,6 @@
 # Output
 
-The answer is the summary below and nothing else. It must be easy to read at a glance: one section per topic, a blank line between sections, tables for choices, short cells.
+The answer is the summary below and nothing else (the one-time saved-defaults offer may follow its last line). It must be easy to read at a glance: one section per topic, a blank line between sections, tables for choices, short cells.
 
 ## Template
 
@@ -79,17 +79,28 @@ Prices checked {Mon D} · book the {flight|stay} first
 | 🚇 Getting around | No rental: first bullet is `Car: not needed, ...`, then airport ride and transit for everyone. With a rental: no car bullet; list `~$48 gas` and `~$40 parking` here |
 | 🎟 Things to do | Up to 5 bullets, at least one free. Price per person, written `$37 each`. When money is left beyond the food floor, include 1 or 2 paid highlights the place is known for and count them in the total. A paid one that would not fit is written `$32 each (optional, not in total)` |
 | 🅿️ Parking | **Whenever there is a car on the trip** (own or rented). One row per place they will park: the hotel first, then each activity or area. The closest lot or garage that is also the cheapest found, as a link, with its price and its opening hours, all read live (see `cars.md`). Unknown: `check price` / `check hours`, never a guess. Free at the hotel: say `included at the hotel`. The Total gets a Parking row |
-| Also checked | One line above "Prices checked": every alternative you priced that did not make Ways to save, with its result: `Also checked: 1 stop (saves $38) · Airbnb (no saving) · Sat–Tue (saves $20)`. It proves the search happened. Never list something you did not price |
+| Also checked | One line above "Prices checked": every alternative you priced that did not make Ways to save, with its result: `Also checked: 1 stop (saves $38) · Airbnb (no saving) · Sat–Tue (saves $20)`. It proves the search happened. Something you tried and could not read is listed with what you do know and a link: `bus about 10 h each way · [check price](url)`, `Google Flights not readable · [check price](url)`. Never a made-up number |
 | 💰 Total | One row per section with what it adds for the whole group, then **Total**, then `Each` (2+ people), then `Left for food`. The rows must add up to the Total. Every section that shows a price has a row here; leaving one out makes the total wrong. Hotel parking is in the Parking row, never inside the stay |
 | 💡 Ways to save | See `savings.md`. Up to 4 bullets, each with a real number and a link. No tip worth showing: drop the section |
 | Last line | `Prices checked {date} · book the {flight|stay} first`. Flight first when flying |
 
+- Sources: when a price rests on one source you could not cross-check, the last line says so: `Prices checked Dec 4 · flights from Kiwi only · stays from trivago only`.
+- Stay taxes not confirmed: `before taxes` in Notes, and the verdict reads `✅ Fits before hotel taxes · ...` (`lodging.md`).
+- Something you could not read: `beds: ask`, `check-in age: ask`, `check hours`, `1 stop in Boston, within your layover limit`. Never a guess.
+- One `Note:` line is allowed under the verdict for something that changes the trip and has no other home: a strike, a curfew, a closure, proof of onward travel.
+- Several caveats at once: one ⚠️ verdict names them all, the biggest first: `⚠️ $270 over before the car, which is not priced · fix below`, `⚠️ Not priced: carry-on fees, hotel taxes · $506 left before them`. When no single change makes the plan fit, the first Ways to save bullet is the biggest saving and the next bullet the second.
+- Keep Notes short: join what you could not read, `ask: beds, check-in age`. A Notes cell may run to about 110 characters; every other cell stays at a few words.
+- Also checked holds at most 5 items, the most useful first. Things you could not read share one item: `not readable: [Google Flights](url) · [Airbnb](url)`.
+- Day trip: no Stay section. The verdict gives food money per person (`about $26 a person`). The last line names whatever sells out first (`buy the timed tickets first`), or stops after the date.
+- Train and bus tables use `| | Price | Train | Times | Notes |`.
+- One part only: the title ends with their cap (`≤ €90/night`), the verdict reads `✅ €6 a night under your cap`, and their cap is all-in, city tax included. No food row.
+- Dates too far ahead for published prices: use today's and say so on the last line (`2026 rates`).
 - One currency in the whole summary: the budget's. A page showed another: convert at a live rate and mark it `~`.
 - Write every amount currency first, then the number with comma thousands: `$1,200`, `€90`, `¥90,000`, `CA$450`, `CHF 900`. A currency with no symbol uses its three-letter code and a space.
 - Every place, flight and thing is a link. No bare URLs.
 - **What the traveler said yes or no to is never changed to make the plan fit**: a car they asked for, hotel vs Airbnb, nonstop only, their area. Keep their choice in the plan; if it breaks the budget the verdict is ⚠️ and the first Ways to save bullet is the change that fixes it. They decide.
 - The traveler named an area: stays inside it come first, cheapest first, and option ① (the one counted in the total) is inside it whenever one fits the budget. A stay outside the area is listed after them, only if it saves $100 or more over the stay, with its distance in the Area cell. A dollar or two cheaper is not a reason to move them out.
-- Asked-for area does not fit the budget: say it, do not hide it. Keep the Area cell exact (`East Bank, 0.6 mi from downtown`), and make the last stay option the cheapest one inside the area they asked for, with `your area · +$210 total` in Notes, even if that option is over budget.
+- Nothing in their area fits the budget: keep the cheapest stay inside the area as option ①, let the verdict warn, and make the first Ways to save bullet the nearest area that does fit, with its distance and its saving. Keep every Area cell exact (`East Bank, 0.6 mi from downtown`).
 - Nothing before the title. No "first I'll price the flights" line.
 - The name in a row is the name shown on the linked page today, with nothing added: no remarks about the link inside the name. If the page says something else (a rebrand, a different property), use the page's name or drop the option.
 - A named option links to its own page. If all you have is a search page, name the link that way: `[Kayak search, economy](url)`. Two options never share one link.
@@ -113,7 +124,7 @@ With a rental car the middle of the summary looks like this (EXAMPLE DATA):
 - Priced for a driver aged 25+
 
 ### 🚇 Getting around
-- ~$48 gas · ~$40 parking at the stay
+- ~$48 gas
 ```
 
 With a car, parking gets its own section (EXAMPLE DATA):
@@ -152,21 +163,27 @@ No live tool, or the page did not show a price: the cell says `check price` and 
 
 The Total row then reads `**check prices · target ≤ $500**`, and the "Prices checked" line is dropped.
 
-## Fail fast: transport eats the budget
+Some lines priced, some not (say the car page could not be read): the unpriced option and its Total row say `check price`. The Total row adds up only what was priced and names what is missing: `**$812 of $1,800 · car not included**`. The verdict cannot say it fits: `⚠️ Car not priced · $988 left before it`. Keep the "Prices checked" line.
 
-Transport alone is over ~60% of the total. Do not build the plan. Short and plain:
+## Fail fast: the trip cannot fit
+
+Use this only when the cheapest way there, priced with their bags, costs more than ~80% of the budget by itself, so no stay could fit. Between 60% and 80%, build the plan and let the verdict warn. Never fail fast on a price from one source you could not cross-check: build the plan, name the source on the last line, and warn.
 
 ```
-## Miami · Mar 12–15 · 2 people · $500
+## Tokyo · Mar 12–19 · 2 people · $600
 
-✈️ Flights alone: $752 · [Google Flights](url)
+✈️ Flights alone: $2,062 · [1 stop, 30 h each way](url)
 
-Fits instead: [fly Tue–Fri](url) $410 · [Tampa, same dates](url) $298
+Fits instead: [Philadelphia by bus, 3 nights](url) ~$410 for the whole trip · [Washington by train, 2 nights](url) ~$520 for the whole trip
+
+Prices checked Dec 4
 
 Which one?
 ```
 
-Each way out has a live price or `~`. Ways out, in order: other dates, nearby airport, a stop instead of nonstop, drive or bus/train, a closer destination.
+- "Fits instead" offers whole trips that fit, not just a cheaper ticket. Say what changes (dates, place, nights) and give the rough total for the trip, marked `~`.
+- Try in this order: other dates, a nearby airport, more stops than they wanted, bus, train or drive, fewer nights, a closer place. Offer the first two that really fit.
+- This is the only rule for a budget that is far too small. No other file overrides it.
 
 ## Anywhere mode
 

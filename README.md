@@ -121,7 +121,7 @@ It keeps only trip defaults: home airport, group size, the ages of the oldest an
 - ⭐ Star it if it saved you money.
 - A link broke or a plan was bad? [Open an issue](https://github.com/GamatK/cheap-trip/issues/new/choose).
 - Ran a trip? Add it to [examples/](examples). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Changing the skill? Run the [23 test trips](evals) before and after.
+- Changing the skill? Run the [23 test trips](evals) before and after. The first runs, with every answer and a scorecard, are in [evals/](evals).
 
 ## Inside
 

@@ -160,6 +160,20 @@ class LinksTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("age=23", p.stdout)
 
+    def test_rooms_and_children(self):
+        u = by_site(links.build("hotels", city="Austin, TX", checkin=CIN, checkout=COUT, adults=6, rooms=2, children=1))
+        b = parse_qs(urlsplit(u["booking"]).query)
+        self.assertEqual((b["no_rooms"], b["group_children"]), (["2"], ["1"]))
+        self.assertEqual(parse_qs(urlsplit(u["expedia"]).query)["rooms"], ["2"])
+        a = by_site(links.build("airbnb", city="Orlando, FL", checkin=CIN, checkout=COUT, adults=2, children=2))
+        self.assertEqual(parse_qs(urlsplit(a["airbnb"]).query)["children"], ["2"])
+        self.assertNotIn("children", parse_qs(urlsplit(by_site(links.build("airbnb", city="X", checkin=CIN, checkout=COUT))["airbnb"]).query))
+        with self.assertRaises(ValueError):
+            links.build("hotels", city="X", checkin=CIN, checkout=COUT, rooms=0)
+        p = run("hotels", "--city", "Austin, TX", "--checkin", CIN, "--checkout", COUT, "--rooms", "2")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("no_rooms=2", p.stdout)
+
     def test_activities_sites(self):
         r = links.build("activities", city="Miami, FL")
         self.assertEqual(sites(r), ["groupon", "tripadvisor", "viator", "getyourguide"])
