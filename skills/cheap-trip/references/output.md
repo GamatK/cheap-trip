@@ -6,7 +6,7 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 
 ```
 ## {City} · {Mon D–D} · {N} people · ${budget}
-✅ Fits · ${left} left for food
+✅ Fits · ${left} left for food · about ${n} a person a day
 
 ### ✈️ Flight
 | | Price | Flight | Times | Bags |
@@ -67,7 +67,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 | Part | Rule |
 |---|---|
 | Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. The only thing allowed under it is one short `Assumed:` line when a default was used |
-| Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $215 left for food` when the total is within budget and at least `split.food` (from `budget.py`) is left. Otherwise `⚠️ $47 over, nothing left for food · fix below` or `⚠️ Fits, but only $20 left for food · fix below`. A ⚠️ always comes with a fix as the first Ways to save bullet |
+| Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $249 left for food · about $28 a person a day` (left ÷ people ÷ nights, so they can judge it themselves) when the total is within budget and at least `split.food` (from `budget.py`) is left. Otherwise `⚠️ $47 over, nothing left for food · fix below` or `⚠️ Fits, but only $20 left for food · fix below`. A ⚠️ always comes with a fix as the first Ways to save bullet |
 | Sections | Always in this order. A blank line before every `###`. Drop a section the trip does not need (no Flight section on a road trip) |
 | Option rows | Start with ① ② ③. Max 3. Cheapest first. The pick you counted in the total has its price in **bold** |
 | Cells | A few words. Times as `1:35 PM → 8:13 PM`. No sentences in a table |
@@ -86,6 +86,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 - Every place, flight and thing is a link. No bare URLs.
 - Asked-for area does not fit the budget: say it, do not hide it. Keep the Area cell exact (`East Bank, 0.6 mi from downtown`), and make the last stay option the cheapest one inside the area they asked for, with `your area · +$210 total` in Notes, even if that option is over budget.
 - Nothing before the title. No "first I'll price the flights" line.
+- The name in a row is the name shown on the linked page today. If the page says something else (a rebrand, a different property), use the page's name or drop the option.
 - A named option links to its own page. If all you have is a search page, name the link that way: `[Kayak search, economy](url)`. Two options never share one link.
 - Every Ways to save bullet carries its amount and a link to where the number came from.
 - Left for food is always the real number, `budget − total`, negative when over: `−$47`. Never "none". Budget excludes food: drop that row.
@@ -217,7 +218,7 @@ Checked May 9
 
 ```
 ## Chicago · May 14–17 · 2 people · $900
-✅ Fits · $208 left for food
+✅ Fits · $208 left for food · about $35 a person a day
 
 ### ✈️ Flight
 | | Price | Flight | Times | Bags |

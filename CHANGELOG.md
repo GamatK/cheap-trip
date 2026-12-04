@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 — 2026-12-03
+
+- Verdict shows food money per person per day: `✅ Fits · $249 left for food · about $28 a person a day`.
+- Hotel name check: the checker rejects a stay whose link address names a different property than the row.
+
 ## 0.8.0 — 2026-12-03
 
 - **🅿️ Parking section** on any trip with a car: where to park at the hotel and near each activity, with price and opening hours. Stays with parking included are preferred, and room + parking is what gets compared.

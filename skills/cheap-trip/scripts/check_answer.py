@@ -238,6 +238,12 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                     if key in ("transport", "stay", "car") and url in section_links.setdefault(key, []) and not is_search:
                         errors.append("two %s options share one link: each named option needs its own page, or call the link a search" % key)
                     section_links.setdefault(key, []).append(url)
+                    if key == "stay" and not is_search and "/hotel/" in url:
+                        slug = re.sub(r"[^a-z]+", " ", url.split("/hotel/")[1].split("?")[0].lower())
+                        words = [w for w in re.findall(r"[a-z]{4,}", text_.lower())
+                                 if w not in ("hotel", "suites", "inn", "downtown", "stadium", "nashville", "resort", "hostel")]
+                        if words and not any(w in slug for w in words):
+                            errors.append("stay option %d: the link address names a different property than %r; open it and use the name on the page" % (n, text_))
                     if key == "stay" and not is_search and re.search(r"Hotel-Search|searchresults|/search\?|[?&]q=", url):
                         errors.append("stay option %d is named but links to a search page: link the place itself, or name the link a search" % n)
                 if key == "car":
@@ -361,6 +367,13 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("verdict says it fits, but %s" % ("the plan is over budget" if over > 0.5 else "too little is left for food (%g)" % left))
     elif verdict.startswith("⚠") and over <= 0.5 and not tight:
         errors.append("verdict warns, but the plan fits with %g left for food" % left)
+    if verdict and verdict.startswith("✅") and food_cell and people and nights:
+        m_day = re.search(MONEY + r"\s+a person a day", verdict)
+        expect_day = left / people / nights
+        if not m_day:
+            errors.append("verdict should end with the food money per person per day (about %d a person a day)" % round(expect_day))
+        elif abs(_num(m_day.group(1)) - expect_day) > 2:
+            errors.append("food money per person per day is wrong: %g, expected about %d" % (_num(m_day.group(1)), round(expect_day)))
     if (over > 0.5 or tight) and not bullets.get("save"):
         errors.append("over budget or no food money, with no fix in Ways to save")
     if not food_cell and over <= 0.5 and not per_night_cap:

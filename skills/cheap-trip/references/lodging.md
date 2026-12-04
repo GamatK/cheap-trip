@@ -85,6 +85,8 @@ Rates 2x the split or more across the whole area: an event or holiday is likely.
 
 Car on the trip: free or included parking is a first filter, and the price compared is always room + parking (`cars.md`, Parking).
 
+Name check: write the property name exactly as the linked page shows it. A link whose address names a different hotel than your row means you mixed up two listings: re-open it before quoting.
+
 Beds must fit the group: 3 adults need two real beds, or the Notes say plainly `1 queen + sofa bed`. Prefer two real beds when the price is within ~10%.
 
 | Check | Default minimum |
