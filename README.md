@@ -1,13 +1,29 @@
 # cheap-trip
 
-**Tell Claude your budget. Get the whole trip back as links.**
+**Tell Claude your budget. Get the whole trip back under one total.**
 
-Flights or drive, hotel or Airbnb, car or no car, things to do. A clean summary: up to three picks per section, one total with fees included, and the ways you could pay less.
-
-![Example summary: flight options, stay options, a total against the budget, and ways to save.](assets/demo.svg)
+Flights or driving, hotel or Airbnb, a car if you need one, things to do — up to three picks each, every fee counted, as links you can book.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/GamatK/cheap-trip?style=social)](https://github.com/GamatK/cheap-trip/stargazers)
+
+![Example summary: flight options, stay options, a total against the budget, and ways to save.](assets/demo.svg)
+
+A real run, shortened:
+
+```
+You:  LA → San Diego, Jan 15–17, 2 people, $500, driving, hotel
+
+✅ Fits · $160 left for food · about $40 a person a day
+🚙 Drive   ~$46 gas · 2 h 8 m each way
+🏨 Stay    $110/night · Ocean Beach · 8.1 · 1 full bed
+🎟 Do      harbor cruise, $37 each
+💰 Total   $340 of $500
+```
+
+[See it in full, with where every number came from →](examples/san-diego-road-trip.md)
+
+Ask any chatbot to plan a trip and the prices are guesses. This one shows a number only if a live page had it, keeps your budget as a hard cap with taxes and fees inside it, and re-adds every line with a script before you ever see it.
 
 ## Install
 
@@ -24,6 +40,12 @@ Skills need "Code execution and file creation" switched on under Settings → Ca
 ```
 /plugin marketplace add GamatK/cheap-trip
 /plugin install cheap-trip@cheap-trip
+```
+
+Then type a trip and it takes over:
+
+```
+Miami, Mar 12–15, 2 people, $800, from Atlanta
 ```
 
 ## Faster, real prices (free)
