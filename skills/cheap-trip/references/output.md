@@ -30,7 +30,7 @@ The answer is the summary below and nothing else (the one-time saved-defaults of
 - Priced for a driver aged {25+ / 21–24}
 
 ### 🚇 Getting around
-- Car: not needed, {subway / walkable / own car}
+- Car: not needed, {subway / walkable}
 - ~${total} · [{airport ride}]({url}) + [{transit}]({url})
 
 ### 🎟 Things to do
@@ -67,8 +67,8 @@ Prices checked {Mon D} · book the {flight|stay} first
 
 | Part | Rule |
 |---|---|
-| Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. Always `N people` (with children: `4 people (2 kids)`). Under it comes the verdict line, then at most one short `Assumed:` line when a default was used |
-| Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $249 left for food · about $28 a person a day` (left ÷ people ÷ nights, so they can judge it themselves) when the total is within budget and at least `food_floor` (from `budget.py`) is left. Otherwise `⚠️ $47 over, nothing left for food · fix below` or `⚠️ Fits, but only $20 left for food · fix below`. A ⚠️ always comes with a fix as the first Ways to save bullet |
+| Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. Always `N people` (one traveler: `1 person`; with children: `4 people (2 kids)`). Under it comes the verdict line, then at most one short `Assumed:` line when a default was used |
+| Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $249 left for food · about $28 a person a day` (left ÷ people ÷ nights, so they can judge it themselves) when the total is within budget and at least `food_floor` (from `budget.py`) is left. Otherwise ⚠️, in one of the shapes under "Warning verdicts" below |
 | Sections | Always in this order. A blank line before every `###`. Drop a section the trip does not need (no Flight section on a road trip) |
 | Option rows | Start with ① ② ③. Max 3. Cheapest first. The pick you counted in the total has its price in **bold** |
 | Cells | A few words. Times as `1:35 PM → 8:13 PM`. No sentences in a table |
@@ -76,7 +76,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 | 🚙 Drive / 🚆 Train / 🚌 Bus | Replace the Flight section. Drive is bullets: `~$46 gas · 2 h 8 m · 120 mi · [route](url)` |
 | 🏨 Stay | Price per night all-in (taxes and fees spread over the nights). Rating holds only the rating. Notes holds beds, the minimum check-in age read from the listing (`check-in 21+`; not stated: `check-in age: ask`), parking, breakfast; with 3 or more people it must say the beds (`2 queens`, `1 queen + sofa bed`). Never list a stay the oldest traveler is too young to check into. A hostel private room says so. A dorm bed is never listed unless the user asked for a hostel |
 | 🚗 Car | Only when a car is rented. Up to 3 cars, cheapest all-in first, from different sources where possible (Turo, a rental counter, an off-airport pickup). Price is the total for the trip with every fee, read from the page with the driver's age set: never a `~` estimate (page unreadable: `check price`). The three must differ in a way that matters, not three near-identical cars from one site. Under the table, one bullet says which driver age the prices are for. Notes: `unlimited miles`, `200 mi/day`, `under-25 fee incl.`, `15 min shuttle` |
-| 🚇 Getting around | No rental: first bullet is `Car: not needed, ...`, then airport ride and transit for everyone. With a rental: no car bullet; list `~$48 gas` and `~$40 parking` here |
+| 🚇 Getting around | No car on the trip: first bullet is `Car: not needed, ...`, then airport ride and transit for everyone. Driving their own car: first bullet is `Car: your own`, then any transit they will still use; drop the section if there is nothing else to say. With a rental: no car bullet; list `~$48 gas` here |
 | 🎟 Things to do | Up to 5 bullets, at least one free. Price per person, written `$37 each`. When money is left beyond the food floor, include 1 or 2 paid highlights the place is known for and count them in the total. A paid one that would not fit is written `$32 each (optional, not in total)` |
 | 🅿️ Parking | **Whenever there is a car on the trip** (own or rented). One row per place they will park: the hotel first, then each activity or area. The closest lot or garage that is also the cheapest found, as a link, with its price and its opening hours, all read live (see `cars.md`). Unknown: `check price` / `check hours`, never a guess. Free at the hotel: say `included at the hotel`. The Total gets a Parking row |
 | Also checked | One line above "Prices checked": every alternative you priced that did not make Ways to save, with its result: `Also checked: 1 stop (saves $38) · Airbnb (no saving) · Sat–Tue (saves $20)`. It proves the search happened. Something you tried and could not read is listed with what you do know and a link: `bus about 10 h each way · [check price](url)`, `Google Flights not readable · [check price](url)`. Never a made-up number |
@@ -84,17 +84,17 @@ Prices checked {Mon D} · book the {flight|stay} first
 | 💡 Ways to save | See `savings.md`. Up to 4 bullets, each with a real number and a link. No tip worth showing: drop the section |
 | Last line | `Prices checked {date} · book the {flight|stay} first`. Flight first when flying |
 
-- Sources: when a price rests on one source you could not cross-check, the last line says so: `Prices checked Dec 4 · flights from Kiwi only · stays from trivago only`.
+- Sources: when a price rests on one source you could not cross-check, the last line says so, before the booking advice: `Prices checked Dec 4 · flights from Kiwi only · stays from trivago only · book the flight first`.
+- A flight price from one source: row ② of the Flight table is the Google Flights search as a `check price` row (`[Google Flights search, other airlines](url)`), so they can see the airlines that source lacks.
 - Stay taxes not confirmed: `before taxes` in Notes, and the verdict reads `✅ Fits before hotel taxes · ...` (`lodging.md`).
 - Something you could not read: `beds: ask`, `check-in age: ask`, `check hours`, `1 stop in Boston, within your layover limit`. Never a guess.
-- One `Note:` line is allowed under the verdict for something that changes the trip and has no other home: a strike, a curfew, a closure, proof of onward travel.
-- Several caveats at once: one ⚠️ verdict names them all, the biggest first: `⚠️ $270 over before the car, which is not priced · fix below`, `⚠️ Not priced: carry-on fees, hotel taxes · $506 left before them`. When no single change makes the plan fit, the first Ways to save bullet is the biggest saving and the next bullet the second.
+- One `Note:` line is allowed under the verdict for something that changes the trip and has no other home: a strike, a curfew, a closure, a public holiday, a very late arrival, passport and entry rules, proof of onward travel. Two such items share the line, joined by ` · `.
 - Keep Notes short: join what you could not read, `ask: beds, check-in age`. A Notes cell may run to about 110 characters; every other cell stays at a few words.
 - Also checked holds at most 5 items, the most useful first. Things you could not read share one item: `not readable: [Google Flights](url) · [Airbnb](url)`.
 - Day trip: no Stay section. The verdict gives food money per person (`about $26 a person`). The last line names whatever sells out first (`buy the timed tickets first`), or stops after the date.
 - Train and bus tables use `| | Price | Train | Times | Notes |`.
 - One part only: the title ends with their cap (`≤ €90/night`), the verdict reads `✅ €6 a night under your cap`, and their cap is all-in, city tax included. No food row.
-- Dates too far ahead for published prices: use today's and say so on the last line (`2026 rates`).
+- A published rate (transit fare, ticket, city tax) that does not exist yet for their dates: use the current one and say so on the last line (`2026 rates`). A flight, stay or car with no price for their dates yet is `check price`, never this year's price.
 - One currency in the whole summary: the budget's. A page showed another: convert at a live rate and mark it `~`.
 - Write every amount currency first, then the number with comma thousands: `$1,200`, `€90`, `¥90,000`, `CA$450`, `CHF 900`. A currency with no symbol uses its three-letter code and a space.
 - Every place, flight and thing is a link. No bare URLs.
@@ -111,6 +111,21 @@ Prices checked {Mon D} · book the {flight|stay} first
 - A single change that makes the plan fit and touches nothing the traveler answered (a cheaper stay of the same kind, a different flight within their limits): make it before answering. Fitting needs something they answered the other way (dropping their car, adding a stop): show the ⚠️ plan.
 - One part only ("just a hotel under $90 a night"): only that section, then Total against cap × nights.
 - Before sending, the draft must pass `python3 scripts/check_answer.py - --food-min <food_floor>` (add `--car yes` or `--car no` when the traveler answered the car question).
+
+## Warning verdicts
+
+One ⚠️ line, in the first shape that applies. Only the first two need a fix in Ways to save.
+
+| Situation | Verdict | Ways to save |
+|---|---|---|
+| Over budget, or under the food floor, and one change fixes it | `⚠️ $47 over, nothing left for food · fix below` · `⚠️ Fits, but only $20 left for food · fix below` | First bullet: the smallest single change that makes it fit |
+| Over budget and no change you found makes it fit | `⚠️ $162 over, nothing left for food · no option found fits · closest below` | Biggest saving first, whatever its size, with what would still be missing: `leaves you $23 over`. A saving that rests on something you could not confirm (a hostel whose room type is not shown) belongs here too, worded `if the room is private` |
+| Over, and something is also not priced | `⚠️ $206 over before carry-on fees · fix below`. Total row: `**$1,106 of $900 — $206 over · carry-on fees not included**` | As the first two rows |
+| Fits, but a line is not priced | `⚠️ Not priced: carry-on fees · $309 left before them` (several: `Not priced: carry-on fees, the car`). Total row: `**$391 of $700 · carry-on fees not included**` | None needed |
+| Fits before hotel taxes, but 15% on the stay would break the budget or the food floor | `⚠️ Fits before hotel taxes, but they may leave under $150 for food` | None needed |
+| Nothing could be priced | `⚠️ No live prices · open each link` ("No live price" below) | None |
+
+Never write "fix below" when Ways to save has no fix.
 
 With a rental car the middle of the summary looks like this (EXAMPLE DATA):
 
@@ -161,7 +176,46 @@ No live tool, or the page did not show a price: the cell says `check price` and 
 | ② | check price | [Kayak](url) |
 ```
 
-The Total row then reads `**check prices · target ≤ $500**`, and the "Prices checked" line is dropped.
+The Total row then reads `**check prices · target ≤ $681 before food**` (the budget minus `food_floor`), and the "Prices checked" line is dropped.
+
+No live tool at all: every section is links. Use the `budget.py` split as the amount to aim for. Call every link a search, and say their limits in the link names, since most search links cannot carry them.
+
+```
+## Miami · Mar 12–15 · 2 people · $800
+⚠️ No live prices · open each link
+
+### ✈️ Flight
+| | Price | Search |
+|---|---|---|
+| ① | check price · aim ≤ $240 | [Google Flights search, pick Nonstop](url) |
+| ② | check price | [Kayak search, nonstop](url) |
+
+### 🏨 Stay
+| | Per night | Search |
+|---|---|---|
+| ① | check price · aim ≤ $93 | [Booking search, South Beach, up to $93 a night](url) |
+| ② | check price | [Google Hotels search, South Beach](url) |
+
+### 🚇 Getting around
+- Car: not needed, buses and walking
+- check price · [airport to South Beach](url)
+
+### 🎟 Things to do
+- [TripAdvisor, things to do in Miami](url) — check price
+- [Groupon deals in Miami](url) — check price
+
+### 💰 Total
+| | |
+|---|---|
+| Flight | check price |
+| Stay · 3 nights | check price |
+| Getting around | check price |
+| **Total** | **check prices · target ≤ $681 before food** |
+```
+
+- No Ways to save, no Also checked, no "Prices checked" line, no saved-defaults offer: nothing was searched.
+- Nothing is called free, safe or open from memory. The area is the best-known one for what they asked, named on the `Assumed:` line.
+- The airport ride link is `links.py ground --from "<airport>" --to "<area>"`.
 
 Some lines priced, some not (say the car page could not be read): the unpriced option and its Total row say `check price`. The Total row adds up only what was priced and names what is missing: `**$812 of $1,800 · car not included**`. The verdict cannot say it fits: `⚠️ Car not priced · $988 left before it`. Keep the "Prices checked" line.
 
@@ -213,7 +267,7 @@ Nothing within the traveler's answers fits. Show the plan with their answers any
 
 - Verdict: `⚠️ $312 over · fix below`, or `⚠️ Fits, but only $20 left for food · fix below`.
 - Total row: `**$2,612 of $2,300 — $312 over**`. Left for food is the real negative number.
-- First Ways to save bullet: the single change that makes it fit, with its saving. Then the next best.
+- First Ways to save bullet: the smallest single change that makes it fit, with its saving. Then the next best. No single change fits: see "Warning verdicts".
 - Far out of reach (more than twice the budget): say the lowest total found and the nearest trip that would fit (fewer nights, a closer place).
 
 ## One-way trips
@@ -222,7 +276,7 @@ No return date, or the traveler says one way.
 
 - Title shows the single date: `## Denver → Austin · Mar 12 · one way · 2 people · $600`.
 - ✈️ Flight Times shows only `Out`. The price is one way for everyone.
-- A stay is priced only if they gave nights; its Total row says them: `Stay ① · 3 nights`.
+- A stay is priced only if they gave nights. Its heading carries the dates, since the title has only one: `### 🏨 Stay · Mar 12–15`. Its Total row says the nights: `Stay ① · 3 nights`.
 - International one-way: add one note line, `Some countries ask for proof of onward travel: check before booking.`
 
 Round trips: always price two one-ways as well (they can be on different airlines). Cheaper by $100 or more: Ways to save. Otherwise it goes on the Also checked line.
@@ -296,7 +350,7 @@ Checked May 9
 ## Saved defaults
 
 - After `remember`: `Saved: DEN · 2 people · hotel · no car.`
-- The one-time offer is the last line of a finished plan: `Save DEN · 2 people · hotel · no car as your defaults?`
+- The one-time offer is the last line of a priced plan: `Save DEN · 2 people · hotel · no car as your defaults?` It lists only what the traveler told you (their own car: `own car`), never a default you chose.
 - After `forget`: `Cleared.`
 
 ## Example (EXAMPLE DATA: names, prices and links are made up)

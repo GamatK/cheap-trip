@@ -125,7 +125,7 @@ Price it; it counts toward the cap and gets its own line.
 - Multiply fares by people. Kids' fares differ; check.
 - The ride from home to their own airport or station is not counted unless they ask.
 - Bike/scooter share: only if the user asked.
-- These are bullets in the 🚇 Getting around section (`output.md`). No live fare: `check price` with the transit fares link.
+- These are bullets in the 🚇 Getting around section (`output.md`). No live fare: `check price` with the transit agency's fares page if you read it, else the `links.py ground --from "<airport>" --to "<area>"` link.
 - Everything walkable from the stay and the airport ride is the only cost: put that one fare on the line.
 
 ## 8. Pick rules and output

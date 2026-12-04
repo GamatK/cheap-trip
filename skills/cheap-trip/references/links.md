@@ -6,13 +6,13 @@ Other currency: Booking takes `selected_currency={CUR}` and `price%3D{CUR}-min-{
 
 Driver's age on car searches: add `&age={N}` to the Turo and Expedia car URLs.
 
-Checked live 2026-12-03. Sites change; if a link opens an empty or wrong page, fall back to the site's home page and say `check price`.
+Checked live 2026-12-03; the nonstop filters 2026-12-04. Sites change; if a link opens an empty or wrong page, fall back to the site's home page and say `check price`.
 
 | Site | URL |
 |---|---|
 | Google Flights | `https://www.google.com/travel/flights/search?q=Flights from {ORIGIN} to {DEST} on {depart} through {return} for {N} adults&hl=en&curr=USD` |
-| Kayak flights | `https://www.kayak.com/flights/{ORG}-{DST}/{depart}/{return}/{N}adults?sort=price_a` (IATA codes only) |
-| Skyscanner | `https://www.skyscanner.com/transport/flights/{org}/{dst}/{YYMMDD}/{YYMMDD}/?adultsv2={N}&rtn=1` (IATA, lowercase) |
+| Kayak flights | `https://www.kayak.com/flights/{ORG}-{DST}/{depart}/{return}/{N}adults?sort=price_a` (IATA codes only; nonstop only: add `&fs=stops=0`) |
+| Skyscanner | `https://www.skyscanner.com/transport/flights/{org}/{dst}/{YYMMDD}/{YYMMDD}/?adultsv2={N}&rtn=1&currency=USD` (IATA, lowercase; nonstop only: add `&preferdirects=true`) |
 | Booking | `https://www.booking.com/searchresults.html?ss={area city}&checkin={in}&checkout={out}&group_adults={N}&no_rooms=1&order=price&selected_currency=USD&nflt=price%3DUSD-min-{MAX}-1` |
 | Google Hotels | `https://www.google.com/travel/search?q=hotels in {area city} {Month D} to {Month D YYYY}&hl=en&curr=USD` (no price or guest words: they return nothing) |
 | Hotels.com | `https://www.hotels.com/Hotel-Search?destination={area city}&startDate={in}&endDate={out}&adults={N}&rooms=1&sort=PRICE_LOW_TO_HIGH` |
@@ -28,7 +28,7 @@ Checked live 2026-12-03. Sites change; if a link opens an empty or wrong page, f
 | GetYourGuide | `https://www.google.com/search?q=site:getyourguide.com things to do in {city}` |
 | Google Maps drive | `https://www.google.com/maps/dir/?api=1&origin={A}&destination={B}&travelmode=driving` |
 | Rome2Rio (all modes) | `https://www.rome2rio.com/map/{City-State}/{City-State}` (spaces and commas become `-`) |
-| Wanderu (bus, train) | `https://www.wanderu.com/en-us/depart/{City, ST, USA}/{City, ST, USA}/{depart}/` |
+| Wanderu (bus, train) | `https://www.wanderu.com/en-us/depart/{City, ST, USA}/{City, ST, USA}/{depart}/` (the ride back: swap the cities, use the return date) |
 | Google Explore | `https://www.google.com/travel/explore?q=Flights from {ORIGIN} {Month D} to {Month D YYYY}&hl=en&curr=USD` |
 | Kayak Explore | `https://www.kayak.com/explore/{ORG}-anywhere/{YYYYMMDD},{YYYYMMDD}` |
 | Skyscanner Everywhere | `https://www.skyscanner.com/transport/flights-from/{org}/{YYMMDD}/{YYMMDD}/?adultsv2={N}` |

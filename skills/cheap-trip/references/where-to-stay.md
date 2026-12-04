@@ -27,7 +27,7 @@ If the traveler named an area ("downtown", "near the beach") and nothing there f
 6. Say it in one phrase on the Stay line:
    `Stay in **South Beach** — walk to the beach, bus to everything else.`
 
-No live search available: name the area type in general terms ("central, on the metro") and do not assert safety or prices.
+No live search available: use the area from the starter table, or the best-known area for what they asked ("near the beach" in Miami: South Beach), name it on the `Assumed:` line, and do not assert safety or prices.
 
 ## Decision table
 
@@ -112,4 +112,4 @@ Apply the method. Search, in this order:
 5. `<city> airport to city centre` — cost, time, last departure.
 
 Small town or rural destination: there is one centre; stay in it without a car, anywhere with free parking with one.
-Two sources disagree on an area: pick the more central candidate and say nothing you cannot support.
+Two sources disagree on an area: pick the more central candidate and say nothing you cannot support. If only the farther one fits the budget, it may be the pick up to ~45 min from the sights, with the ride time in the Area cell.

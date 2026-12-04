@@ -135,6 +135,9 @@ class CheckAnswerTest(unittest.TestCase):
             r = ca.check(block.replace("(url)", "(https://x.test/a)"))
             self.assertEqual(r["errors"], [], name)
             self.assertEqual(r["mode"], mode)
+        block = re.search(r"No live tool at all.*?```\n(.*?)\n```", out, re.S).group(1)
+        r = ca.check(block.replace("(url)", "(https://x.test/a)"), food_min=119)
+        self.assertEqual(r["errors"], [], "no live prices")
         with open(os.path.join(SKILL, "references", "savings.md"), encoding="utf-8") as fh:
             self.assertIn("### 💡 Ways to save", fh.read())
 
@@ -408,6 +411,20 @@ Prices checked Oct 2 · book nothing yet
         self.assertTrue(has(errs(untaxed), "before hotel taxes"))
         self.assertEqual(errs(untaxed.replace("✅ Fits ·", "✅ Fits before hotel taxes ·")), [])
 
+    def test_untaxed_stay_with_a_thin_margin_must_warn(self):
+        # $165 left; 15% tax on the $294 stay would leave $121, under the $150 lean floor.
+        thin = GOOD.replace("1 queen · check-in 21+", "1 queen · check-in 21+ · before taxes") \
+                   .replace("2 people · $900", "2 people · $857").replace("$692 of $900", "$692 of $857") \
+                   .replace("| Left for food | $208 |", "| Left for food | $165 |")
+        fits = thin.replace("✅ Fits · $208 left for food · about $35", "✅ Fits before hotel taxes · $165 left for food · about $28")
+        self.assertTrue(has(errs(fits), "the verdict must warn"))
+        warned = thin.replace("✅ Fits · $208 left for food · about $35 a person a day",
+                              "⚠️ Fits before hotel taxes, but they may leave under $150 for food")
+        self.assertEqual(errs(warned), [])                # no fix needed for a tax warning
+        # with taxes known the same plan simply fits, and a warning would be wrong
+        taxed = warned.replace(" · before taxes", "")
+        self.assertTrue(has(errs(taxed), "verdict warns, but the plan fits"))
+
     def test_fail_fast_needs_a_date_and_priced_ways_out(self):
         ff = """## Tokyo · Mar 12–19 · 2 people · $600
 
@@ -460,6 +477,10 @@ Which one?
         r = ca.check(text)
         self.assertEqual(r["errors"], [])
         self.assertNotIn("total", r["computed"])
+        warned = text.replace("$500\n", "$500\n⚠️ No live prices · open each link\n", 1)
+        self.assertEqual(ca.check(warned)["errors"], [])
+        fits = text.replace("$500\n", "$500\n✅ Fits · $100 left for food\n", 1)
+        self.assertTrue(has(ca.check(fits)["errors"], "nothing is priced"))
 
     def test_partial_replies(self):
         with open(os.path.join(SKILL, "references", "output.md"), encoding="utf-8") as fh:

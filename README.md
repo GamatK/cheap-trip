@@ -107,6 +107,7 @@ It keeps only trip defaults: home airport, group size, the ages of the oldest an
 - It only knows where you're leaving from if you say so, saved it with `remember`, or Claude already knows it from your own chats or memory. It always shows the starting point it used, so you can correct it.
 - "Cheapest found", not guaranteed cheapest. It can only compare pages it could read, and prices move.
 - Without web search or the price feeds you get pre-filled search links instead of prices.
+- Without a browser, most travel sites cannot be read, so prices rest on the two feeds. The flight feed often shows only one or two airlines on a route, and hotel prices come before taxes. The answer says so and gives you the Google Flights link to compare.
 - With the feeds connected, your search details (cities, dates, group size) go to Kiwi.com and trivago. Nothing personal is sent by the skill.
 - The feeds are run by Kiwi.com and trivago, not by this project. They can change or go away; the skill then falls back to reading pages.
 - Groupon and some other sites block automated reading. You get the link to check yourself.
@@ -121,7 +122,7 @@ It keeps only trip defaults: home airport, group size, the ages of the oldest an
 - ⭐ Star it if it saved you money.
 - A link broke or a plan was bad? [Open an issue](https://github.com/GamatK/cheap-trip/issues/new/choose).
 - Ran a trip? Add it to [examples/](examples). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Changing the skill? Run the [23 test trips](evals) before and after. The first runs, with every answer and a scorecard, are in [evals/](evals).
+- Changing the skill? Run the [23 test trips](evals) before and after. Every trip has been run at least once; the answers and a scorecard are in [evals/](evals).
 
 ## Inside
 

@@ -8,7 +8,7 @@ Use when the origin is within ~10 h by road, the user says "drive"/"road trip", 
 python3 scripts/links.py drive --from "Chicago, IL" --to "Nashville, TN"
 ```
 
-Returns `{"kind":"drive","links":[{"site":"google_maps","url":...}]}`. Read distance, time and toll warning from the live map result. No live tool: give the link, label it "check distance", do not guess miles.
+Returns `{"kind":"drive","links":[{"site":"google_maps","url":...}]}`. Read distance, time and toll warning from the live map result. Map not readable but web search works: take the miles and hours from a route page (Rome2Rio, a distance site) and say so. No live tool: give the link, label it "check distance", do not guess miles. A route through two states: use the gas price of the state where most of the miles are.
 
 ## 2. Fly or drive (defaults; real numbers override)
 
@@ -105,6 +105,16 @@ Returns `rome2rio` (every mode and operator for the route, worldwide) and `wande
 | Elsewhere | Rome2Rio for which operators run the route, then the operator's site |
 
 Advance fares are far cheaper than walk-up. Quote the fare for the user's dates only.
+
+The dated search will not load (common without a browser):
+
+| You can read | Write |
+|---|---|
+| A dated fare on the operator's own site | The fare, linked to that page or to the Wanderu search named as a search |
+| Only an undated "from $X" or average fare | `check price` in the Price cell, `from $X, undated` in Notes. It never goes in the Total |
+| Nothing | `check price` with the `links.py ground` link, and the Total row says `check price` |
+
+The ride back is its own search: `links.py ground --depart D --return D` gives a second Wanderu link for it. When they asked for bus or train, price both if you can, and put the one you could not read on the Also checked line with its link.
 
 ## 7. Outside the US
 

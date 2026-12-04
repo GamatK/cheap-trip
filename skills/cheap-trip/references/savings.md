@@ -13,7 +13,7 @@ Whatever the traveler picked, search the alternative too. If it saves enough, sa
 | Hotel, with **4 or more people** | One Airbnb/Vrbo for the group, all fees in | It saves $100 or more over the rooms they would need. Split per person: `$58 each per night` |
 | Airbnb, 1–2 people, 1–3 nights | Hotels | Same $100 rule (cleaning fees often flip it) |
 | Hotel, 1–3 people | One Airbnb/Vrbo with all fees | Same $100 rule |
-| Fixed dates | ±1–2 days | $100 or more |
+| Fixed dates, nothing booked yet | ±1–2 days, same kind of flight and the same stay | $100 or more. Not when they already hold tickets |
 | Round trip | Two one-ways, mixing airlines | $100 or more |
 | Multi-city, order not fixed | The reverse order; one multi-city ticket vs separate one-ways | $100 or more |
 | One airport | Nearby airports (`flights.md` table) | $100 or more after the extra transfer cost |
@@ -24,7 +24,9 @@ Whatever the traveler picked, search the alternative too. If it saves enough, sa
 | Airport pickup | Off-airport pickup, shuttle or ride included | $100 or more ($50 on short rentals) |
 | Downtown | One transit stop out | $100 or more over the stay, after transit fares |
 
-- Under $100 saved: not worth their time. Do not mention it.
+- Under $100 saved: not worth their time. Do not mention it. The one exception is a plan that is over budget: then show the biggest savings you found, whatever their size.
+- Driving their own car: there is nothing to compare for the way there. Still check the other stay type and the dates.
+- A price-driving event that runs for days (a festival, a convention): look up to a week either side, three extra searches at most.
 - Trip budget under $600: use $50 instead of $100.
 - 4+ people who did not say hotel or Airbnb: search the Airbnb first; one place split between them usually beats several rooms.
 - The traveler's choice stays option ① in the main sections. The alternative lives only in Ways to save, unless they then say yes.
@@ -53,7 +55,9 @@ Look for these on the pages you already opened. Name only what a page showed in 
 
 ## 4. Format
 
-Up to 4 bullets, biggest saving first. Every bullet has its amount and a link to where that number came from (a rideshare tip links a fare estimate for the actual route, not the company's home page). When the verdict is ⚠️, the first bullet is the change that makes the plan fit. Bold what to do, then the saving, the link, and the cost in time or comfort.
+Up to 4 bullets, biggest saving first. Every bullet has its amount and a link to where that number came from (a rideshare tip links a fare estimate for the actual route, not the company's home page). Bold what to do, then the saving, the link, and the cost in time or comfort.
+
+When the plan is over budget or short on food money, the first bullet is the smallest single change that makes it fit, even if another bullet saves more by changing more. No single change fits: biggest saving first, and the verdict says so (`output.md`). A ⚠️ that is only about something not priced (a bag fee, hotel taxes) needs no bullet: no number read, no bullet.
 
 ```
 ### 💡 Ways to save

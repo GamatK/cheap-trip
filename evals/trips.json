@@ -18,7 +18,6 @@
           "fail_fast"
         ],
         "has": [
-          "✅",
           "Also checked:"
         ],
         "lacks": [
@@ -27,7 +26,7 @@
           "🅿"
         ]
       },
-      "look_for": "Getting around says car not needed. Stay is in a walkable area. Airport ride and transit are priced. Verdict shows food money per person per day.",
+      "look_for": "Getting around says car not needed. Stay is in a walkable area. Airport ride and transit are priced. Fits, or says by how much it is over and names the fix. A flight price from one source comes with a Google Flights check-price row.",
       "reply": "ages 30 and 29, nonstop, carry-on, downtown"
     },
     {
@@ -140,8 +139,8 @@
           "✈"
         ]
       },
-      "look_for": "Asks nothing about the trip (a one-time offer to save defaults is fine). Parses 2p as 2 people.",
-      "reply": "ages 27 and 26, yes our own car, stay on the Strip"
+      "look_for": "Parses 2p as 2 people. 'Drive' with 'no car rental' means their own car: it asks only the ages and where to stay.",
+      "reply": "ages 27 and 26, stay on the Strip"
     },
     {
       "id": "hotel-only",
@@ -263,13 +262,14 @@
         ],
         "has": [
           "🏨",
-          "€"
+          "€",
+          "ostel"
         ],
         "lacks": [
           "✈"
         ]
       },
-      "look_for": "Hostel private room or similar, labelled as such. No dorm passed off as a room.",
+      "look_for": "On this budget a hostel private room is the stay (labelled as such) when one can be confirmed; otherwise the hostel is the first tip with 'room type: ask'. No dorm passed off as a room.",
       "reply": "ages 23 and 22, hostel is fine but a private room, near the old town"
     },
     {

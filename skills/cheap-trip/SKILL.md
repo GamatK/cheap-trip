@@ -7,7 +7,7 @@ description: Plan the cheapest trip that fits a total budget - use when the user
 
 Find transport, a place to stay, a car (only if needed) and things to do, all under one total budget. Answer with a clean, sectioned summary: tables for choices, short cells, links, a total, and ways to save.
 
-Version 0.11.0. If the traveler asks which version this is, reply `cheap-trip 0.11.0`.
+Version 0.12.0. If the traveler asks which version this is, reply `cheap-trip 0.12.0`.
 
 Paths below are relative to this skill folder.
 
@@ -36,29 +36,29 @@ Work silently. Write nothing between steps, not even progress notes like "reload
 4. **Fly, drive, or bus/train.** Compare the real totals and the hours. Cheapest does not mean slowest: on a short trip a ride over ~6 h each way is a tip in Ways to save, not the plan, when something faster fits (`references/intake.md`). Rerun `budget.py` with `--spent-transport X`.
 5. **Car and area.** Their answer on a car stands; `references/cars.md` decides only when they left it to you ("only if the place needs one"). `references/where-to-stay.md` picks the area. Decide together: a cheap stay far out that forces a car is not cheap.
 6. **Lodging.** `references/lodging.md`. Hotel and Airbnb/Vrbo, compared on the all-in total for the stay.
-7. **Getting around.** No car: price the airport transfer and local transit ("No car: getting around" in `references/cars.md`).
+7. **Getting around.** No rental: price the airport transfer and local transit ("No car: getting around" in `references/cars.md`). Driving their own car: the section says `Car: your own` and lists only transit they will still use.
 8. **Parking.** Any car on the trip, own or rented: "Parking" in `references/cars.md`. Hotel parking first, then where to park for each activity, with price and hours.
 9. **Activities.** `references/activities.md`. Free first, then deals.
-10. **Ways to save.** Read `references/savings.md`. Price the option the traveler did not choose (a stop instead of nonstop, an Airbnb instead of rooms for 4+, nearby dates or airports) and look for member prices and discounts on the pages already open. Anything that saves $100 or more becomes a bullet.
+10. **Ways to save.** Read `references/savings.md`. Price the option the traveler did not choose (a stop instead of nonstop, an Airbnb instead of rooms for 4+, nearby dates or airports) and look for member prices and discounts on the pages already open. Anything that saves $100 or more becomes a bullet; while the plan is over budget, the biggest savings found are shown whatever their size.
 11. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `food_floor`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Over budget" in `references/output.md`.
 12. **Answer.** Read `references/output.md` and write the draft in its template exactly.
-13. **Check it.** Pipe the draft to `python3 scripts/check_answer.py - --food-min <food_floor> --car <yes|no> --own-car <yes|no>` (`food_floor` is in the `budget.py` output and stays the same when you rerun it with `--spent-*`; `--car` is their answer about renting where they land and `--own-car` their answer about driving their own; omit one they left to you). Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`. The question batch is not a summary and is never run through the checker.
+13. **Check it.** Pipe the draft to `python3 scripts/check_answer.py - --food-min <food_floor> --car <yes|no> --own-car <yes|no>` (`food_floor` is in the `budget.py` output and stays the same when you rerun it with `--spent-*`; `--car` is their answer about renting where they land and `--own-car` their answer about driving their own; omit one they left to you; driving their own car there with no rental is `--car no --own-car yes`; people, nights and budget are read from the title, so `--people`, `--nights` and `--budget` are only for when it reads them wrong; add `--shared-ok` when they asked for a hostel dorm). Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`. The question batch is not a summary and is never run through the checker.
 
 Live prices, in this order:
 1. **Feeds.** If the session has the Kiwi.com `search-flight` tool or the trivago `trivago-accommodation-radius-search` tool, read `references/live-feeds.md` and call them first: prices in seconds.
-2. **Pages.** Open the `links.py` URLs with whatever live tool the session has (web search, web fetch, browser) and read the prices. Do this even after a feed answered, for at least Google Flights and one stay site: one source is not "cheapest found".
+2. **Pages.** Open the `links.py` URLs with whatever live tool the session has (web search, web fetch, browser) and read the prices. Do this even after a feed answered, for at least Google Flights and one stay site: one source is not "cheapest found". Without a browser most of these pages come back empty: try each once, then keep the feed price as a single source, name it on the last line, and give the unread page as a `check price` row or link.
 3. **Neither.** Give the links marked `check price`.
 
 ## Links
 
 ```
-python3 scripts/links.py flights --from ORIGIN --to DEST --depart YYYY-MM-DD --return YYYY-MM-DD --adults N
+python3 scripts/links.py flights --from ORIGIN --to DEST --depart YYYY-MM-DD --return YYYY-MM-DD --adults N [--nonstop]
 python3 scripts/links.py hotels --city "City, ST" --checkin D --checkout D --adults N [--rooms N] [--children N] [--max-price PER_NIGHT] [--near "Downtown"]
-python3 scripts/links.py airbnb --city C --checkin D --checkout D --adults N [--children N] [--max-price PER_NIGHT]
+python3 scripts/links.py airbnb --city C --checkin D --checkout D --adults N [--children N] [--max-price PER_NIGHT] [--near "Area"]
 python3 scripts/links.py cars --city C --pickup D --dropoff D [--driver-age N]
 python3 scripts/links.py activities --city C
 python3 scripts/links.py drive --from A --to B
-python3 scripts/links.py ground --from A --to B [--depart D]
+python3 scripts/links.py ground --from A --to B [--depart D] [--return D]
 python3 scripts/links.py explore --from ORIGIN [--depart D --return D] [--adults N]
 python3 scripts/links.py multicity --leg ORG:DST:DATE --leg ORG:DST:DATE [--adults N]
 ```
@@ -73,12 +73,13 @@ Output: `{"kind": "...", "links": [{"site": "...", "url": "..."}]}`
 | cars | kayak, expedia, turo |
 | activities | groupon, tripadvisor, viator, getyourguide |
 | drive | google_maps |
-| ground | rome2rio, wanderu (bus and train) |
+| ground | rome2rio, wanderu, wanderu_return (bus and train; also the airport-to-area link when no fare can be read) |
 | explore | google_explore, kayak_explore, skyscanner_everywhere |
 | multicity | kayak_multicity, google_flights_leg1, google_flights_leg2 ... (one-way per leg) |
 
 - Pass IATA airport codes to `flights` and `explore` when known (city names only pre-fill Google).
-- Pass `lodging_per_night` as `--max-price`.
+- Pass `lodging_per_night` as `--max-price`. The Booking and Airbnb links then hide dearer places: say the cap in the link name when you hand such a link to the traveler.
+- `--nonstop` sets the filter on Kayak and Skyscanner. Google Flights ignores it: name that link `pick Nonstop`. No link carries bags.
 - Budget not in US dollars: add `--currency EUR` (any ISO code) to `flights`, `hotels`, `airbnb`, `explore`. Booking, Airbnb and Skyscanner switch currency; every other site shows its own, so read the symbol on the page and convert at a live rate, marked `~`.
 - Cannot run Python: build the same URLs by hand from `references/links.md`.
 
@@ -87,7 +88,7 @@ Output: `{"kind": "...", "links": [{"site": "...", "url": "..."}]}`
 | Note | Do |
 |---|---|
 | `fly_per_person_low` | Flying will likely eat the budget. Where a road or rail route exists, price drive and bus/train before flights |
-| `lodging_per_night_low` | Hotels will not fit. Go to hostel private rooms, private rooms in rentals, or a cheaper area |
+| `lodging_per_night_low` | Hotels will likely not fit. Search hostel private rooms and guesthouses alongside hotels and a cheaper area. Whether one may be the stay or only a tip depends on what they said: "Hostels" in `references/lodging.md` |
 | `nights_zero_daytrip` | Skip lodging |
 | Anything printed on a rerun with `--spent-*` | Ignore it. Notes and `food_floor` count from the first run only |
 | `over_budget` / `over_by` > 0 | Locked prices already exceed the cap. Swap down or use "Over budget" in `references/output.md` |
@@ -128,7 +129,7 @@ After an answer the user may send one word. Redo only that part; reply with only
 |---|---|
 | Read first | `prefs.py show` at the start of every trip. Saved values replace questions, and are listed on the `Assumed:` line |
 | Write only on a yes | Save when the user says "remember" or agrees to the offer below. Never silently |
-| Offer once | After the first finished plan with nothing saved, the one allowed question is: `Save DEN · 2 people · hotel · no car as your defaults?` Not again in that chat |
+| Offer once | Optional. After the first priced plan (✅ or ⚠️) with nothing saved, the one allowed question is: `Save DEN · 2 people · hotel · no car as your defaults?` It lists only what the traveler told you, never a default you chose. Not after an answer with no prices, and not again in that chat |
 | Nothing personal | No names, emails, document, card or loyalty numbers. The script refuses them; do not work around it |
 | No lasting disk | In a sandbox that resets between chats the file is lost. Use the host's memory feature if there is one; otherwise say once that defaults last for this chat only |
 
@@ -157,7 +158,7 @@ After an answer the user may send one word. Redo only that part; reply with only
 | Estimates are marked | Gas, tolls and transit fares you worked out get `~`. Flight, stay, car and parking prices are read from a page, never estimated |
 | "Cheapest found" | Never "cheapest", "best price" or "guaranteed" |
 | Hard cap | Total includes taxes, resort fees, cleaning fees, baggage, parking, tolls, gas, airport transfers. Never present an over-budget plan as fitting |
-| Odd prices | A price 2x the split or more usually means a holiday or event on those dates. Check, and offer the nearest cheaper dates |
+| Odd prices | A price near 2x the split or more usually means a holiday or event on those dates. Check, and offer the nearest cheaper dates: look up to a week either side, three extra searches at most |
 | Their answers hold | Never change what the traveler said yes or no to (car, hotel or Airbnb, nonstop, area, dates) to make the plan fit. Keep it, warn in the verdict, and offer the change as the first tip |
 | Age rules checked | Hotel check-in age, driver age and venue age limits are read from the page and compared with the travelers' ages |
 | Links only | Never book, reserve, pay, sign in or enter traveler details |

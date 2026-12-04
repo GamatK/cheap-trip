@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.12.0 — 2026-12-04
+
+The last seven test trips were run, so all 23 have now been run at least once. 6 of 7 passed the scorer; the testers' reports found the rest.
+
+**Wrong behaviour fixed**
+- On a very small budget it never offered a hostel private room as the stay, only as a tip, so the Barcelona plan came out €162 over. Three guides gave three different rules. There is one now: a private room may be the stay when you left the type open; it stays a tip when you said hotel; a hostel whose room type cannot be read is never listed as a room.
+- The checker refused a warning that the lodging guide required (a stay priced before taxes with a thin margin). Both now use the same 15% test, and a plan that only fits before taxes with no margin can no longer show ✅.
+- A warning said "fix below" when no fix existed. Each kind of warning now has its own wording: over budget with a fix, over with nothing that fits, something not priced, taxes unknown, no live prices.
+- "Just pick" assumed a carry-on, whose fee often cannot be read, which forced a warning onto a plan that fit. It now prices the bag the fare includes and says so.
+- "Just pick" told it to write "cheapest safe area", which its own checker rejects.
+- "Drive, no car rental" still got the own-car question. It now means your own car.
+- A hotel was picked whose desk closes before a 12:30 AM arrival. Late arrivals now need a 24-hour desk or self check-in.
+
+**Gaps filled**
+- Resort fees (Las Vegas, Miami Beach, Orlando): looked up per hotel, or the option is ranked last and marked.
+- An answer with no live prices at all now has a full layout, and its target leaves the food money out.
+- A flight price from a single feed gets a Google Flights row beside it. In these runs the feed carried only one airline on two routes.
+- "A long weekend in March" has a method: 3 nights, weekends compared on flight plus stay.
+- One-way trips show the stay dates. One traveler is "1 person".
+- Bus and train pages that will not load: what to write, and no undated "from" fare in the total.
+- Over budget: savings under $100 are shown, smallest single fix first.
+- `links.py flights --nonstop`, `links.py ground --return D`, `links.py airbnb --near "Area"`.
+
+See `evals/README.md` for the scorecard.
+
 ## 0.11.0 — 2026-12-04
 
 The test trips were run for the first time: 17 answers from 13 agents acting as Claude with the skill installed, in two rounds. 9 of 11 passed the first round, 6 of 6 the second. Their reports, not the scores, drove this release.

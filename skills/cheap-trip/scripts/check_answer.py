@@ -383,6 +383,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     if "check price" in total_cell.lower():
         if checked:
             warnings.append('"Prices checked" line present but nothing was priced')
+        if verdict and verdict.startswith("✅"):
+            errors.append("nothing is priced, so the verdict cannot say it fits (⚠️ No live prices · ...)")
         return _result(errors, warnings, mode, {}, stated)
 
     m = re.search(MONEY + r"\s+of\s+" + MONEY, total_cell)
@@ -466,6 +468,9 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     lean = 25.0 * (people or 0) * (_nights_on_rows or nights or 0)      # $25 a person a day
     floor = food_min if food_min is not None else (lean or 0.01)
     tight = bool(food_cell) and left < floor
+    # A stay priced before taxes: would 15% on top of it break the budget or the food floor?
+    stay_sum = sum(a for _, a in stay_rows)
+    tax_tight = untaxed and bool(food_cell) and not tight and over <= 0.5 and left - 0.15 * stay_sum < floor
     if untaxed and verdict and verdict.startswith("✅") and not re.search(r"before (hotel )?tax", verdict, re.I):
         errors.append("a stay is marked before taxes, so the verdict must read: ✅ Fits before hotel taxes · ...")
     if verdict is None:
@@ -474,7 +479,11 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("verdict says it fits, but %s" % ("the plan is over budget" if over > 0.5 else "too little is left for food (%g)" % left))
     elif verdict.startswith("✅") and unpriced:
         errors.append("a line in the Total is not priced, so the verdict cannot say it fits (⚠️ Car not priced · ...)")
-    elif verdict.startswith("⚠") and over <= 0.5 and not tight and not unpriced:
+    elif verdict.startswith("✅") and tax_tight:
+        errors.append("the stay is before taxes and 15%% on top would leave %d for food, under the floor: "
+                      "the verdict must warn (⚠️ Fits before hotel taxes, but they may leave under ... for food)"
+                      % round(left - 0.15 * stay_sum))
+    elif verdict.startswith("⚠") and over <= 0.5 and not tight and not unpriced and not tax_tight:
         errors.append("verdict warns, but the plan fits with %g left for food" % left)
     # Nights written on the Stay rows are exact; the title's dates carry no year.
     label_nights = sum(int(m_.group(1)) for l_, _ in stay_rows for m_ in [re.search(r"(\d+)\s+nights?", l_)] if m_)
@@ -530,7 +539,7 @@ def main(argv=None):
     p.add_argument("--nights", type=int)
     p.add_argument("--budget", type=float)
     p.add_argument("--food-min", type=float, help="food_floor from budget.py: less than this left for food is a warning verdict")
-    p.add_argument("--car", choices=("yes", "no"), help="what the traveler answered about renting a car where they land")
+    p.add_argument("--car", choices=("yes", "no"), help="whether they rent a car at the destination (driving their own car there: no)")
     p.add_argument("--own-car", choices=("yes", "no"), help="whether they have their own car to drive there")
     p.add_argument("--allow-example", action="store_true", help="accept example.com links (docs only)")
     p.add_argument("--shared-ok", action="store_true", help="the traveler asked for a hostel or shared room")

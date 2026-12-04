@@ -159,7 +159,7 @@ def _link(site, url):
 
 # ---------------------------------------------------------------- builders
 
-def flights(origin, dest, depart, return_date=None, adults=2, currency="USD"):
+def flights(origin, dest, depart, return_date=None, adults=2, currency="USD", nonstop=False):
     origin = _text(origin, "origin")
     dest = _text(dest, "destination")
     dep = _date(depart, "depart")
@@ -186,6 +186,8 @@ def flights(origin, dest, depart, return_date=None, adults=2, currency="USD"):
         if n != 1:
             path += "/%dadults" % n
         kayak = "https://www.kayak.com/flights/%s?sort=price_a" % path
+        if nonstop:
+            kayak += "&fs=stops=0"      # checked live 2026-12-04: opens with the Nonstop filter on
     else:
         kayak = "https://www.kayak.com/flights"
     links.append(_link("kayak", kayak))
@@ -197,8 +199,8 @@ def flights(origin, dest, depart, return_date=None, adults=2, currency="USD"):
             path += ret.strftime("%y%m%d") + "/"
         links.append(_link("skyscanner",
                            "https://www.skyscanner.com/transport/flights/%s?%s"
-                           % (path, _qs([("adultsv2", n), ("rtn", 1 if ret else 0)]
-                                        + ([("currency", cur)] if cur != "USD" else [])))))
+                           % (path, _qs([("adultsv2", n), ("rtn", 1 if ret else 0), ("currency", cur)]
+                                        + ([("preferdirects", "true")] if nonstop else [])))))
     return links
 
 
@@ -245,8 +247,11 @@ def hotels(city, checkin, checkout, adults=2, max_price=None, near=None, currenc
     return links
 
 
-def airbnb(city, checkin, checkout, adults=2, max_price=None, currency="USD", children=0):
+def airbnb(city, checkin, checkout, adults=2, max_price=None, currency="USD", children=0, near=None):
     city, cin, cout, n, price = _stay(city, checkin, checkout, adults, max_price)
+    near = " ".join(str(near).split()) if near else ""
+    if near:
+        city = "%s, %s" % (near, city)
     ci, co = cin.isoformat(), cout.isoformat()
 
     a = [("checkin", ci), ("checkout", co), ("adults", n)]
@@ -329,12 +334,15 @@ def _dash_slug(place):
     return quote(slug, safe="-")
 
 
-def ground(origin, dest, depart=None):
+def ground(origin, dest, depart=None, return_date=None):
     """Bus and train. Rome2Rio shows every mode for any route worldwide;
     Wanderu prices buses and trains (US, Canada, Europe) and needs a date."""
     origin = _text(origin, "origin")
     dest = _text(dest, "destination")
     dep = _date(depart, "depart") if depart else None
+    ret = _date(return_date, "return") if return_date else None
+    if ret is not None and dep is not None and ret < dep:
+        raise ValueError("return date is before depart date")
     links = [_link("rome2rio", "https://www.rome2rio.com/map/%s/%s"
                    % (_dash_slug(origin), _dash_slug(dest)))]
     if dep:
@@ -342,6 +350,9 @@ def ground(origin, dest, depart=None):
             return _q(place.strip() + ", USA" if _us_place(place) else place.strip())
         links.append(_link("wanderu", "https://www.wanderu.com/en-us/depart/%s/%s/%s/"
                            % (w(origin), w(dest), dep.isoformat())))
+        if ret:
+            links.append(_link("wanderu_return", "https://www.wanderu.com/en-us/depart/%s/%s/%s/"
+                               % (w(dest), w(origin), ret.isoformat())))
     return links
 
 
@@ -427,13 +438,13 @@ def build(kind, **kwargs):
     """Return a list of {"site", "url"} dicts. Raises ValueError on bad input.
 
     kwargs per kind:
-      flights:    origin, dest, depart, return_date=None, adults=2, currency="USD"
+      flights:    origin, dest, depart, return_date=None, adults=2, currency="USD", nonstop=False
       hotels:     city, checkin, checkout, adults=2, max_price=None, near=None, currency="USD"
-      airbnb:     city, checkin, checkout, adults=2, max_price=None, currency="USD"
+      airbnb:     city, checkin, checkout, adults=2, max_price=None, currency="USD", near=None
       cars:       city, pickup, dropoff, driver_age=None
       activities: city
       drive:      origin, dest
-      ground:     origin, dest, depart=None
+      ground:     origin, dest, depart=None, return_date=None
       explore:    origin, depart=None, return_date=None, adults=2, currency="USD"
       multicity:  legs (list of "ORG:DST:YYYY-MM-DD"), adults=2, currency="USD"
 
@@ -462,6 +473,7 @@ def _parser():
     s.add_argument("--return", dest="return_date", metavar="YYYY-MM-DD")
     s.add_argument("--adults", default=2)
     s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
+    s.add_argument("--nonstop", action="store_true", help="nonstop only: sets the filter on Kayak and Skyscanner (Google ignores it)")
 
     s = sub.add_parser("hotels", help="booking, google_hotels, hotels_com, expedia, kayak")
     s.add_argument("--city", required=True)
@@ -481,6 +493,7 @@ def _parser():
     s.add_argument("--adults", default=2)
     s.add_argument("--max-price", dest="max_price", metavar="PER_NIGHT")
     s.add_argument("--children", default=0, help="children in the group")
+    s.add_argument("--near", help='area put in front of the city, e.g. "South Beach"')
     s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
 
     s = sub.add_parser("cars", help="kayak, expedia, turo")
@@ -500,6 +513,7 @@ def _parser():
     s.add_argument("--from", dest="origin", required=True)
     s.add_argument("--to", dest="dest", required=True)
     s.add_argument("--depart", metavar="YYYY-MM-DD", help="needed for the wanderu link")
+    s.add_argument("--return", dest="return_date", metavar="YYYY-MM-DD", help="adds the wanderu link for the ride back")
 
     s = sub.add_parser("multicity", help="kayak_multicity + a one-way google_flights link per leg")
     s.add_argument("--leg", dest="legs", action="append", required=True, metavar="ORG:DST:YYYY-MM-DD",

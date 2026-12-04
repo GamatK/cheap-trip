@@ -51,7 +51,7 @@ class LinksTest(unittest.TestCase):
         u = by_site(r)
         self.assertEqual(u["kayak"], "https://www.kayak.com/flights/JFK-MIA/2027-01-10/2027-01-15/2adults?sort=price_a")
         self.assertEqual(u["skyscanner"],
-                         "https://www.skyscanner.com/transport/flights/jfk/mia/270110/270115/?adultsv2=2&rtn=1")
+                         "https://www.skyscanner.com/transport/flights/jfk/mia/270110/270115/?adultsv2=2&rtn=1&currency=USD")
         q = parse_qs(urlsplit(u["google_flights"]).query)["q"][0]
         for bit in ("JFK", "MIA", CIN, COUT, "2 adults"):
             self.assertIn(bit, q)
@@ -254,6 +254,30 @@ class LinksTest(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(json.loads(p.stdout)["kind"], "multicity")
         self.assertEqual(run("multicity", "--leg", "DEN:JFK:2027-01-10").returncode, 2)
+
+    def test_nonstop_return_ride_and_rental_area(self):
+        u = by_site(links.build("flights", origin="JFK", dest="MIA", depart=CIN, return_date=COUT, nonstop=True))
+        self.assertTrue(u["kayak"].endswith("?sort=price_a&fs=stops=0"), u["kayak"])
+        self.assertIn("preferdirects=true", u["skyscanner"])
+        self.assertNotIn("onstop", u["google_flights"])      # the word breaks Google's search link
+        plain = by_site(links.build("flights", origin="JFK", dest="MIA", depart=CIN, return_date=COUT))
+        self.assertNotIn("stops", plain["kayak"])
+        self.assertNotIn("preferdirects", plain["skyscanner"])
+
+        r = links.build("ground", origin="Philadelphia, PA", dest="New York, NY", depart=CIN, return_date=COUT)
+        self.assertEqual(sites(r), ["rome2rio", "wanderu", "wanderu_return"])
+        self.assertValid(r)
+        back = by_site(r)["wanderu_return"]
+        self.assertLess(back.index("New%20York"), back.index("Philadelphia"))
+        self.assertTrue(back.endswith("/%s/" % COUT))
+        self.assertEqual(sites(links.build("ground", origin="Philadelphia, PA", dest="New York, NY", depart=CIN)),
+                         ["rome2rio", "wanderu"])
+        with self.assertRaises(ValueError):
+            links.build("ground", origin="A", dest="B", depart=COUT, return_date=CIN)
+
+        r = links.build("airbnb", city="Miami, FL", checkin=CIN, checkout=COUT, near="South Beach")
+        self.assertValid(r)
+        self.assertIn("South%20Beach%2C%20Miami%2C%20FL", by_site(r)["airbnb"])
 
     def test_drive(self):
         r = links.build("drive", origin="Austin, TX", dest="München")

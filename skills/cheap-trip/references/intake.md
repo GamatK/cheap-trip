@@ -90,7 +90,7 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 4. Use the `AskUserQuestion` tool if available. Otherwise a short numbered list, options inline.
 5. Never ask the same thing twice. Never ask a follow-up round; unanswered -> default.
 6. "Just pick" / "whatever" / "surprise me" -> use defaults for everything, ask nothing.
-7. "Just pick" is the only thing that lets you skip the rule-2 questions. Then use: 1 adult, cheapest of hotel/Airbnb with fees, no car of their own, no rental where transit works, everyone 25 or older, cheapest safe area within 30 min of the sights, up to 1 stop with a layover under 4 h, a carry-on each, and list them on the `Assumed:` line.
+7. "Just pick" is the only thing that lets you skip the rule-2 questions. What they did say still stands; defaults fill only the gaps: 1 adult; hotel or Airbnb, whichever costs less with fees (a hostel private room when the budget is too small for either, `lodging.md` section 1); no car of their own; no rental where transit works; everyone 25 or older; a safe area within 30 min of the sights at the lowest price found; up to 1 stop with a layover under 4 h; and the bag the lowest fare includes, usually a personal item. List the ones you used on the `Assumed:` line, and say what a carry-on adds when a page shows it.
 8. Show assumptions in one line at the top of the answer, e.g. `Assumed: 2 adults, total budget, no car.`
 9. Flying + no car -> stay must be walkable / transit-rich. See `where-to-stay.md`.
 10. No preamble, no "Great choice!". Questions only.
@@ -100,8 +100,12 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 | Situation | Do |
 |---|---|
 | The way there is still open | Ask the flight questions anyway, worded "If you fly: ...". Skip them only when flying is ruled out (they said drive, bus or train, or "don't want to fly") |
-| Origin not known yet | The drive time cannot be known: ask how they want to get there and whether they have a car |
+| Origin not known yet, or no live map to read the drive time | The drive time cannot be known: ask how they want to get there and whether they have a car |
 | They wrote "no car" and nothing more | It answers both car questions: no car of their own, and no rental. Ask neither |
+| They said "drive" and ruled out a rental ("drive, no car rental") | They drive their own car. Ask neither car question |
+| They ruled out a rental but have not said how they travel | The own-car options are just `Yes / No` |
+| One traveler | Ask "Your age?", and write `1 person` in the title |
+| The city's visitor area has its own name | Use it in place of `Downtown` in the where-to-stay options (Las Vegas: `The Strip`, where Downtown means Fremont Street) |
 | They said they are flying, or gave flight details (stops, bags, an airline) | The way there is settled. Do not ask how they want to get there or about their own car |
 | "A then B" | The order is fixed. Ask about the order only when cities come with none ("A and B") |
 | Day trip, or they already have a place to stay | No hotel-or-Airbnb question and no where-to-stay question |
@@ -119,6 +123,10 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 
 Origin, destination, dates, people and budget are all known, and a live tool is available: look up the lowest fare or ride of any kind first (any stops, smallest bag). If that alone is over ~80% of the budget, no answer to the other questions can save the plan: skip the batch and send the fail-fast answer (`output.md`). Otherwise send the batch as usual.
 
+- They said how they travel: look up only that way. Driving their own car is distance × gas (`drive.md`), which rarely gets near 80%.
+- An undated "from $X" fare on an operator's page is enough for this check. It is never a price for the plan.
+- Nothing readable in one or two tries: skip the check and send the batch.
+
 ## Question wording (use verbatim)
 
 | When | Question | Options |
@@ -129,12 +137,12 @@ Origin, destination, dates, people and budget are all known, and a live tool is 
 | No budget | Total budget for the whole group? | free text |
 | People not said | How many people? | 1 / 2 / 3 / 4+ |
 | Scope ambiguous | Is that total or per person? | Total / Per person |
+| Always | Ages? Oldest and youngest traveler | free text, e.g. `26 and 19` |
 | Drive is possible | How do you want to get there? | Fly / Drive / Bus or train / Cheapest that doesn't eat the trip |
 | Drive is possible | Do you have your own car for the drive? | Yes, my own car / No, I would rent one |
 | They may fly | If you fly: stops? | Nonstop only / 1 stop OK / 2+ stops OK |
 | They may fly | If you fly with a stop: longest layover? | 2 h / 4 h / 6 h / Any |
 | They may fly | If you fly: bags, per person? | Personal item only / Carry-on / Checked bag |
-| Always | Ages? Oldest and youngest traveler | free text, e.g. `26 and 19` |
 | Several cities named | Nights in each city? Fixed order, or cheapest order? | free text / Fixed / Cheapest order |
 | A date but no return and no nights | One way or round trip? | One way / Round trip |
 | Not said | Hotel or Airbnb? | Hotel / Airbnb / Cheapest |
@@ -160,16 +168,16 @@ Accept answers with or without the numbers: `drive, yes, cheapest, no`.
 | Case | Do |
 |---|---|
 | Flexible dates | Search the cheapest window (midweek, off-peak). Show the dates picked. Don't ask |
-| Only a month given | Pick the cheapest matching stretch in that month |
+| Only a month given | Pick the cheapest matching stretch in that month, judged on the way there plus the stay together. Compare its weekends with one flex-days flight search, or one search per weekend (4 at most), then price the stay for the best two. A "long weekend" is 3 nights, Thu–Sun or Fri–Mon |
 | One-way | Price one-way transport; nights from the user, else ask "How many nights?". Layout: "One-way trips" in `output.md` |
 | Day trip (0 nights) | Skip lodging. `--nights 0` |
 | Already there / has transport | `transport: none`; skip origin |
-| International | One line: `Check passport validity + visa/entry rules.` Show prices in the user's currency; note the local currency once if the source price was converted |
+| International | On the `Note:` line: `check passport validity + visa/entry rules` (it may share that line with one other item, joined by ` · `). Show prices in the user's currency; note the local currency once if the source price was converted |
 | Group of 5+ | Airbnb/whole home or 2 rooms. Check vehicle seats (minivan / 2 cars). Flights: price per seat x people |
 | Kids | Count seats for age 2+. Check room max occupancy |
 | Multi-city | Ask nights per city and whether the order is fixed. One shared budget. Layout: "Multi-city" in `output.md`; pricing: `flights.md` |
 | Budget obviously too low | One rule, in `output.md`: "Fail fast" when the way there alone is over ~80% of the budget, otherwise build the plan and let the verdict warn ("Over budget") |
-| Too low, no live prices | Don't quote a minimum. Say `Likely tight — check price` and give links |
+| No live prices at all | Do not judge the budget or quote a minimum. Every cell is `check price` with its link ("No live price" in `output.md`) |
 | Budget in another currency | Keep the user's currency throughout |
 | Vague destination ("somewhere warm") | Anywhere mode: `links.py explore --from ORIGIN`, 3 cheapest-to-reach candidates that match |
 | Dates in the past / impossible | Assume next occurrence; state it |
