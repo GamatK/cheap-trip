@@ -7,7 +7,7 @@ Flights or driving, hotel or Airbnb, a car if you need one, things to do — up 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/GamatK/cheap-trip?style=social)](https://github.com/GamatK/cheap-trip/stargazers)
 
-![Example summary: flight options, stay options, a total against the budget, and ways to save.](assets/demo.svg)
+![A real run: the questions answered in one go, the live price search, then one summary — Las Vegas, 4 people, $1,159 of $2,000.](assets/demo.gif)
 
 A real run, shortened:
 
