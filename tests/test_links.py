@@ -148,6 +148,18 @@ class LinksTest(unittest.TestCase):
         self.assertEqual((t["location"], t["startDate"], t["endDate"]),
                          (["Miami, FL"], ["01/10/2027"], ["01/15/2027"]))
 
+    def test_cars_driver_age(self):
+        u = by_site(links.build("cars", city="Nashville, TN", pickup=CIN, dropoff=COUT, driver_age=21))
+        self.assertEqual(parse_qs(urlsplit(u["turo"]).query)["age"], ["21"])
+        self.assertEqual(parse_qs(urlsplit(u["expedia"]).query)["age"], ["21"])
+        self.assertNotIn("age", parse_qs(urlsplit(by_site(links.build("cars", city="X", pickup=CIN, dropoff=COUT))["turo"]).query))
+        for bad in ("old", 12, 140):
+            with self.assertRaises(ValueError):
+                links.build("cars", city="X", pickup=CIN, dropoff=COUT, driver_age=bad)
+        p = run("cars", "--city", "Nashville, TN", "--pickup", CIN, "--dropoff", COUT, "--driver-age", "23")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("age=23", p.stdout)
+
     def test_activities_sites(self):
         r = links.build("activities", city="Miami, FL")
         self.assertEqual(sites(r), ["groupon", "tripadvisor", "viator", "getyourguide"])

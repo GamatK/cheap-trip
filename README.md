@@ -48,7 +48,7 @@ It still double-checks Google Flights and a booking site, because no single feed
 
 It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, where to stay, whether you have your own car to drive, whether to rent one where you land, the ages of the oldest and youngest traveler, and for flights: stops, longest layover, and what bags you're bringing. Say `just pick` to skip the questions.
 
-In Claude Code you can also start with `/trip`.
+In Claude Code you can also start with `/trip`. Ask it `version` to see which version you have installed.
 
 ## Then change it with one word
 

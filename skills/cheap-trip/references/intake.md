@@ -1,6 +1,6 @@
 # Intake
 
-Goal: get to searching fast. Parse first, assume defaults, ask at most once.
+Goal: ask everything that changes the plan once, in one batch, then search. Read what they already said first and never ask for it again.
 
 ## Required fields
 
@@ -38,8 +38,8 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 
 | User sends | Do |
 |---|---|
-| Nothing usable ("plan a trip", bare `/trip`) | Reply with exactly: `Where, when, how many people, total budget? e.g. "Miami, Mar 12–15, 2 people, $500, from Chicago"` |
-| Shorthand: `LAX → SAN, Jan 15-17, 2p, $500, drive, hotel, no car` | Parse it all; ask nothing |
+| Nothing usable ("plan a trip", bare `/trip`) | Send the whole question batch at once, starting with where, when, leaving from and budget. Never a short first question followed by a second round |
+| Shorthand: `LAX → SAN, Jan 15-17, 2p, $500, drive, hotel, no car` | Parse it all; ask only the rule-2 items it leaves out, in one batch |
 | No destination: "anywhere", "somewhere warm", "where can I go for $400" | Anywhere mode (`SKILL.md`): `links.py explore`, show 3 places |
 | One part only: "just flights", "only a hotel" | Skip the rest; same format |
 | "remember I fly from DEN, 2 of us, hotels, no car" / "my defaults: ..." | `scripts/prefs.py set home=DEN people=2 lodging=hotel car=no`. Reply `Saved: ...` in one line |
@@ -86,7 +86,7 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 
 1. Parse the first message completely before asking anything. Use earlier conversation and memory too.
 2. Always ask these when the user has not said them and they are not saved in `prefs.py`: **how many people, budget, hotel or Airbnb, where to stay, whether they have their own car to drive, and whether to rent a car at the destination**; plus fly or drive when the drive is under ~10 h; **ages of the oldest and youngest traveler**; plus, when flying, **nonstop or stops**, **longest layover** and **bags**. Never fill them with a guess. Everything else: default silently.
-3. ONE batch, up to 12 questions. Each answerable with one tap or one word. Always show the options. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
+3. ONE batch, up to 14 questions, numbered, in this order: where, when, leaving from, budget, people, ages, getting there, own car, flight stops, layover, bags, hotel or Airbnb, where to stay, car where you land. Skip the ones already answered. Each answerable with one tap or one word. Always show the options. End with one example reply line. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
 4. Use the `AskUserQuestion` tool if available. Otherwise a short numbered list, options inline.
 5. Never ask the same thing twice. Never ask a follow-up round; unanswered -> default.
 6. "Just pick" / "whatever" / "surprise me" -> use defaults for everything, ask nothing.
@@ -161,7 +161,7 @@ Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
   "one_way": false,
   "people": {"adults": 2, "kids_ages": []},
   "budget": {"total": 500, "currency": "USD", "as_given": "total", "includes_food": true},
-  "transport": "fly | drive | none | compare",
+  "transport": "fly | drive | bus_train | none | compare",
   "flight": {"max_stops": 1, "max_layover_hours": 4},
   "lodging": "hotel | airbnb | cheapest",
   "own_car": "yes | no",

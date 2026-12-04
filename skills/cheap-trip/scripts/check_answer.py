@@ -148,9 +148,13 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     if len(stripped) > 1 and re.match(r"^\d+\s+(people|person)\b.*budget", stripped[1], re.I):
         errors.append("people and budget belong in the title line, not on a line of their own")
     top = " ".join(stripped[:3])
-    hp = re.search(r"(\d+)\s*(?:people|person|adults?|travelers?|travellers?)", top, re.I)
+    hp = re.search(r"(\d+)\s*(?:people|person|travelers?|travellers?)", top, re.I)
     if people is None and hp:
         people = int(hp.group(1))
+    elif people is None:      # "2 adults + 2 kids": everyone counts
+        groups = re.findall(r"(\d+)\s*(?:adults?|kids?|children|child|teens?|infants?|seniors?)", top, re.I)
+        if groups:
+            people = sum(int(g) for g in groups)
     hb = re.search(r"budget\s+" + MONEY, top, re.I)
     if budget is None and hb:
         budget = _num(hb.group(1))
@@ -182,6 +186,7 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     parking_rows, has_drive, also_checked = 0, False, False
     section_links, car_rows = {}, []
     inst_count, stay_firsts, car_text = {}, [], []
+    activity_each, activity_flat = 0.0, 0.0
     is_route, route_rows = False, 0
     prev_was_table_line = False
 
@@ -296,7 +301,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                         errors.append("stay option %d: Notes must give the minimum check-in age read from the listing (check-in 21+), or say check-in age: ask" % n)
                     if "rating" in col and len(col["rating"]) > 14:
                         errors.append("stay option %d: the Rating cell holds more than the rating; put beds, parking and breakfast in Notes" % n)
-                    if people and people >= 3 and "bed" not in col.get("notes", "").lower():
+                    if people and people >= 3 and not re.search(
+                            r"bed|queen|king|twin|double|full|single|sofa|bunk|futon", col.get("notes", ""), re.I):
                         errors.append("stay option %d: with %d people the Notes must say the beds (e.g. 2 queens)" % (n, people))
             continue
         if s.startswith(("- ", "* ")):
@@ -305,6 +311,13 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                 car_text.append(s)
             if current == "activities" and TOKEN not in s:
                 errors.append("a thing to do has no link: %s" % s[:50])
+            if current == "activities" and "optional" not in s.lower():
+                tail = s.split(TOKEN)[-1]
+                for m_ in re.finditer(MONEY + r"(\s+each)?", tail):
+                    if m_.group(2):
+                        activity_each += _num(m_.group(1))
+                    else:
+                        activity_flat += _num(m_.group(1))
             if current == "save" and (TOKEN not in s or not re.search(MONEY, s)):
                 errors.append("a way to save needs an amount and a link to where it came from: %s" % s[:50])
             continue
@@ -398,6 +411,22 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             errors.append("Flight row (%g) differs from flight option ① (%g)" % (amount, first_price["transport#1"]))
         if re.fullmatch(r"car( ①)?", low) and "car#1" in first_price and abs(first_price["car#1"] - amount) > 2:
             errors.append("Car row (%g) differs from car option ① (%g)" % (amount, first_price["car#1"]))
+    # Every section that shows a price must be in the Total, or the total is too low.
+    labels = [l.lower() for l, _ in total_rows]
+    def _has_row(*starts):
+        return any(l.startswith(starts) for l in labels)
+    if "transport#1" in first_price and not _has_row("flight", "train", "bus", "drive", "route", "ferry"):
+        errors.append("the transport section has a price but the Total has no row for it")
+    if any(stay_firsts) and not _has_row("stay"):
+        errors.append("the Stay section has a price but the Total has no Stay row")
+    if "car#1" in first_price and not _has_row("car"):
+        errors.append("the Car section has a price but the Total has no Car row")
+    activity_cost = activity_each * (people or 1) + activity_flat
+    if activity_cost > 0 and not _has_row("things to do"):
+        errors.append("priced things to do are missing from the Total (mark extras: optional, not in total)")
+    for l_, a_ in computed.items():
+        if l_.lower().startswith("things to do") and activity_cost and abs(a_ - activity_cost) > max(2.0, 0.02 * activity_cost):
+            warnings.append("Things to do row (%g) differs from the bullets (%g for %s people)" % (a_, activity_cost, people or 1))
     stay_rows = [(l, a) for l, a in computed.items() if l.lower().startswith("stay")]
     for idx, (label, amount) in enumerate(stay_rows):     # one row per Stay section, same order
         mn = re.search(r"(\d+)\s+nights?", label)
@@ -449,7 +478,7 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append('priced answer without a "Prices checked {date}" line')
     if not also_checked:
         errors.append('no "Also checked:" line (the alternatives you priced and what each would save)')
-    if ("car" in seen or has_drive) and "stay" in seen and not parking_rows:
+    if ("car" in seen or has_drive) and ("stay" in seen or "activities" in seen) and not parking_rows:
         errors.append("a car is on the trip but there is no 🅿️ Parking section (hotel first, then each activity: place, price, hours)")
     return _result(errors, warnings, mode, computed, stated)
 

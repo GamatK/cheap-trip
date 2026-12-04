@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.10.0 — 2026-12-03
+
+One full pass over every guide and script, instead of one fix per run.
+
+**Rules that contradicted each other**
+- Hotel parking was counted twice (inside the room price and in the Parking row). It now lives in the Parking row only.
+- An older drive-or-fly table recommended long drives that the "cheapest is not slowest" rule forbids. Short trips now override it.
+- The main file pointed at a section that no longer existed ("Budget can't be met"). There is now an "Over budget" section.
+- One line said ages are asked only when flying; they are always asked. Another said to "assume defaults". A shorthand request was told to "ask nothing".
+- Parking was listed as something to estimate, while the checker forbids estimated parking prices.
+
+**A priority order, so new situations don't need new rules**
+What you said, then whether you can do it (ages, beds), then fitting the budget, then your time, then area and quality, then price.
+
+**Checker**
+- Catches a priced section left out of the total, and paid activities left out of it.
+- Counts "2 adults + 2 kids" as four people.
+- Accepts "2 queens" and similar as a bed description (it used to reject its own example).
+- A day trip by car needs a Parking section too.
+
+**Smaller**
+- One batch of questions, always: a bare `/trip` no longer asks a short question first and the rest second.
+- `links.py cars --driver-age N` pre-sets the driver's age on Turo and Expedia.
+- The skill knows its own version: ask it "version". A test keeps the version numbers in step.
+
 ## 0.9.4 — 2026-12-03
 
 From a real run that picked a 10-hour bus each way for a 3-night trip:

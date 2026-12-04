@@ -337,6 +337,57 @@ Pick 1, 2 or 3.
                    .replace("$208 left for food · about $35", "$110 left for food · about $14")
         self.assertEqual(errs(text), [])     # 4 nights in a leap year, whatever year the check runs in
 
+    def test_group_size_and_beds(self):
+        four = GOOD.replace("2 people", "2 adults + 2 kids").replace("| Each | $346 |", "| Each | $204 |") \
+                   .replace("| Things to do | $122 |", "| Things to do | $244 |").replace("$692 of $900", "$814 of $900") \
+                   .replace("| Left for food | $208 |", "| Left for food | $86 |") \
+                   .replace("$208 left for food · about $35", "$86 left for food · about $7") \
+                   .replace("1 queen · check-in 21+", "2 queens · check-in 21+").replace("kitchen · check-in 18+", "king + sofa · check-in 18+") \
+                   .replace("breakfast · check-in 21+", "2 doubles · check-in 21+")
+        r = ca.check(four)
+        self.assertEqual(r["errors"], [])              # 4 people counted; "2 queens" is a bed description
+        self.assertEqual(r["warnings"], [])
+
+    def test_every_priced_section_is_in_the_total(self):
+        no_stay = GOOD.replace("| Stay ① · 3 nights | $294 |\n", "").replace("$692 of $900", "$398 of $900") \
+                      .replace("| Each | $346 |", "| Each | $199 |").replace("| Left for food | $208 |", "| Left for food | $502 |") \
+                      .replace("$208 left for food · about $35", "$502 left for food · about $84")
+        self.assertTrue(has(errs(no_stay), "no Stay row"))
+        no_things = GOOD.replace("| Things to do | $122 |\n", "").replace("$692 of $900", "$570 of $900") \
+                        .replace("| Each | $346 |", "| Each | $285 |").replace("| Left for food | $208 |", "| Left for food | $330 |") \
+                        .replace("$208 left for food · about $35", "$330 left for food · about $55")
+        self.assertTrue(has(errs(no_things), "missing from the Total"))
+        optional = no_things.replace("— $29 each", "— $29 each (optional, not in total)").replace("— $32 each", "— $32 each (optional, not in total)")
+        self.assertEqual(errs(optional), [])
+        wrong = ca.check(GOOD.replace("— $32 each", "— $52 each"))
+        self.assertTrue(any("Things to do row" in w for w in wrong["warnings"]))
+
+    def test_day_trip_with_a_car_needs_parking(self):
+        day = """## Salem · Oct 17 · 2 people · $120
+✅ Fits · $74 left for food
+
+### 🚙 Drive
+- ~$16 gas · 40 m · [route](https://maps.test/r)
+
+### 🎟 Things to do
+- [Witch Museum](https://do.test/1) — $15 each
+
+### 💰 Total
+| | |
+|---|---|
+| Drive | $16 |
+| Things to do | $30 |
+| **Total** | **$46 of $120** |
+| Each | $23 |
+| Left for food | $74 |
+
+Also checked: the train (+$20)
+Prices checked Oct 2 · book nothing yet
+"""
+        self.assertTrue(has(errs(day), "no 🅿️ Parking section"))
+        parked = day.replace("### 💰 Total", "### 🅿️ Parking\n| Near | Park at | Price | Hours |\n|---|---|---|---|\n| Museum | [City garage](https://park.test/1) | free | 24 h |\n\n### 💰 Total")
+        self.assertEqual(errs(parked), [])
+
     def test_wording(self):
         for bad in (GOOD.replace("### ✈️ Flight", "Here's your trip!\n\n### ✈️ Flight"),
                     GOOD + "Let me know if you want changes.\n",

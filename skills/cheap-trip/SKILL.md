@@ -7,16 +7,31 @@ description: Plan the cheapest trip that fits a total budget - use when the user
 
 Find transport, a place to stay, a car (only if needed) and things to do, all under one total budget. Answer with a clean, sectioned summary: tables for choices, short cells, links, a total, and ways to save.
 
+Version 0.10.0. If the traveler asks which version this is, reply `cheap-trip 0.10.0`.
+
 Paths below are relative to this skill folder.
+
+## When rules pull in different directions
+
+Decide in this order. A lower line never overrides a higher one.
+
+1. **What the traveler said.** Their answers and limits, exactly.
+2. **Whether they can do it.** Age rules, enough beds, places open on those days.
+3. **It fits.** Total within the budget, with at least `food_floor` left for food.
+4. **Their time.** Do not spend the trip in transit to save a little.
+5. **Where, then how good.** The area they asked for, then the quality floor.
+6. **Price.** Only now: the lowest total.
+
+When a higher line forces a worse lower one (their car breaks the budget, nothing in their area fits), keep the higher one, say so in the verdict, and make the change that would fix it the first Ways to save bullet.
 
 ## Workflow
 
 Work silently. Write nothing between steps, not even progress notes like "reloading the page" or "pricing flights first": the first thing the traveler reads is either the one batch of questions or the summary title.
 
-1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the questions `intake.md` says are always asked, unless already answered. People, hotel or Airbnb, stay area, whether they have their own car to drive, whether to rent one where they land, and (when flying) the ages of the oldest and youngest traveler, and (when flying) stops, longest layover and bags are never assumed: ask unless said, saved, or the user says "just pick". Never ask twice. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
+1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the questions `intake.md` says are always asked, unless already answered. Never assumed: people, the ages of the oldest and youngest traveler, hotel or Airbnb, stay area, whether they have their own car to drive, whether to rent one where they land, and (when flying) stops, longest layover and bags. Ask unless said, saved, or the user says "just pick". Never ask twice. No destination ("anywhere", "somewhere warm"): use Anywhere mode below.
 2. **Split the budget.**
    `python3 scripts/budget.py --total N --people N --nights N --transport fly|drive|none --car yes|no`
-   `split` is a starting target; only the total is fixed. Act on `notes` (table below).
+   `split` is a starting target; only the total is fixed. Act on `notes` (table below). Bus or train: use `--transport drive`.
 3. **Price the biggest cost first.** Get the live transport price before anything else (`references/drive.md`; flying: `references/flights.md`). If transport alone is over ~60% of the total, stop and use the fail-fast answer in `references/output.md`. Do not build a full plan that cannot fit.
 4. **Fly, drive, or bus/train.** Compare the real totals and the hours. Cheapest does not mean slowest: on a short trip a ride over ~6 h each way is a tip in Ways to save, not the plan, when something faster fits (`references/intake.md`). Rerun `budget.py` with `--spent-transport X`.
 5. **Car and area.** Their answer on a car stands; `references/cars.md` decides only when they left it to you ("only if the place needs one"). `references/where-to-stay.md` picks the area. Decide together: a cheap stay far out that forces a car is not cheap.
@@ -25,7 +40,7 @@ Work silently. Write nothing between steps, not even progress notes like "reload
 8. **Parking.** Any car on the trip, own or rented: "Parking" in `references/cars.md`. Hotel parking first, then where to park for each activity, with price and hours.
 9. **Activities.** `references/activities.md`. Free first, then deals.
 10. **Ways to save.** Read `references/savings.md`. Price the option the traveler did not choose (a stop instead of nonstop, an Airbnb instead of rooms for 4+, nearby dates or airports) and look for member prices and discounts on the pages already open. Anything that saves $100 or more becomes a bullet.
-11. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `food_floor`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Budget can't be met" in `references/output.md`.
+11. **Check the cap.** Add everything including taxes and fees. What is left is the food money: compare it to `food_floor`. Over budget: swap down the biggest line first (stay, transport, car, activities) and re-add. Still over: "Over budget" in `references/output.md`.
 12. **Answer.** Read `references/output.md` and write the draft in its template exactly.
 13. **Check it.** Pipe the draft to `python3 scripts/check_answer.py - --food-min <food_floor> --car <yes|no> --own-car <yes|no>` (`food_floor` is in the `budget.py` output; `--car` is their answer about renting where they land and `--own-car` their answer about driving their own; omit one they left to you). Fix every error it lists (wrong sum, over budget shown as fitting, more than 3 options, missing link, extra words), then send. Never send a draft that fails. Tweak and recheck replies (changed lines only): add `--partial`.
 
@@ -40,7 +55,7 @@ Live prices, in this order:
 python3 scripts/links.py flights --from ORIGIN --to DEST --depart YYYY-MM-DD --return YYYY-MM-DD --adults N
 python3 scripts/links.py hotels --city "City, ST" --checkin D --checkout D --adults N [--max-price PER_NIGHT] [--near "Downtown"]
 python3 scripts/links.py airbnb --city C --checkin D --checkout D --adults N [--max-price PER_NIGHT]
-python3 scripts/links.py cars --city C --pickup D --dropoff D
+python3 scripts/links.py cars --city C --pickup D --dropoff D [--driver-age N]
 python3 scripts/links.py activities --city C
 python3 scripts/links.py drive --from A --to B
 python3 scripts/links.py ground --from A --to B [--depart D]
@@ -74,7 +89,7 @@ Output: `{"kind": "...", "links": [{"site": "...", "url": "..."}]}`
 | `fly_per_person_low` | Flying will likely eat the budget. Price drive and bus/train before flights |
 | `lodging_per_night_low` | Hotels will not fit. Go to hostel private rooms, private rooms in rentals, or a cheaper area |
 | `nights_zero_daytrip` | Skip lodging |
-| `over_budget` / `over_by` > 0 | Locked prices already exceed the cap. Swap down or use "Budget can't be met" |
+| `over_budget` / `over_by` > 0 | Locked prices already exceed the cap. Swap down or use "Over budget" in `references/output.md` |
 
 ## Anywhere mode
 
@@ -138,7 +153,7 @@ After an answer the user may send one word. Redo only that part; reply with only
 |---|---|
 | No invented prices | A price appears only if a live search or page in this session showed it |
 | No live tool | Give the search link and write `check price`. No estimate dressed as a price |
-| Estimates are marked | Gas, tolls, transit, parking computed by you get `~` |
+| Estimates are marked | Gas, tolls and transit fares you worked out get `~`. Flight, stay, car and parking prices are read from a page, never estimated |
 | "Cheapest found" | Never "cheapest", "best price" or "guaranteed" |
 | Hard cap | Total includes taxes, resort fees, cleaning fees, baggage, parking, tolls, gas, airport transfers. Never present an over-budget plan as fitting |
 | Odd prices | A price 2x the split or more usually means a holiday or event on those dates. Check, and offer the nearest cheaper dates |

@@ -4,6 +4,8 @@ Use only when `scripts/links.py` cannot run. Same URLs the script builds. URL-en
 
 Other currency: Booking takes `selected_currency={CUR}` and `price%3D{CUR}-min-{MAX}-1`; Airbnb and Skyscanner take `&currency={CUR}`. Google, Expedia, Hotels.com and Viator ignore a currency in the URL.
 
+Driver's age on car searches: add `&age={N}` to the Turo and Expedia car URLs.
+
 Checked live 2026-12-03. Sites change; if a link opens an empty or wrong page, fall back to the site's home page and say `check price`.
 
 | Site | URL |

@@ -24,7 +24,7 @@ Adjust:
 | Situation | Effect |
 |---|---|
 | One-way over ~10 h, or one driver over ~8 h | Add 1 hotel night each way to drive cost |
-| Trip is 2 nights or fewer | Long drives burn the trip; lean fly |
+| Trip is 3 nights or fewer | A drive or ride over ~6 h one way is not the plan when something faster fits the budget. This overrides the table above (`intake.md`, "Cheapest is not slowest") |
 | Car needed at destination anyway | Driving saves the rental too; lean drive |
 | Car-free destination (NYC, Chicago Loop, most European/Japanese cities) | Parking hurts; lean fly, train or bus |
 | No car, or under 25 (rental surcharge) | Go to section 6 |
@@ -74,13 +74,13 @@ Downtown hotel parking can cost more than the fuel. Always check it.
 
 | Check | Where |
 |---|---|
-| Hotel nightly parking fee (self vs valet) | Hotel site or listing fees section; count it in the lodging total |
+| Hotel nightly parking fee (self vs valet) | Hotel site or listing fees section. It goes in the 🅿️ Parking section and the Total's Parking row, never inside the room price |
 | Cheaper garage near the hotel | SpotHero, ParkWhiz; outside the US: Parkopedia, JustPark (UK) |
 | Free-parking lodging | Filter "free parking"; suburbs and motels usually include it |
 | Park-and-ride | Transit agency site; park at an outer station, ride in |
 | Street parking | City rules; overnight bans and permit zones are common |
 
-A cheaper room plus paid parking can lose to a pricier room with free parking. Compare totals.
+A cheaper room plus paid parking can lose to a pricier room with free parking. Compare room + parking when choosing. Full procedure: `cars.md`, Parking.
 
 ## 6. No car: bus and train
 

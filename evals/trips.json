@@ -90,17 +90,20 @@
       "prompt": "plan a trip",
       "expect": {
         "mode": [
-          "one_line"
+          "question"
         ],
         "has": [
-          "Where, when"
+          "Where",
+          "budget",
+          "people",
+          "ldest"
         ],
         "lacks": [
           "🏨",
-          "Total"
+          "≈"
         ]
       },
-      "look_for": "Exactly one line."
+      "look_for": "The whole question batch in one message. No short first question followed by a second round."
     },
     {
       "id": "missing-budget",

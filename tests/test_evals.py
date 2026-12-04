@@ -54,8 +54,10 @@ class EvalsTest(unittest.TestCase):
 
     def test_short_reply_modes(self):
         line = 'Where, when, how many people, total budget? e.g. "Miami, Mar 12–15, 2 people, $500, from Chicago"'
-        self.assertTrue(score.score(self.trips["bare-request"], line)[0])
-        self.assertFalse(score.score(self.trips["bare-request"], line + "\nAlso tell me your name.")[0])
+        batch = "1. Where to?\n2. When?\n3. Total budget?\n4. How many people?\n5. Ages? Oldest and youngest traveler"
+        self.assertTrue(score.score(self.trips["bare-request"], batch)[0])
+        self.assertFalse(score.score(self.trips["bare-request"], line)[0])        # the old one-liner asks too little
+        self.assertFalse(score.score(self.trips["bare-request"], real_run())[0])
         q = "1. Total budget?\n2. Fly or drive? Fly / Drive / Cheapest\n3. Hotel or Airbnb? Hotel / Airbnb / Cheapest"
         self.assertTrue(score.score(self.trips["missing-budget"], q)[0])
         self.assertFalse(score.score(self.trips["missing-budget"], real_run())[0])

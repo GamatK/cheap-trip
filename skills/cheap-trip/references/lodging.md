@@ -61,7 +61,9 @@ Same property on several sites -> link the cheapest found all-in price. Link the
 
 Compare **total for the stay**, then divide by nights for the displayed `/night`.
 
-Total = room rate × nights + taxes + resort/destination/amenity fee + cleaning fee + service fee + parking (if driving) + tourist tax paid on site.
+Total = room rate × nights + taxes + resort/destination/amenity fee + cleaning fee + service fee + tourist tax paid on site.
+
+Parking is not part of the room price: it has its own row in the 🅿️ Parking section and the Total. On a trip with a car, choose between stays on room + parking, then show the two separately.
 
 | Fee trap | Where | What to do |
 |---|---|---|

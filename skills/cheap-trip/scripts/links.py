@@ -252,21 +252,30 @@ def airbnb(city, checkin, checkout, adults=2, max_price=None, currency="USD"):
     ]
 
 
-def cars(city, pickup, dropoff):
+def cars(city, pickup, dropoff, driver_age=None):
     city = _text(city, "city")
     pu = _date(pickup, "pickup")
     do = _date(dropoff, "dropoff")
     if do < pu:
         raise ValueError("dropoff is before pickup")
+    age = []
+    if driver_age not in (None, ""):
+        try:
+            years = int(str(driver_age).strip())
+        except ValueError:
+            raise ValueError("driver age must be a whole number")
+        if not 16 <= years <= 99:
+            raise ValueError("driver age must be between 16 and 99")
+        age = [("age", years)]       # Turo keeps it (checked live); Expedia accepts it
     return [
         _link("kayak", "https://www.kayak.com/cars/%s/%s/%s?sort=price_a"
               % (_kayak_slug(city), pu.isoformat(), do.isoformat())),
         _link("expedia", "https://www.expedia.com/carsearch?" + _qs([
             ("locn", city), ("date1", _us_date(pu)), ("date2", _us_date(do)),
-            ("time1", "1000AM"), ("time2", "1000AM")])),
+            ("time1", "1000AM"), ("time2", "1000AM")] + age)),
         _link("turo", "https://turo.com/us/en/search?" + _qs([
             ("location", city), ("startDate", _us_date_padded(pu)), ("startTime", "10:00"),
-            ("endDate", _us_date_padded(do)), ("endTime", "10:00"), ("sortType", "PRICE")])),
+            ("endDate", _us_date_padded(do)), ("endTime", "10:00"), ("sortType", "PRICE")] + age)),
     ]
 
 
@@ -408,7 +417,7 @@ def build(kind, **kwargs):
       flights:    origin, dest, depart, return_date=None, adults=2, currency="USD"
       hotels:     city, checkin, checkout, adults=2, max_price=None, near=None, currency="USD"
       airbnb:     city, checkin, checkout, adults=2, max_price=None, currency="USD"
-      cars:       city, pickup, dropoff
+      cars:       city, pickup, dropoff, driver_age=None
       activities: city
       drive:      origin, dest
       ground:     origin, dest, depart=None
@@ -462,6 +471,7 @@ def _parser():
     s.add_argument("--city", required=True)
     s.add_argument("--pickup", required=True, metavar="YYYY-MM-DD")
     s.add_argument("--dropoff", required=True, metavar="YYYY-MM-DD")
+    s.add_argument("--driver-age", dest="driver_age", metavar="YEARS", help="sets the driver's age on Turo and Expedia")
 
     s = sub.add_parser("activities", help="groupon, tripadvisor, viator, getyourguide")
     s.add_argument("--city", required=True)

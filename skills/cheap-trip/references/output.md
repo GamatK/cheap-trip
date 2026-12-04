@@ -67,7 +67,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 
 | Part | Rule |
 |---|---|
-| Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. The only thing allowed under it is one short `Assumed:` line when a default was used |
+| Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. Always `N people` (with children: `4 people (2 kids)`). Under it comes the verdict line, then at most one short `Assumed:` line when a default was used |
 | Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $249 left for food · about $28 a person a day` (left ÷ people ÷ nights, so they can judge it themselves) when the total is within budget and at least `food_floor` (from `budget.py`) is left. Otherwise `⚠️ $47 over, nothing left for food · fix below` or `⚠️ Fits, but only $20 left for food · fix below`. A ⚠️ always comes with a fix as the first Ways to save bullet |
 | Sections | Always in this order. A blank line before every `###`. Drop a section the trip does not need (no Flight section on a road trip) |
 | Option rows | Start with ① ② ③. Max 3. Cheapest first. The pick you counted in the total has its price in **bold** |
@@ -80,7 +80,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 | 🎟 Things to do | Up to 5 bullets, at least one free. Price per person, written `$37 each`. When money is left beyond the food floor, include 1 or 2 paid highlights the place is known for and count them in the total. A paid one that would not fit is written `$32 each (optional, not in total)` |
 | 🅿️ Parking | **Whenever there is a car on the trip** (own or rented). One row per place they will park: the hotel first, then each activity or area. The closest lot or garage that is also the cheapest found, as a link, with its price and its opening hours, all read live (see `cars.md`). Unknown: `check price` / `check hours`, never a guess. Free at the hotel: say `included at the hotel`. The Total gets a Parking row |
 | Also checked | One line above "Prices checked": every alternative you priced that did not make Ways to save, with its result: `Also checked: 1 stop (saves $38) · Airbnb (no saving) · Sat–Tue (saves $20)`. It proves the search happened. Never list something you did not price |
-| 💰 Total | One row per section with what it adds for the whole group, then **Total**, then `Each` (2+ people), then `Left for food`. The rows must add up to the Total |
+| 💰 Total | One row per section with what it adds for the whole group, then **Total**, then `Each` (2+ people), then `Left for food`. The rows must add up to the Total. Every section that shows a price has a row here; leaving one out makes the total wrong. Hotel parking is in the Parking row, never inside the stay |
 | 💡 Ways to save | See `savings.md`. Up to 4 bullets, each with a real number and a link. No tip worth showing: drop the section |
 | Last line | `Prices checked {date} · book the {flight|stay} first`. Flight first when flying |
 
@@ -189,6 +189,15 @@ Pick 1, 2 or 3.
 - A 🚙 row is priced the way they travel: their own car is gas only (`~$70 gas`); no car of their own means the rental total for the trip, never "from $X + fees".
 - They named places to skip, or say "been there": leave those out and show three new ones.
 ```
+
+## Over budget
+
+Nothing within the traveler's answers fits. Show the plan with their answers anyway:
+
+- Verdict: `⚠️ $312 over · fix below`, or `⚠️ Fits, but only $20 left for food · fix below`.
+- Total row: `**$2,612 of $2,300 — $312 over**`. Left for food is the real negative number.
+- First Ways to save bullet: the single change that makes it fit, with its saving. Then the next best.
+- Far out of reach (more than twice the budget): say the lowest total found and the nearest trip that would fit (fewer nights, a closer place).
 
 ## One-way trips
 

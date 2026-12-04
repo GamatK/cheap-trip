@@ -36,7 +36,7 @@ Rules:
 
 ## 3. Search procedure
 
-1. Run `python3 scripts/links.py cars --city C --pickup YYYY-MM-DD --dropoff YYYY-MM-DD`. Returns Kayak, Expedia and Turo links.
+1. Run `python3 scripts/links.py cars --city C --pickup YYYY-MM-DD --dropoff YYYY-MM-DD --driver-age N` (the oldest traveler's age; it pre-sets the age on Turo and Expedia, set it by hand on the others). Returns Kayak, Expedia and Turo links.
 2. Open each link (browser or web search). For each, take the cheapest car that seats the group plus bags.
 3. Record the **all-in checkout total**, not the daily headline rate. On Turo include trip fee, the cheapest acceptable protection plan and delivery. On rental sites include taxes and fees.
 4. Re-run with an **off-airport / city pickup**. Often cheaper (no airport fees). Add the transfer cost both ways (transit fare or rideshare) and check the branch opening hours against arrival and departure times. Keep whichever total is lower.
@@ -107,7 +107,7 @@ A car is not priced until its parking is. Do this for a rental and for the trave
 3. **Each activity or area they will drive to:** the closest lot that is also the cheapest found. The attraction's own "parking" page first, then the apps. A deal found on Groupon or elsewhere gets the same: where to park for it.
 4. **Read and report three things:** the place (as a link), the price (`$12/day`, `$3/h`, `free`), and the hours it is open, with overnight rules when they stay late. Street parking only with the posted rule read live.
 5. Not readable: `check price` and `check hours` with the search link. Never a guessed rate.
-6. Add it up into the Total's Parking row: nights at the hotel + each paid visit.
+6. Add it up into the Total's Parking row: nights at the hotel + each paid visit. It is counted there only, never also inside the room price.
 
 These go in the 🅿️ Parking section (`output.md`): one row per place, hotel first.
 
