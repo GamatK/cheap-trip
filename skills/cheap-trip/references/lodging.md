@@ -172,6 +172,7 @@ The area they asked for outranks price. Inside the area first; a place outside i
 - Compare **total for the group for the stay**: `rooms × all-in rate × nights` vs. rental all-in total.
 - Search with the real headcount; never 2 adults for a group of 5.
 - Count real beds, not sofa beds, unless the user said that is fine.
+- 5 or more people: a stay whose beds you could not read is never option ① while one with known beds exists. If none has, say `beds for 5: ask before booking` in Notes.
 - Kids: enter ages when the site asks; many hotels sleep kids free in existing beds.
 - Displayed price is the group total per night; add per-person in brackets if the group splits costs.
 

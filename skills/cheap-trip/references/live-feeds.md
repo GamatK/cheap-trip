@@ -20,9 +20,9 @@ Checked live 2026-12-03. Tool names may carry a prefix (`mcp__...__search-flight
 | `currency` | The budget currency. **Defaults to EUR**: always set it |
 | `price_to` | Do not set it. A cap hides the real fare and returns nothing when the cheapest flight is above it |
 | `departureDateFlexDays`, `returnDateFlexDays` | 1-3 when dates are flexible |
-| `max_sector_stopovers` | What the traveler accepted: `0` nonstop only, `1`, or `2`. Default `1` |
-| `stopover_to` | Their longest layover, in hours |
-| `allow_overnight_stopovers` | `false` |
+| `max_sector_stopovers` | What the traveler accepted: `0` nonstop only, `1`, or `2` (any number of stops: `2`). Default `1` |
+| `stopover_to` | Their longest layover, in hours. They said any: leave it out |
+| `allow_overnight_stopovers` | `false`, unless they said any layover is fine |
 | `allow_self_transfer` | `false` unless the user accepts separate tickets |
 | `sort` | `price` |
 

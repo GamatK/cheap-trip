@@ -1,6 +1,6 @@
 # Test trips
 
-23 trips that cover what people really ask: fly, drive, bus, one way, several cities, no destination, impossible budget, one part only, groups, kids, travelers under 21, other currencies, no web search, and follow-ups.
+24 trips that cover what people really ask: fly, drive, bus, one way, several cities, no destination, no budget, impossible budget, one part only, groups, kids, travelers under 21, other currencies, no web search, and follow-ups.
 
 "Better" should be measured, not guessed. Run these before and after any change to the skill.
 
@@ -37,6 +37,7 @@ A pass means the answer is well-formed and honest about what it could not price.
 | 2026-12-04 | 0.10.0 plus the fixes from the first run | 6 fresh agents | same | 6 | 6 |
 | 2026-12-04 | 0.11.0 | 7 fresh agents, the trips never run before | same; one trip with no live tools on purpose | 7 | 6 |
 | 2026-12-04 | 0.12.0 | 1 fresh agent, `hostel-budget` again | same | 1 | 1 |
+| 2026-12-04 | 0.13.0 | 1 fresh agent, the new `no-budget` trip | same | 1 | 1 |
 
 The answers are in [runs/](runs). Scores are as measured when each run finished.
 
@@ -50,6 +51,8 @@ The scorer passed `hostel-budget`, but the answer was poor: €162 over, with ho
 
 **Fourth run.** `hostel-budget` on 0.12.0: €17 over instead of €162, with a guesthouse room as the stay and the hostels as tips marked "if the room is private", because the feed does not say dorm or private. Better, still not a plan that fits.
 
-**Every one of the 23 trips has now been run at least once.** Only `hostel-budget` has been run on the current version; the other 22 were run on 0.10.0 or 0.11.0.
+**Fifth run.** `no-budget`, added after a real traveler answered "I don't know my budget": asked once, took the answer, and built the lowest-priced plan found ($4,342 for five, hotel taxes and carry-on fees marked as not included).
+
+**Every one of the 24 trips has now been run at least once.** Only `no-budget` has been run on the current version; the others were run on 0.10.0 to 0.12.0. Rules added later mean some early answers would no longer pass.
 
 **What the runs showed beyond the score.** Without a browser, most travel sites return empty pages, so prices rested on the two feeds alone: stays came back "before taxes", beds and check-in ages often "ask", cars "check price". Answers were honest about it, but thinner than a run with a browser. Every tester also reported instructions that were unclear or contradicted each other; those reports drove versions 0.10.0 to 0.12.0. The flight feed often carried a single airline on a route, so some plans look dearer than a search in a browser would show.

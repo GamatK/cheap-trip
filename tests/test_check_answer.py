@@ -398,6 +398,8 @@ Prices checked Oct 2 · book nothing yet
         self.assertTrue(has(errs(mixed), "cannot say it fits"))
         warned = mixed.replace("✅ Fits · $208 left for food · about $35 a person a day", "⚠️ Getting around not priced · $248 left before it")
         self.assertEqual(errs(warned), [])
+        # the rows that are priced must still add up to the Total
+        self.assertTrue(has(errs(warned.replace("| Things to do | $122 |", "| Things to do | $22 |")), "the priced rows give"))
 
     def test_lean_food_floor_without_a_flag(self):
         lean = GOOD.replace("2 people · $900", "2 people · $800").replace("$692 of $900", "$692 of $800") \
@@ -424,6 +426,27 @@ Prices checked Oct 2 · book nothing yet
         # with taxes known the same plan simply fits, and a warning would be wrong
         taxed = warned.replace(" · before taxes", "")
         self.assertTrue(has(errs(taxed), "verdict warns, but the plan fits"))
+
+    def test_no_budget_set(self):
+        plan = GOOD.replace("2 people · $900", "2 people · no budget set") \
+                   .replace("✅ Fits · $208 left for food · about $35 a person a day",
+                            "💵 Lowest found: $692 · about $346 each · food not included") \
+                   .replace("**$692 of $900**", "**$692**").replace("| Left for food | $208 |\n", "")
+        r = ca.check(plan)
+        self.assertEqual(r["errors"], [])
+        self.assertEqual(r["computed"]["total"], 692.0)
+        self.assertTrue(has(errs(plan.replace("💵 Lowest found: $692", "✅ Cheapest found: $692")), "nothing to fit"))
+        self.assertTrue(has(errs(plan.replace("**$692**", "**$692 of $900**")), "just the sum"))
+        self.assertTrue(has(errs(plan.replace("| Each | $346 |", "| Each | $346 |\n| Left for food | $208 |")), "no Left for food row"))
+        self.assertTrue(has(errs(plan.replace("Lowest found: $692", "Lowest found: $650")), "must give the trip total"))
+        self.assertTrue(has(errs(plan.replace("| Things to do | $122 |", "| Things to do | $100 |")), "does not add up"))
+        untaxed = plan.replace("1 queen · check-in 21+", "1 queen · check-in 21+ · before taxes")
+        self.assertTrue(has(errs(untaxed), "before hotel taxes"))
+        self.assertEqual(errs(untaxed.replace("$692 ·", "$692 before hotel taxes ·")), [])
+        self.assertTrue(has(errs(plan.replace("Also checked: Airbnb (no saving) · Wed–Sat (saves $30)\n", "")), "Also checked"))
+        # and a budgeted plan cannot borrow the no-budget verdict
+        self.assertTrue(has(errs(GOOD.replace("✅ Fits · $208 left for food · about $35 a person a day",
+                                              "💵 Lowest found: $692 · about $346 each")), "only for a trip with no budget"))
 
     def test_fail_fast_needs_a_date_and_priced_ways_out(self):
         ff = """## Tokyo · Mar 12–19 · 2 people · $600

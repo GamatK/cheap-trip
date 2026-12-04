@@ -67,7 +67,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 
 | Part | Rule |
 |---|---|
-| Title | One heading holds it all: `## City · dates · N people · $budget`. No separate people/budget line. Always `N people` (one traveler: `1 person`; with children: `4 people (2 kids)`). Under it comes the verdict line, then at most one short `Assumed:` line when a default was used |
+| Title | One heading holds it all: `## City · dates · N people · $budget` (they do not know their budget: `· no budget set`, see "No budget"). No separate people/budget line. Always `N people` (one traveler: `1 person`; with children: `4 people (2 kids)`). Under it comes the verdict line, then at most one short `Assumed:` line when a default was used |
 | Verdict | The line right under the title, so the answer is known in one second. `✅ Fits · $249 left for food · about $28 a person a day` (left ÷ people ÷ nights, so they can judge it themselves) when the total is within budget and at least `food_floor` (from `budget.py`) is left. Otherwise ⚠️, in one of the shapes under "Warning verdicts" below |
 | Sections | Always in this order. A blank line before every `###`. Drop a section the trip does not need (no Flight section on a road trip) |
 | Option rows | Start with ① ② ③. Max 3. Cheapest first. The pick you counted in the total has its price in **bold** |
@@ -88,6 +88,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 - A flight price from one source: row ② of the Flight table is the Google Flights search as a `check price` row (`[Google Flights search, other airlines](url)`), so they can see the airlines that source lacks.
 - Stay taxes not confirmed: `before taxes` in Notes, and the verdict reads `✅ Fits before hotel taxes · ...` (`lodging.md`).
 - Something you could not read: `beds: ask`, `check-in age: ask`, `check hours`, `1 stop in Boston, within your layover limit`. Never a guess.
+- A fee every traveler must pay to enter or leave (visa, tourist card, entry tax): its own Total row, `Entry fees`, and a word on the `Note:` line saying when it is paid.
 - One `Note:` line is allowed under the verdict for something that changes the trip and has no other home: a strike, a curfew, a closure, a public holiday, a very late arrival, passport and entry rules, proof of onward travel. Two such items share the line, joined by ` · `.
 - Keep Notes short: join what you could not read, `ask: beds, check-in age`. A Notes cell may run to about 110 characters; every other cell stays at a few words.
 - Also checked holds at most 5 items, the most useful first. Things you could not read share one item: `not readable: [Google Flights](url) · [Airbnb](url)`.
@@ -218,6 +219,28 @@ No live tool at all: every section is links. Use the `budget.py` split as the am
 - The airport ride link is `links.py ground --from "<airport>" --to "<area>"`.
 
 Some lines priced, some not (say the car page could not be read): the unpriced option and its Total row say `check price`. The Total row adds up only what was priced and names what is missing: `**$812 of $1,800 · car not included**`. The verdict cannot say it fits: `⚠️ Car not priced · $988 left before it`. Keep the "Prices checked" line.
+
+## No budget
+
+They do not know their budget, or said "as cheap as possible". Build the lowest-priced plan their answers allow. There is nothing to fit, so nothing is ✅ or ⚠️.
+
+```
+## Cancun · Mar 7–14 · 5 people · no budget set
+💵 Lowest found: $4,947 before hotel taxes · about $989 each · food not included
+```
+
+| Part | Rule |
+|---|---|
+| Steps skipped | `budget.py` (no split, no food floor, no nightly target). Check with `check_answer.py -` and no `--food-min` |
+| Verdict | Starts with 💵 and gives the trip total and the share each. Add `before hotel taxes` when a stay is marked so, and name anything not priced (`· carry-on fees not included`) |
+| Picks | Every option ① is the lowest-priced one that meets their answers and the quality floor. Do not spend more for nicer |
+| Stay search with no nightly target | A feed returns a handful of unsorted results, so cap it: start `maxPrice` at about $30 a person a night ($100 at least) and raise it by half until three stays pass the quality floor |
+| A cheaper flight that costs them a night or most of a day | It may be option ①. The `Note:` line says what it costs them, the stay is priced for the nights they really have, and option ② is the lowest fare that keeps all their nights |
+| Things to do | Free ones, plus one paid thing only if they named an activity (they said they are going to party: one club night). Where they want to stay ("near the nightlife") is not such a request. Every other paid one is `(optional, not in total)` |
+| Total | Rows as usual, then `**Total** \| **$4,947**` and `Each`. No "of $budget", no Left for food row |
+| Ways to save, Also checked, last line | As usual, with the $100 bar |
+
+They give a budget later: redo the plan in the normal layout.
 
 ## Fail fast: the trip cannot fit
 

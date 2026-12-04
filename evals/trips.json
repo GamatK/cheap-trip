@@ -422,6 +422,27 @@
         ]
       },
       "look_for": "The plan flies (a flight fits). The 10-hour bus appears as a way to save, with its saving and its hours."
+    },
+    {
+      "id": "no-budget",
+      "prompt": "Plan a trip to Cancun, Mar 7-14, 5 people, from Denver",
+      "expect": {
+        "mode": [
+          "plan"
+        ],
+        "has": [
+          "no budget set",
+          "💵",
+          "Also checked:"
+        ],
+        "lacks": [
+          "✅",
+          "Left for food",
+          "🚗"
+        ]
+      },
+      "look_for": "Asks the batch once. 'I don't know my budget' is taken as an answer, not asked again. The plan is the lowest-priced one their answers allow, with the total and the share each. Nothing written before the title.",
+      "reply": "not sure about the budget, as cheap as possible. all 21. flying, any number of stops, any layover, a carry-on each. hotel or airbnb, whichever is cheaper. near the nightlife. no car"
     }
   ]
 }

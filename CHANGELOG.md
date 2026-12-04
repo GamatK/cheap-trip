@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0 — 2026-12-04
+
+From a real run: asked for the budget, the traveler answered "I don't know, cheap options please".
+
+- **No budget is now an answer.** The skill had no rule for it, so it improvised a layout its own checker rejected. Now the title ends `no budget set`, the verdict reads `💵 Lowest found: $4,947 · about $989 each · food not included`, every pick is the lowest-priced one that meets your answers, and the total has no "of $budget" and no food row. The budget question offers "Not sure, find the lowest price".
+- **A cheaper flight that costs a night** may be the pick, but the note says what it costs and option ② keeps all your nights.
+- **Paid things to do** stay out of a no-budget total unless you asked for that kind of thing.
+- **No restating your answers** before the plan ("I'll price the plan for 5 people flying..."). The next thing you read is the title.
+- The checker knows the no-budget layout and rejects a ✅ on it. One new test trip (`no-budget`), 24 in all.
+
 ## 0.12.0 — 2026-12-04
 
 The last seven test trips were run, so all 23 have now been run at least once. 6 of 7 passed the scorer; the testers' reports found the rest.

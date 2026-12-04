@@ -7,7 +7,7 @@ description: Plan the cheapest trip that fits a total budget - use when the user
 
 Find transport, a place to stay, a car (only if needed) and things to do, all under one total budget. Answer with a clean, sectioned summary: tables for choices, short cells, links, a total, and ways to save.
 
-Version 0.12.0. If the traveler asks which version this is, reply `cheap-trip 0.12.0`.
+Version 0.13.0. If the traveler asks which version this is, reply `cheap-trip 0.13.0`.
 
 Paths below are relative to this skill folder.
 
@@ -26,12 +26,12 @@ When a higher line forces a worse lower one (their car breaks the budget, nothin
 
 ## Workflow
 
-Work silently. Write nothing between steps, not even progress notes like "reloading the page" or "pricing flights first": the first thing the traveler reads is either the one batch of questions or the summary title.
+Work silently. Write nothing between steps, not even progress notes like "reloading the page" or "pricing flights first": the first thing the traveler reads is either the one batch of questions or the summary title. After they answer the questions, do not confirm or repeat their answers ("I'll price the plan for 5 people flying..."): go straight to the tools, and the next thing they read is the title.
 
 1. **Intake.** Run `python3 scripts/prefs.py show`: saved values are this traveler's defaults (what they type now always wins). Read `references/intake.md`. Need: origin, destination, dates, people, total budget. Ask for everything missing in ONE batch, together with the questions `intake.md` says are always asked, unless already answered. Never assumed: people, the ages of the oldest and youngest traveler, hotel or Airbnb, stay area, whether they have their own car to drive, whether to rent one where they land, and (when flying) stops, longest layover and bags. Ask unless said, saved, or the user says "just pick". Never ask twice. No destination ("anywhere", "somewhere warm"): use Anywhere mode below. Trip basics all known and the budget looks far too small: check the lowest fare first and fail fast instead of asking (`intake.md`, "Check the budget before asking the rest").
 2. **Split the budget.**
    `python3 scripts/budget.py --total N --people N --nights N --transport fly|drive|none --car yes|no`
-   `split` is a starting target; only the total is fixed. Act on `notes` (table below). Bus or train: use `--transport drive`. One part only (just a hotel, just flights): skip this step; the cap they gave is the budget.
+   `split` is a starting target; only the total is fixed. Act on `notes` (table below). Bus or train: use `--transport drive`. One part only (just a hotel, just flights): skip this step; the cap they gave is the budget. They do not know their budget: skip this step and step 11, and build the lowest-priced plan in the "No budget" layout of `references/output.md`.
 3. **Price the biggest cost first.** Get the live transport price before anything else (`references/drive.md`; flying: `references/flights.md`). If the cheapest way there, with their bags, is over ~80% of the total and a second source confirms it, stop and use "Fail fast" in `references/output.md`. Otherwise build the plan; the verdict warns if it ends up over.
 4. **Fly, drive, or bus/train.** Compare the real totals and the hours. Cheapest does not mean slowest: on a short trip a ride over ~6 h each way is a tip in Ways to save, not the plan, when something faster fits (`references/intake.md`). Rerun `budget.py` with `--spent-transport X`.
 5. **Car and area.** Their answer on a car stands; `references/cars.md` decides only when they left it to you ("only if the place needs one"). `references/where-to-stay.md` picks the area. Decide together: a cheap stay far out that forces a car is not cheap.
@@ -129,7 +129,7 @@ After an answer the user may send one word. Redo only that part; reply with only
 |---|---|
 | Read first | `prefs.py show` at the start of every trip. Saved values replace questions, and are listed on the `Assumed:` line |
 | Write only on a yes | Save when the user says "remember" or agrees to the offer below. Never silently |
-| Offer once | Optional. After the first priced plan (✅ or ⚠️) with nothing saved, the one allowed question is: `Save DEN · 2 people · hotel · no car as your defaults?` It lists only what the traveler told you, never a default you chose. Not after an answer with no prices, and not again in that chat |
+| Offer once | Optional. After the first priced plan (✅, ⚠️ or 💵) with nothing saved, the one allowed question is: `Save DEN · 2 people · hotel · no car as your defaults?` It lists only what the traveler told you, never a default you chose. Not after an answer with no prices, and not again in that chat |
 | Nothing personal | No names, emails, document, card or loyalty numbers. The script refuses them; do not work around it |
 | No lasting disk | In a sandbox that resets between chats the file is lost. Use the host's memory feature if there is one; otherwise say once that defaults last for this chat only |
 

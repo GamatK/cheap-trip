@@ -162,6 +162,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     elif budget is None and _prices(LINK.sub(TOKEN, title)):
         budget = _prices(LINK.sub(TOKEN, title))[-1]
     per_night_cap = bool(re.search(r"/\s*night", top))
+    # "## City · dates · N people · no budget set": they do not know their budget.
+    no_budget = bool(re.search(r"\bno budget\b", title, re.I))
     if nights is None:
         nights = _nights(title)
 
@@ -331,7 +333,7 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         if s.startswith("Also checked:"):
             also_checked = True
             continue
-        if s.startswith(("✅", "⚠")):
+        if s.startswith(("✅", "⚠", "💵")):
             verdict = s
             continue
         prose_lines += 1
@@ -388,20 +390,28 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         return _result(errors, warnings, mode, {}, stated)
 
     m = re.search(MONEY + r"\s+of\s+" + MONEY, total_cell)
-    if not m:
-        errors.append("Total row must read: **$sum of $budget**")
-        return _result(errors, warnings, mode, {}, stated)
-    total, line_budget = _num(m.group(1)), _num(m.group(2))
-    stated.update(total=total, budget=line_budget)
-    if budget is not None and not per_night_cap and abs(budget - line_budget) > 0.5:
-        errors.append("budget under the title (%g) and in the Total row (%g) differ" % (budget, line_budget))
+    if no_budget:
+        m1 = re.search(MONEY, total_cell)
+        if m or not m1:
+            errors.append("with no budget set, the Total row reads just the sum: **$4,947**")
+            return _result(errors, warnings, mode, {}, stated)
+        total, line_budget, over = _num(m1.group(1)), None, 0.0
+        stated.update(total=total)
+    else:
+        if not m:
+            errors.append("Total row must read: **$sum of $budget**")
+            return _result(errors, warnings, mode, {}, stated)
+        total, line_budget = _num(m.group(1)), _num(m.group(2))
+        stated.update(total=total, budget=line_budget)
+        if budget is not None and not per_night_cap and abs(budget - line_budget) > 0.5:
+            errors.append("budget under the title (%g) and in the Total row (%g) differ" % (budget, line_budget))
 
-    over = total - line_budget
-    says_over = bool(re.search(r"\bover\b", total_cell, re.I))
-    if over > 0.5 and not says_over:
-        errors.append("over budget by %g but presented as fitting" % over)
-    if over <= 0.5 and says_over:
-        errors.append('says "over" but the total is within the budget')
+        over = total - line_budget
+        says_over = bool(re.search(r"\bover\b", total_cell, re.I))
+        if over > 0.5 and not says_over:
+            errors.append("over budget by %g but presented as fitting" % over)
+        if over <= 0.5 and says_over:
+            errors.append('says "over" but the total is within the budget')
 
     computed = {}
     unpriced = False
@@ -411,11 +421,13 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             unpriced = True
             continue
         computed[label] = p[0]
+    row_sum = round(sum(computed.values()), 2)
     if not unpriced:
-        row_sum = round(sum(computed.values()), 2)
         computed["total"] = row_sum
-        if abs(row_sum - total) > max(2.0, 0.01 * total):
-            errors.append("total does not add up: rows give %g, Total row says %g" % (row_sum, total))
+    # With a row marked check price, the Total still adds up everything that was priced.
+    if abs(row_sum - total) > max(2.0, 0.01 * total):
+        errors.append("total does not add up: %s give %g, Total row says %g"
+                      % ("the priced rows" if unpriced else "rows", row_sum, total))
 
     for label, amount in list(computed.items()):
         low = label.lower()
@@ -456,6 +468,9 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("per-person share is wrong: %g each, expected %g" % (_prices(each_cell)[0], round(total / people)))
     if each_cell and people == 1:
         warnings.append('"Each" shown for one traveler')
+    if no_budget:
+        return _finish_no_budget(errors, warnings, mode, computed, stated, total, verdict, untaxed, unpriced,
+                                 food_cell, checked, also_checked, seen, has_drive, parking_rows)
     left = line_budget - total
     if food_cell:
         if not _prices(food_cell):
@@ -475,6 +490,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("a stay is marked before taxes, so the verdict must read: ✅ Fits before hotel taxes · ...")
     if verdict is None:
         errors.append("no verdict line under the title (✅ Fits · ... or ⚠️ ...)")
+    elif verdict.startswith("💵"):
+        errors.append("a 💵 verdict is only for a trip with no budget (title ends: no budget set)")
     elif verdict.startswith("✅") and (over > 0.5 or tight):
         errors.append("verdict says it fits, but %s" % ("the plan is over budget" if over > 0.5 else "too little is left for food (%g)" % left))
     elif verdict.startswith("✅") and unpriced:
@@ -499,6 +516,33 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("over budget or no food money, with no fix in Ways to save")
     if not food_cell and over <= 0.5 and not per_night_cap:
         warnings.append('no "Left for food" row (fine only if the budget excludes food)')
+    if not checked:
+        errors.append('priced answer without a "Prices checked {date}" line')
+    if not also_checked:
+        errors.append('no "Also checked:" line (the alternatives you priced and what each would save)')
+    if ("car" in seen or has_drive) and ("stay" in seen or "activities" in seen) and not parking_rows:
+        errors.append("a car is on the trip but there is no 🅿️ Parking section (hotel first, then each activity: place, price, hours)")
+    return _result(errors, warnings, mode, computed, stated)
+
+
+def _finish_no_budget(errors, warnings, mode, computed, stated, total, verdict, untaxed, unpriced,
+                      food_cell, checked, also_checked, seen, has_drive, parking_rows):
+    """They do not know their budget: there is nothing to fit, so no ✅/⚠️ and no food row."""
+    shape = "💵 Lowest found: $4,947 · about $989 each · food not included"
+    if verdict is None:
+        errors.append("no verdict line under the title (%s)" % shape)
+    elif not verdict.startswith("💵"):
+        errors.append("with no budget there is nothing to fit or miss: the verdict reads %s" % shape)
+    else:
+        vp = _prices(verdict)
+        if not vp or abs(vp[0] - total) > 1:
+            errors.append("the verdict must give the trip total (%g)" % total)
+        if untaxed and not re.search(r"before (hotel |stay )?tax", verdict, re.I):
+            errors.append("a stay is marked before taxes, so the verdict must say so: 💵 Lowest found: ... before hotel taxes · ...")
+        if unpriced and not re.search(r"not priced|not included|before ", verdict, re.I):
+            errors.append("a line in the Total is not priced, so the verdict must name it (… · carry-on fees not included)")
+    if food_cell:
+        errors.append("no Left for food row when no budget is set")
     if not checked:
         errors.append('priced answer without a "Prices checked {date}" line')
     if not also_checked:

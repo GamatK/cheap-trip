@@ -10,7 +10,7 @@ Goal: ask everything that changes the plan once, in one batch, then search. Read
 | Origin | `home` from `scripts/prefs.py show`, then the user's known city (memory, earlier messages). Else none | Yes, if unknown and transport is not `none` |
 | Dates / nights | Have nights, no dates: cheapest window in the next 4-8 weeks. Have neither: none | Yes, if neither is given |
 | People | none | Yes, always. Never assume the group size |
-| Budget | none | Yes, always. Never invent a budget |
+| Budget | none | Yes, always. Never invent a budget. "I don't know", "not sure" or "as cheap as possible" is an answer: do not ask again, and use "No budget" in `output.md` |
 | Budget scope | **Total for the whole group**; the budget question says so | No. An unclear amount is taken as the total and listed on the `Assumed:` line |
 
 Budget is a hard cap on everything: transport, stay, car, activities, getting around, taxes, fees.
@@ -76,7 +76,7 @@ Only pick the long ride as the plan when nothing faster fits, or they asked for 
 
 ## A must-ask question went unanswered
 
-They answered the batch but skipped one. Do not ask again. Take the cautious default (no car of their own; ages unknown means check every age rule and say so), put it on the `Assumed:` line, and price the other answer too: it goes in Ways to save if it saves $100 or more, else on the Also checked line. Example: `**If you have a car, drive it** — saves $260 · ~$120 gas · 7 h 15 m each way`.
+They answered the batch but skipped one. Do not ask again. A skipped budget means the "No budget" layout (`output.md`). Take the cautious default (no car of their own; ages unknown means check every age rule and say so), put it on the `Assumed:` line, and price the other answer too: it goes in Ways to save if it saves $100 or more, else on the Also checked line. Example: `**If you have a car, drive it** — saves $260 · ~$120 gas · 7 h 15 m each way`.
 
 ## Explicit answers are binding
 
@@ -106,7 +106,7 @@ What the traveler answered is never changed to make the plan fit: a car they ask
 | They ruled out a rental but have not said how they travel | The own-car options are just `Yes / No` |
 | One traveler | Ask "Your age?", and write `1 person` in the title |
 | The city's visitor area has its own name | Use it in place of `Downtown` in the where-to-stay options (Las Vegas: `The Strip`, where Downtown means Fremont Street) |
-| They said they are flying, or gave flight details (stops, bags, an airline) | The way there is settled. Do not ask how they want to get there or about their own car |
+| They said they are flying, gave flight details (stops, bags, an airline), or the drive is over ~10 h or impossible | The way there is settled as flying. Do not ask how they want to get there or about their own car, and drop the "If you fly:" opening |
 | "A then B" | The order is fixed. Ask about the order only when cities come with none ("A and B") |
 | Day trip, or they already have a place to stay | No hotel-or-Airbnb question and no where-to-stay question |
 | Part of a question is already answered | Ask only the missing part. Kids' ages given: "Age of the oldest traveler?". They said they fly: drop the "If you fly:" opening |
@@ -134,7 +134,7 @@ Origin, destination, dates, people and budget are all known, and a live tool is 
 | No destination | Where to? | free text / Anywhere cheap (and any places to skip, e.g. already been) |
 | No origin | Leaving from? | free text |
 | No dates, or no nights | When, and how many nights? | Specific dates / Cheapest dates next month / Flexible weekend |
-| No budget | Total budget for the whole group? | free text |
+| No budget | Total budget for the whole group? | free text / Not sure, find the lowest price |
 | People not said | How many people? | 1 / 2 / 3 / 4+ |
 | Scope ambiguous | Is that total or per person? | Total / Per person |
 | Always | Ages? Oldest and youngest traveler | free text, e.g. `26 and 19` |

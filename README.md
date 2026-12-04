@@ -46,7 +46,7 @@ It still double-checks Google Flights and a booking site, because no single feed
 | One way | `One way Denver to Austin, Mar 12, 2 people, $700, 3 nights` |
 | One thing only | `Just a hotel in Lisbon, May 3–7, under $90 a night` |
 
-It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, where to stay, whether you have your own car to drive, whether to rent one where you land, the ages of the oldest and youngest traveler, and for flights: stops, longest layover, and what bags you're bringing. Say `just pick` to skip the questions.
+It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, where to stay, whether you have your own car to drive, whether to rent one where you land, the ages of the oldest and youngest traveler, and for flights: stops, longest layover, and what bags you're bringing. Say `just pick` to skip the questions. Don't know your budget? Say so, and it finds the lowest price instead.
 
 In Claude Code you can also start with `/trip`. Ask it `version` to see which version you have installed.
 
@@ -122,7 +122,7 @@ It keeps only trip defaults: home airport, group size, the ages of the oldest an
 - ⭐ Star it if it saved you money.
 - A link broke or a plan was bad? [Open an issue](https://github.com/GamatK/cheap-trip/issues/new/choose).
 - Ran a trip? Add it to [examples/](examples). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Changing the skill? Run the [23 test trips](evals) before and after. Every trip has been run at least once; the answers and a scorecard are in [evals/](evals).
+- Changing the skill? Run the [24 test trips](evals) before and after. Every trip has been run at least once; the answers and a scorecard are in [evals/](evals).
 
 ## Inside
 
@@ -134,7 +134,7 @@ skills/cheap-trip/
   scripts/budget.py        splits the budget across categories
   scripts/check_answer.py  re-adds an answer and checks the rules before it is sent
   scripts/prefs.py         remembers your trip defaults
-evals/               23 test trips and a scorer
+evals/               24 test trips and a scorer
 tests/               python3 -m unittest discover -s tests
 ```
 
