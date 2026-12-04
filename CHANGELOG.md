@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2 — 2026-12-03
+
+Fixes from a second full review:
+- **Any currency now works.** Budgets in yen, rupees, Swiss francs, Canadian dollars and 40 other currencies could never pass the checker; they do now. Amounts are written currency first: `¥90,000`, `CHF 900`.
+- A road trip in your own car no longer fails the check when you also said yes to "a car".
+- Nights are read from the Stay rows, so a trip across the end of February is counted right.
+- Smaller: the scorer allows the longer question list; one rule about when to ask fly-or-drive contradicted another; the README now lists everything `remember` can store, including ages.
+
 ## 0.9.1 — 2026-12-03
 
 From a real "anywhere" run that priced a drive as a rental without asking:

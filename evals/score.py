@@ -47,8 +47,8 @@ def score(trip, text):
         mode = "question"
         if "?" not in text:
             problems.append("no question asked")
-        if len(lines) > 14:
-            problems.append("question batch is %d lines (max 14)" % len(lines))
+        if len(lines) > 18:
+            problems.append("question batch is %d lines (max 18)" % len(lines))
     else:
         result = check_answer.check(text, partial=(modes == ["partial"]))
         mode = result["mode"]

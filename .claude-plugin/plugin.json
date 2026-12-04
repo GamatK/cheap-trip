@@ -1,6 +1,6 @@
 {
   "name": "cheap-trip",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Plan a whole trip under one budget: flights or drive, hotel or Airbnb, car or Turo, and things to do. Short answers, direct links.",
   "author": { "name": "GamatK" },
   "license": "MIT",

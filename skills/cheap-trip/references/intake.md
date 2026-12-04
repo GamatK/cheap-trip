@@ -21,7 +21,7 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 
 | Field | Default | Ask? |
 |---|---|---|
-| Fly or drive | Drive if <= 5 h (~300 mi / 480 km) one way, else fly. Check both when 5-8 h | Only when 5-8 h, or flying 3+ people on a route drivable in a day |
+| Fly or drive | none when the drive is under ~10 h one way; over that, fly | Yes, when the drive is under ~10 h. "Cheapest" means price both |
 | Hotel or Airbnb | none | Yes, always |
 | Own car | none | Yes, whenever driving is possible (they did not say fly only): do they have a car of their own to drive there? Never assume either way |
 | Car at the destination | none | Yes, when they may fly: rent one there, stay walkable, or decide for them |

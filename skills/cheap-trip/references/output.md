@@ -85,6 +85,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 | Last line | `Prices checked {date} · book the {flight|stay} first`. Flight first when flying |
 
 - One currency in the whole summary: the budget's. A page showed another: convert at a live rate and mark it `~`.
+- Write every amount currency first, then the number with comma thousands: `$1,200`, `€90`, `¥90,000`, `CA$450`, `CHF 900`. A currency with no symbol uses its three-letter code and a space.
 - Every place, flight and thing is a link. No bare URLs.
 - **What the traveler said yes or no to is never changed to make the plan fit**: a car they asked for, hotel vs Airbnb, nonstop only, their area. Keep their choice in the plan; if it breaks the budget the verdict is ⚠️ and the first Ways to save bullet is the change that fixes it. They decide.
 - Asked-for area does not fit the budget: say it, do not hide it. Keep the Area cell exact (`East Bank, 0.6 mi from downtown`), and make the last stay option the cheapest one inside the area they asked for, with `your area · +$210 total` in Notes, even if that option is over budget.

@@ -72,7 +72,7 @@ remember: I fly from DEN, 2 of us, hotels, no car
 
 Next time just type `Miami, Mar 12–15, $500`. Say `forget` to wipe it.
 
-It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, currency). No names, emails or card numbers; the script refuses them. In Claude Code they are saved in a small file on your computer. In the Claude app they last for the chat, unless Claude's memory is on.
+It keeps only trip defaults: home airport, group size, the ages of the oldest and youngest traveler, hotel or Airbnb, whether you have a car, flight and bag preferences, currency. No names, emails, documents or card numbers; the script refuses them. In Claude Code they are saved in a small file on your computer. In the Claude app they last for the chat, unless Claude's memory is on.
 
 ## What it checks
 

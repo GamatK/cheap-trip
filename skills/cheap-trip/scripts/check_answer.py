@@ -27,7 +27,14 @@ import json
 import re
 import sys
 
-MONEY = r"~?(?:US)?[$€£]\s?(\d[\d,]*(?:\.\d+)?)"
+# An amount is a currency (a symbol, optionally prefixed as in CA$ or R$, or an
+# ISO code such as CHF) followed by the number: $1,200  €90  ¥90,000  CHF 900
+SYMBOLS = "$€£¥₹₩₪₺₽฿₫₱"
+CODES = ("USD|EUR|GBP|CAD|AUD|NZD|JPY|CNY|INR|MXN|BRL|CHF|SEK|NOK|DKK|PLN|CZK|HUF|RON|BGN|ISK|TRY|AED|SAR|QAR|ILS|"
+         "ZAR|KRW|SGD|HKD|TWD|THB|PHP|IDR|MYR|VND|ARS|CLP|COP|PEN|EGP|MAD|NGN|KES")
+CURRENCY = r"(?:[A-Z]{1,3})?[" + SYMBOLS + r"]|\b(?:" + CODES + r")\b"
+MONEY = r"~?(?:" + CURRENCY + r")\s?(\d[\d,]*(?:\.\d+)?)"
+CURRENCY_USED = re.compile(r"(" + CURRENCY + r")\s?\d")
 LINK = re.compile(r"\[([^\]]*)\]\((https?://[^)\s]+)\)")
 TOKEN = "⟦L⟧"
 CIRCLES = "①②③④⑤"
@@ -122,12 +129,12 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             errors.append('banned wording: "%s"' % phrase)
     if re.search(r"\bcheapest\b(?!\s+found)", prose):
         errors.append('"cheapest" without "found"')
-    symbols = sorted(set(re.findall(r"[$€£]", " ".join(stripped))))
+    symbols = sorted(set(CURRENCY_USED.findall(" ".join(stripped))))
     if len(symbols) > 1:
         errors.append("mixed currencies (%s): convert everything to the budget's currency and mark conversions with ~" % " ".join(symbols))
     if own_car == "yes":
         for l in stripped:
-            if "\U0001F699" in l and re.search(r"\brent(al|ing)?\b", l, re.I):
+            if "\U0001F699" in l and re.search(r"(?<!no )\brent(al|ing)?\b", l, re.I):
                 errors.append("they drive their own car, but a drive is priced with a rental: price gas, tolls and parking only")
                 break
 
@@ -320,7 +327,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("too many things to do (%d): up to 5, or 3 a city on a multi-city trip" % bullets["activities"])
     if "car" in seen and not re.search(r"\b\d\d\+|\b\d\d[–-]\d\d\b|under \d\d|aged? \d\d", " ".join(car_text)):
         errors.append("the Car section must say which driver age the prices are for (- Priced for a driver aged 25+)")
-    if car == "yes" and "car" not in seen and mode == "plan":
+    # Driving their own car there: "yes" to a car is already met, no rental section needed.
+    if car == "yes" and "car" not in seen and mode == "plan" and not (has_drive and own_car == "yes"):
         errors.append("the traveler asked for a car but there is no 🚗 Car section: never drop what they asked for; "
                       "show it, and if it breaks the budget say so in the verdict with the fix as the first tip")
     if car == "no" and "car" in seen:
@@ -423,9 +431,12 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
         errors.append("verdict says it fits, but %s" % ("the plan is over budget" if over > 0.5 else "too little is left for food (%g)" % left))
     elif verdict.startswith("⚠") and over <= 0.5 and not tight:
         errors.append("verdict warns, but the plan fits with %g left for food" % left)
-    if verdict and verdict.startswith("✅") and food_cell and people and nights:
+    # Nights written on the Stay rows are exact; the title's dates carry no year.
+    label_nights = sum(int(m_.group(1)) for l_, _ in stay_rows for m_ in [re.search(r"(\d+)\s+nights?", l_)] if m_)
+    trip_nights = label_nights or nights
+    if verdict and verdict.startswith("✅") and food_cell and people and trip_nights:
         m_day = re.search(MONEY + r"\s+a person a day", verdict)
-        expect_day = left / people / nights
+        expect_day = left / people / trip_nights
         if not m_day:
             errors.append("verdict should end with the food money per person per day (about %d a person a day)" % round(expect_day))
         elif abs(_num(m_day.group(1)) - expect_day) > 2:

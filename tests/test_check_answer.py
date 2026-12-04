@@ -310,6 +310,33 @@ Pick 1, 2 or 3.
         self.assertEqual(r["errors"], [])
         self.assertTrue(any("confirm the name" in w for w in r["warnings"]))
 
+    def test_other_currencies(self):
+        base = GOOD.replace("### 💡 Ways to save\n- **Take 1 stop instead of nonstop** — saves $110 · [Example Air via Detroit](https://air.test/f3) · adds 1 h 50 m\n\n", "")
+        for money in ("¥", "CHF ", "CA$", "€", "₹", "AED "):
+            text = base.replace("$", money)
+            r = ca.check(text)
+            self.assertEqual(r["errors"], [], money)
+            self.assertEqual(r["computed"]["total"], 692.0, money)
+        # an airport code before a time is not a currency
+        self.assertEqual(errs(GOOD.replace("Out 8:10 AM → 11:25 AM", "Out DEN 8:10 AM → ORD 11:25 AM")), [])
+        self.assertTrue(has(errs(GOOD.replace("Wed–Sat (saves $30)", "Wed–Sat (saves CHF 30)")), "mixed currencies"))
+
+    def test_own_car_road_trip(self):
+        drive = GOOD.replace("### ✈️ Flight", "### 🚙 Drive").replace("| Flight ① | $236 |", "| Drive | $236 |")
+        parking = "### 🅿️ Parking\n| Near | Park at | Price | Hours |\n|---|---|---|---|\n| Hotel | [At the hotel](https://stay.test/1p) | free | 24 h |\n\n"
+        drive = drive.replace("### 💰 Total", parking + "### 💰 Total")
+        self.assertEqual(errs(drive, own_car="yes"), [])
+        self.assertEqual(errs(drive, own_car="yes", car="yes"), [])      # their own car already is the car
+        self.assertTrue(has(errs(drive, own_car="no"), "needs a 🚗 Car section"))
+        self.assertTrue(has(errs(GOOD, car="yes", own_car="yes"), "asked for a car"))   # flying: still needs one
+
+    def test_nights_come_from_the_stay_row(self):
+        text = GOOD.replace("May 14–17", "Feb 27–Mar 2").replace("| Stay ① · 3 nights | $294 |", "| Stay ① · 4 nights | $392 |") \
+                   .replace("$692 of $900", "$790 of $900").replace("| Each | $346 |", "| Each | $395 |") \
+                   .replace("| Left for food | $208 |", "| Left for food | $110 |") \
+                   .replace("$208 left for food · about $35", "$110 left for food · about $14")
+        self.assertEqual(errs(text), [])     # 4 nights in a leap year, whatever year the check runs in
+
     def test_wording(self):
         for bad in (GOOD.replace("### ✈️ Flight", "Here's your trip!\n\n### ✈️ Flight"),
                     GOOD + "Let me know if you want changes.\n",
