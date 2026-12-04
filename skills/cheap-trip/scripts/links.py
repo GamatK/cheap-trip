@@ -12,7 +12,8 @@ Examples:
     links.py activities --city "Miami, FL"
     links.py drive --from "Austin, TX" --to "Houston, TX"
     links.py ground --from "Austin, TX" --to "Houston, TX" --depart 2027-01-10
-    links.py explore --from PHX --depart 2027-01-10 --return 2027-01-15
+    links.py explore --from DEN --depart 2027-01-10 --return 2027-01-15
+    links.py multicity --leg DEN:JFK:2027-01-10 --leg BOS:DEN:2027-01-16 --adults 2
 
 Exit code 2 on bad input.
 """
@@ -25,7 +26,7 @@ import re
 import sys
 from urllib.parse import quote
 
-KINDS = ("flights", "hotels", "airbnb", "cars", "activities", "drive", "ground", "explore")
+KINDS = ("flights", "hotels", "airbnb", "cars", "activities", "drive", "ground", "explore", "multicity")
 
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _IATA_RE = re.compile(r"[A-Za-z]{3}")
@@ -356,6 +357,37 @@ def explore(origin, depart=None, return_date=None, adults=2, currency="USD"):
     return links
 
 
+def multicity(legs, adults=2, currency="USD"):
+    """Several flights on one trip (A to B, then C to A), 2 to 6 legs.
+
+    legs: 'ORG:DST:YYYY-MM-DD' strings. Returns one Kayak multi-city search
+    (airport codes only; checked live) and a one-way Google Flights search per
+    leg, so one ticket can be compared with separate one-ways.
+    """
+    parsed = []
+    for leg in legs or []:
+        parts = [p.strip() for p in str(leg).split(":")]
+        if len(parts) != 3:
+            raise ValueError("each leg is ORIGIN:DEST:YYYY-MM-DD (got %r)" % leg)
+        parsed.append((_text(parts[0], "origin"), _text(parts[1], "destination"), _date(parts[2], "leg date")))
+    if not 2 <= len(parsed) <= 6:
+        raise ValueError("multicity needs 2 to 6 legs")
+    for a, b in zip(parsed, parsed[1:]):
+        if b[2] < a[2]:
+            raise ValueError("legs must be in date order")
+    n = _adults(adults)
+    links = []
+    if all(_is_iata(o) and _is_iata(d) for o, d, _ in parsed):
+        path = "/".join("%s-%s/%s" % (o.upper(), d.upper(), day.isoformat()) for o, d, day in parsed)
+        if n != 1:
+            path += "/%dadults" % n
+        links.append(_link("kayak_multicity", "https://www.kayak.com/flights/%s?sort=price_a" % path))
+    for i, (o, d, day) in enumerate(parsed, 1):
+        one_way = flights(o, d, day.isoformat(), adults=n, currency=currency)[0]["url"]
+        links.append(_link("google_flights_leg%d" % i, one_way))
+    return links
+
+
 _BUILDERS = {
     "flights": flights,
     "hotels": hotels,
@@ -365,6 +397,7 @@ _BUILDERS = {
     "drive": drive,
     "ground": ground,
     "explore": explore,
+    "multicity": multicity,
 }
 
 
@@ -380,6 +413,7 @@ def build(kind, **kwargs):
       drive:      origin, dest
       ground:     origin, dest, depart=None
       explore:    origin, depart=None, return_date=None, adults=2, currency="USD"
+      multicity:  legs (list of "ORG:DST:YYYY-MM-DD"), adults=2, currency="USD"
 
     currency (ISO code) is honoured in the URL by Booking, Airbnb and Skyscanner.
     --max-price is read in that currency.
@@ -440,6 +474,12 @@ def _parser():
     s.add_argument("--from", dest="origin", required=True)
     s.add_argument("--to", dest="dest", required=True)
     s.add_argument("--depart", metavar="YYYY-MM-DD", help="needed for the wanderu link")
+
+    s = sub.add_parser("multicity", help="kayak_multicity + a one-way google_flights link per leg")
+    s.add_argument("--leg", dest="legs", action="append", required=True, metavar="ORG:DST:YYYY-MM-DD",
+                   help="repeat for each flight, in date order (2 to 6)")
+    s.add_argument("--adults", default=2)
+    s.add_argument("--currency", default="USD", metavar="CODE", help="ISO code, e.g. EUR; honoured by Booking, Airbnb, Skyscanner")
 
     s = sub.add_parser("explore", help="google_explore, kayak_explore, skyscanner_everywhere (destination open)")
     s.add_argument("--from", dest="origin", required=True, help="IATA code (all three sites) or city name (Google only)")

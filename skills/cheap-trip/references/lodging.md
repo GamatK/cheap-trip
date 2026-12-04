@@ -87,6 +87,17 @@ Car on the trip: free or included parking is a first filter, and the price compa
 
 Name check: write the property name exactly as the linked page shows it. A link whose address names a different hotel than your row means you mixed up two listings: re-open it before quoting.
 
+Check-in rules, read from the listing's policies / house rules / "fine print" every time:
+
+| Rule | Do |
+|---|---|
+| Minimum check-in age (18, 21, sometimes 25 in resort and party areas) | Compare with the oldest traveler. Too young: drop the stay. Otherwise put it in Notes: `check-in 21+` |
+| Not stated on the page | Notes: `check-in age: ask`. Never guess |
+| Airbnb / Vrbo | The account holder must be 18+; some hosts set 21+ or 25+ or ban parties. Read the house rules |
+| Deposit or card hold at check-in | In Notes when it is large or cash-only: `$100 hold`. It is not a cost, but they need the money available |
+| Credit card in the guest's name, ID required | Mention only when the page says a debit card or cash is refused |
+| Guests under 18 | Must share a room with an adult; check the listing's child policy and occupancy |
+
 Beds must fit the group: 3 adults need two real beds, or the Notes say plainly `1 queen + sofa bed`. Prefer two real beds when the price is within ~10%.
 
 | Check | Default minimum |

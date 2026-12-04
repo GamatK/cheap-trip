@@ -68,6 +68,19 @@ Groupon blocks most automated page reads (bot check). Never try to get past it: 
 | Transport | No car → only walkable or transit-reachable. Count transit/parking cost if significant. |
 | Arrival / departure days | Only short, flexible, near-stay items. |
 
+## Age limits
+
+Check each pick against the youngest traveler, on the venue's own page.
+
+| Kind | Usual rule (verify live) |
+|---|---|
+| Bars, clubs, many live-music venues | 21+ in the USA, often after a set hour; 18+ in much of the world |
+| Casinos | 21+ in most US states, 18+ elsewhere |
+| Tours, rides, ziplines, boat trips | Minimum age or height; under 18 needs an adult |
+| Museums, parks | Usually none; child prices differ |
+
+Someone is too young: drop it or flag it in the bullet, `(21+ after 8 PM)`. Never recommend a venue the group cannot all enter without saying so.
+
 ## Deal red flags
 
 | Flag | Action |

@@ -26,9 +26,9 @@ GOOD = """## Chicago · May 14–17 · 2 people · $900
 ### 🏨 Stay
 | | Per night | Place | Area | Rating | Notes |
 |---|---|---|---|---|---|
-| ① | **$98** | [Loop Hotel](https://stay.test/1) | Loop | 8.4 | 1 queen |
-| ② | $109 | [River Studio](https://stay.test/2) | River North | 4.8★ | kitchen |
-| ③ | $121 | [Lake Inn](https://stay.test/3) | Streeterville | 8.9 | breakfast |
+| ① | **$98** | [Loop Hotel](https://stay.test/1) | Loop | 8.4 | 1 queen · check-in 21+ |
+| ② | $109 | [River Studio](https://stay.test/2) | River North | 4.8★ | kitchen · check-in 18+ |
+| ③ | $121 | [Lake Inn](https://stay.test/3) | Streeterville | 8.9 | breakfast · check-in 21+ |
 
 ### 🚇 Getting around
 - Car: not needed, trains go everywhere
@@ -55,6 +55,54 @@ GOOD = """## Chicago · May 14–17 · 2 people · $900
 
 Also checked: Airbnb (no saving) · Wed–Sat (saves $30)
 Prices checked May 2 · book the flight first
+"""
+
+MULTI = """## New York → Boston · Jan 15–21 · 2 people · $2,400
+✅ Fits · $570 left for food · about $48 a person a day
+
+### 🧭 Route
+| Leg | When | How | Price |
+|---|---|---|---|
+| Denver → New York | Fri Jan 15 | [Example Air nonstop](https://air.test/1) · 8:10 AM → 1:55 PM | $310 |
+| New York → Boston | Mon Jan 18 | [Example Rail](https://rail.test/1) · 4 h | $98 |
+| Boston → Denver | Thu Jan 21 | [Sample Jet 1 stop](https://air.test/2) · 2 h in Chicago | $342 |
+
+### 🏨 Stay · New York
+| | Per night | Place | Area | Rating | Notes |
+|---|---|---|---|---|---|
+| ① | **$160** | [Midtown Inn](https://stay.test/ny1) | Midtown | 8.3 | 1 queen · check-in 21+ |
+| ② | $175 | [Chelsea Rooms](https://stay.test/ny2) | Chelsea | 8.6 | 1 queen · check-in 18+ |
+
+### 🏨 Stay · Boston
+| | Per night | Place | Area | Rating | Notes |
+|---|---|---|---|---|---|
+| ① | **$140** | [Back Bay House](https://stay.test/bo1) | Back Bay | 8.8 | 1 queen · check-in 21+ |
+
+### 🚇 Getting around
+- Car: not needed in either city
+- **New York** — ~$34 · [subway, pay per ride](https://transit.test/ny)
+- **Boston** — ~$26 · [subway day passes](https://transit.test/bo)
+
+### 🎟 Things to do
+- **New York** — [Staten Island Ferry](https://do.test/ny1) — free
+- **New York** — [Observation deck](https://do.test/ny2) — $40 each
+- **Boston** — [Freedom Trail](https://do.test/bo1) — free
+- **Boston** — [Harbor cruise](https://do.test/bo2) — $20 each
+
+### 💰 Total
+| | |
+|---|---|
+| Route | $750 |
+| Stay · New York ① · 3 nights | $480 |
+| Stay · Boston ① · 3 nights | $420 |
+| Getting around | $60 |
+| Things to do | $120 |
+| **Total** | **$1,830 of $2,400** |
+| Each | $915 |
+| Left for food | $570 |
+
+Also checked: Boston first (saves $22) · one multi-city ticket (+$40)
+Prices checked Jan 2 · book the flights first
 """
 
 
@@ -101,7 +149,7 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(has(errs(GOOD.replace("**$692 of $900**", "**$592 of $900**")
                                  .replace("| $346 |", "| $296 |").replace("| $208 |", "| $308 |")), "does not add up"))
         self.assertTrue(has(errs(GOOD.replace("| Flight ① | $236 |", "| Flight ① | $200 |")), "Flight row"))
-        self.assertTrue(has(errs(GOOD.replace("| Stay ① · 3 nights | $294 |", "| Stay ① · 3 nights | $98 |")), "Stay row"))
+        self.assertTrue(has(errs(GOOD.replace("| Stay ① · 3 nights | $294 |", "| Stay ① · 3 nights | $98 |")), "differs from option ①"))
         self.assertTrue(has(errs(GOOD.replace("| Each | $346 |", "| Each | $400 |")), "per-person"))
         self.assertTrue(has(errs(GOOD.replace("| Left for food | $208 |", "| Left for food | $308 |")), "left for food"))
 
@@ -152,6 +200,7 @@ class CheckAnswerTest(unittest.TestCase):
 |---|---|---|---|---|
 | ① | **$212** | [Toyota Corolla](https://car.test/1) | Turo · ORD | 200 mi/day |
 | ② | $248 | [Economy](https://car.test/2) | Rentals · Loop | unlimited miles |
+- Priced for a driver aged 25+
 
 """
         with_car = GOOD.replace("### 🚇 Getting around", car + "### 🚇 Getting around") \
@@ -178,6 +227,9 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(has(errs(with_car.replace("| $12/day |", "| ~$12/day |")), "is an estimate"))
         self.assertTrue(has(errs(with_car.replace("[Dock Garage](https://park.test/1)", "Dock Garage")), "no link to the lot"))
         self.assertTrue(has(errs(with_car.replace("| $12/day |", "| cheap |")), "needs a price"))
+        self.assertTrue(has(errs(with_car.replace("- Priced for a driver aged 25+\n", "")), "which driver age"))
+        self.assertEqual(errs(with_car, car="yes"), [])
+        self.assertTrue(has(errs(with_car, car="no"), "said no car"))
         self.assertTrue(has(errs(with_car.replace("| Car ① | $212 |", "| Car ① | $112 |")), "Car row"))
         self.assertTrue(has(errs(with_car.replace("| ① | **$212** |", "| ① | **~$212** |")), "is an estimate"))
         self.assertTrue(has(errs(with_car.replace("https://car.test/2", "https://car.test/1")), "share one link"))
@@ -198,7 +250,7 @@ class CheckAnswerTest(unittest.TestCase):
         self.assertTrue(has(errs(over.replace("−$42 |", "$42 |")), "left for food is wrong"))
 
     def test_stay_notes_links_and_estimates(self):
-        self.assertTrue(has(errs(GOOD.replace("| Loop | 8.4 | 1 queen |", "| Loop | 8.4 · queen + sofa bed · parking | |")), "Rating cell"))
+        self.assertTrue(has(errs(GOOD.replace("| Loop | 8.4 | 1 queen · check-in 21+ |", "| Loop | 8.4 · queen + sofa bed · parking | check-in 21+ |")), "Rating cell"))
         three = GOOD.replace("2 people", "3 people").replace("| Each | $346 |", "| Each | $231 |") \
                     .replace("| Things to do | $122 |", "| Things to do | $122 |")
         self.assertTrue(has(errs(three), "must say the beds"))
@@ -217,6 +269,26 @@ class CheckAnswerTest(unittest.TestCase):
         right = GOOD.replace("[Loop Hotel](https://stay.test/1)",
                              "[La Quinta Inn Stadium](https://www.booking.com/hotel/us/la-quinta-inn-suites-stadium.html)")
         self.assertEqual(errs(right), [])
+
+    def test_car_answer_and_ages(self):
+        e = errs(GOOD, car="yes")
+        self.assertTrue(has(e, "asked for a car but there is no"), e)
+        self.assertEqual(errs(GOOD, car="no"), [])
+        self.assertTrue(has(errs(GOOD.replace("1 queen · check-in 21+", "1 queen")), "minimum check-in age"))
+        self.assertEqual(errs(GOOD.replace("1 queen · check-in 21+", "1 queen · check-in age: ask")), [])
+
+    def test_multi_city(self):
+        r = ca.check(MULTI)
+        self.assertEqual(r["errors"], [])
+        self.assertEqual(r["computed"]["total"], 1830.0)
+        self.assertTrue(has(errs(MULTI.replace("| Stay · Boston ① · 3 nights | $420 |", "| Stay · Boston ① · 3 nights | $140 |")
+                                 .replace("$1,830 of", "$1,550 of").replace("| Each | $915 |", "| Each | $775 |")
+                                 .replace("| Left for food | $570 |", "| Left for food | $850 |")
+                                 .replace("$570 left for food · about $48", "$850 left for food · about $71")), "Stay · Boston"))
+        self.assertTrue(has(errs(MULTI.replace("[Example Rail](https://rail.test/1)", "Example Rail")), "route leg 2 has no link"))
+        self.assertTrue(has(errs(MULTI.replace("### 🏨 Stay · Boston", "### 🏨 Stay")), "section appears twice"))
+        merged = MULTI.replace("| Stay · New York ① · 3 nights | $480 |\n| Stay · Boston ① · 3 nights | $420 |", "| Stays | $900 |")
+        self.assertTrue(has(errs(merged), "one Stay row per city"))
 
     def test_wording(self):
         for bad in (GOOD.replace("### ✈️ Flight", "Here's your trip!\n\n### ✈️ Flight"),
@@ -258,7 +330,7 @@ class CheckAnswerTest(unittest.TestCase):
         r = ca.check(block, partial=True)
         self.assertEqual(r["errors"], [])
         self.assertEqual(r["stated"], {"total": 727.0, "budget": 800.0})
-        for one_liner in ("No change · checked May 9", "Saved: PHX · 2 people · hotel · no car.", "Cleared."):
+        for one_liner in ("No change · checked May 9", "Saved: DEN · 2 people · hotel · no car.", "Cleared."):
             self.assertEqual(ca.check(one_liner, partial=True)["errors"], [], one_liner)
         self.assertTrue(has(errs(block.replace("$727 / $800", "$827 / $800"), partial=True), "presented as fitting"))
         self.assertTrue(has(errs(block.replace("$73 left for food", "$173 left for food"), partial=True), "left for food"))

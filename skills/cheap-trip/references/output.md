@@ -17,7 +17,7 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 ### 🏨 Stay
 | | Per night | Place | Area | Rating | Notes |
 |---|---|---|---|---|---|
-| ① | **${n}** | [{Name}]({url}) | {area} | {rating} | {beds · parking · breakfast} |
+| ① | **${n}** | [{Name}]({url}) | {area} | {rating} | {beds · check-in age · parking · breakfast} |
 | ② | ${n} | [{Name}]({url}) | {area} | {rating} | {notes} |
 | ③ | ${n} | [{Name}]({url}) | {area} | {rating} | {notes} |
 
@@ -27,6 +27,7 @@ The answer is the summary below and nothing else. It must be easy to read at a g
 | ① | **${total}** | [{Model or class}]({url}) | {Turo / company} · {pickup place} | {one deciding fact} |
 | ② | ${total} | [{Model or class}]({url}) | {source} · {pickup} | {fact} |
 | ③ | ${total} | [{Model or class}]({url}) | {source} · {pickup} | {fact} |
+- Priced for a driver aged {25+ / 21–24}
 
 ### 🚇 Getting around
 - Car: not needed, {subway / walkable / own car}
@@ -73,8 +74,8 @@ Prices checked {Mon D} · book the {flight|stay} first
 | Cells | A few words. Times as `1:35 PM → 8:13 PM`. No sentences in a table |
 | ✈️ Flight | Price is round trip for everyone, with the bags they said they bring. Shows stops and, if any, the layover: `1 stop · 2 h in ATL` |
 | 🚙 Drive / 🚆 Train / 🚌 Bus | Replace the Flight section. Drive is bullets: `~$46 gas · 2 h 8 m · 120 mi · [route](url)` |
-| 🏨 Stay | Price per night all-in (taxes and fees spread over the nights). Rating holds only the rating. Notes holds beds, parking, breakfast; with 3 or more people it must say the beds (`2 queens`, `1 queen + sofa bed`). A hostel private room says so. A dorm bed is never listed unless the user asked for a hostel |
-| 🚗 Car | Only when a car is rented. Up to 3 cars, cheapest all-in first, from different sources where possible (Turo, a rental counter, an off-airport pickup). Price is the total for the trip with every fee, read from the page with the driver's age set: never a `~` estimate (page unreadable: `check price`). The three must differ in a way that matters, not three near-identical cars from one site. Notes: `unlimited miles`, `200 mi/day`, `under-25 fee incl.`, `15 min shuttle` |
+| 🏨 Stay | Price per night all-in (taxes and fees spread over the nights). Rating holds only the rating. Notes holds beds, the minimum check-in age read from the listing (`check-in 21+`; not stated: `check-in age: ask`), parking, breakfast; with 3 or more people it must say the beds (`2 queens`, `1 queen + sofa bed`). Never list a stay the oldest traveler is too young to check into. A hostel private room says so. A dorm bed is never listed unless the user asked for a hostel |
+| 🚗 Car | Only when a car is rented. Up to 3 cars, cheapest all-in first, from different sources where possible (Turo, a rental counter, an off-airport pickup). Price is the total for the trip with every fee, read from the page with the driver's age set: never a `~` estimate (page unreadable: `check price`). The three must differ in a way that matters, not three near-identical cars from one site. Under the table, one bullet says which driver age the prices are for. Notes: `unlimited miles`, `200 mi/day`, `under-25 fee incl.`, `15 min shuttle` |
 | 🚇 Getting around | No rental: first bullet is `Car: not needed, ...`, then airport ride and transit for everyone. With a rental: no car bullet; list `~$48 gas` and `~$40 parking` here |
 | 🎟 Things to do | Up to 5 bullets, at least one free. Price per person, written `$37 each`. When money is left beyond the food floor, include 1 or 2 paid highlights the place is known for and count them in the total. A paid one that would not fit is written `$32 each (optional, not in total)` |
 | 🅿️ Parking | **Whenever there is a car on the trip** (own or rented). One row per place they will park: the hotel first, then each activity or area. The closest lot or garage that is also the cheapest found, as a link, with its price and its opening hours, all read live (see `cars.md`). Unknown: `check price` / `check hours`, never a guess. Free at the hotel: say `included at the hotel`. The Total gets a Parking row |
@@ -84,6 +85,7 @@ Prices checked {Mon D} · book the {flight|stay} first
 | Last line | `Prices checked {date} · book the {flight|stay} first`. Flight first when flying |
 
 - Every place, flight and thing is a link. No bare URLs.
+- **What the traveler said yes or no to is never changed to make the plan fit**: a car they asked for, hotel vs Airbnb, nonstop only, their area. Keep their choice in the plan; if it breaks the budget the verdict is ⚠️ and the first Ways to save bullet is the change that fixes it. They decide.
 - Asked-for area does not fit the budget: say it, do not hide it. Keep the Area cell exact (`East Bank, 0.6 mi from downtown`), and make the last stay option the cheapest one inside the area they asked for, with `your area · +$210 total` in Notes, even if that option is over budget.
 - Nothing before the title. No "first I'll price the flights" line.
 - The name in a row is the name shown on the linked page today. If the page says something else (a rebrand, a different property), use the page's name or drop the option.
@@ -92,9 +94,9 @@ Prices checked {Mon D} · book the {flight|stay} first
 - Left for food is always the real number, `budget − total`, negative when over: `−$47`. Never "none". Budget excludes food: drop that row.
 - Over budget: the Total row reads `**$2,612 of $2,300 — $312 over**`, the verdict is ⚠️, and the first bullet in Ways to save is the fix.
 - Too little left for food counts as not fitting, even when the total is under the budget.
-- A single change that makes the plan fit (dropping the car, one stop, a cheaper stay) and stays within what the traveler asked for: make it before answering. Only show a ⚠️ plan when fitting needs something they said no to.
+- A single change that makes the plan fit and touches nothing the traveler answered (a cheaper stay of the same kind, a different flight within their limits): make it before answering. Fitting needs something they answered the other way (dropping their car, adding a stop): show the ⚠️ plan.
 - One part only ("just a hotel under $90 a night"): only that section, then Total against cap × nights.
-- Before sending, the draft must pass `python3 scripts/check_answer.py - --food-min <food_floor>`.
+- Before sending, the draft must pass `python3 scripts/check_answer.py - --food-min <food_floor>` (add `--car yes` or `--car no` when the traveler answered the car question).
 
 With a rental car the middle of the summary looks like this (EXAMPLE DATA):
 
@@ -105,6 +107,7 @@ With a rental car the middle of the summary looks like this (EXAMPLE DATA):
 | ① | **$212** | [Toyota Corolla](https://example.com/c1) | Turo · LAX | 200 mi/day |
 | ② | $248 | [Economy, Kia Rio or similar](https://example.com/c2) | Example Rentals · Culver City | unlimited miles · 15 min shuttle |
 | ③ | $295 | [Compact SUV](https://example.com/c3) | Sample Cars · LAX | unlimited miles |
+- Priced for a driver aged 25+
 
 ### 🚇 Getting around
 - ~$48 gas · ~$40 parking at the stay
@@ -167,16 +170,63 @@ Each way out has a live price or `~`. Ways out, in order: other dates, nearby ai
 Destination open. Three places, then the user picks.
 
 ```
-## From Phoenix · Mar 12–15 · 2 people · $500
+## From Denver · Mar 12–15 · 2 people · $500
 
 | | Place | Getting there | Why |
 |---|---|---|---|
-| ① | [San Diego](url) | ✈️ $118 | beach, walkable |
-| ② | [Las Vegas](url) | 🚙 ~$70 · 4 h 30 m | no flight needed |
-| ③ | [Denver](url) | ✈️ $156 | nonstop |
+| ① | [Salt Lake City](url) | ✈️ $118 | mountains, walkable center |
+| ② | [Santa Fe](url) | 🚙 ~$70 · 5 h 30 m | no flight needed |
+| ③ | [Chicago](url) | ✈️ $156 | nonstop |
 
 Pick 1, 2 or 3.
 ```
+
+## One-way trips
+
+No return date, or the traveler says one way.
+
+- Title shows the single date: `## Denver → Austin · Mar 12 · one way · 2 people · $600`.
+- ✈️ Flight Times shows only `Out`. The price is one way for everyone.
+- A stay is priced only if they gave nights; its Total row says them: `Stay ① · 3 nights`.
+- International one-way: add one note line, `Some countries ask for proof of onward travel: check before booking.`
+
+Round trips: always price two one-ways as well (they can be on different airlines). Cheaper by $100 or more: Ways to save. Otherwise it goes on the Also checked line.
+
+## Multi-city
+
+Two or more places on one trip. Same summary, three differences:
+
+1. The title lists the stops with arrows, and a 🧭 Route section replaces ✈️ Flight: one row per leg, in travel order, each with its link and price.
+2. One 🏨 Stay section per city, named `### 🏨 Stay · {City}`, each with up to 3 options. The Total has one Stay row per city with its nights.
+3. Getting around, Things to do and Parking stay single sections; start each bullet or row with the city in bold. Up to 3 things to do per city.
+
+```
+## New York → Boston · Jan 15–21 · 2 people · $2,400
+✅ Fits · $570 left for food · about $48 a person a day
+
+### 🧭 Route
+| Leg | When | How | Price |
+|---|---|---|---|
+| Denver → New York | Fri Jan 15 | [Example Air nonstop](url) · 8:10 AM → 1:55 PM | $310 |
+| New York → Boston | Mon Jan 18 | [Example Rail](url) · 4 h | $98 |
+| Boston → Denver | Thu Jan 21 | [Sample Jet 1 stop](url) · 2 h in Chicago | $342 |
+
+### 🏨 Stay · New York
+(table, as usual)
+
+### 🏨 Stay · Boston
+(table, as usual)
+
+### 💰 Total
+| | |
+|---|---|
+| Route | $750 |
+| Stay · New York ① · 3 nights | $480 |
+| Stay · Boston ① · 3 nights | $420 |
+```
+
+- Route prices are for everyone. Price the flights three ways and use the lowest: one multi-city ticket, separate one-ways, and bus or train between cities that are close (`flights.md`).
+- Order is the traveler's to fix. If they did not, try the reverse order and put the result on the Also checked line, or in Ways to save at $100 or more.
 
 ## Tweaks, `days`, `why`
 
@@ -210,8 +260,8 @@ Checked May 9
 
 ## Saved defaults
 
-- After `remember`: `Saved: PHX · 2 people · hotel · no car.`
-- The one-time offer is the last line of a finished plan: `Save PHX · 2 people · hotel · no car as your defaults?`
+- After `remember`: `Saved: DEN · 2 people · hotel · no car.`
+- The one-time offer is the last line of a finished plan: `Save DEN · 2 people · hotel · no car as your defaults?`
 - After `forget`: `Cleared.`
 
 ## Example (EXAMPLE DATA: names, prices and links are made up)
@@ -229,9 +279,9 @@ Checked May 9
 ### 🏨 Stay
 | | Per night | Place | Area | Rating | Notes |
 |---|---|---|---|---|---|
-| ① | **$98** | [Example Loop Hotel](https://example.com/s1) | Loop | 8.4 | 1 queen |
-| ② | $109 | [Example River Studio](https://example.com/s2) | River North | 4.8★ | kitchen |
-| ③ | $121 | [Example Lake Inn](https://example.com/s3) | Streeterville | 8.9 | breakfast |
+| ① | **$98** | [Example Loop Hotel](https://example.com/s1) | Loop | 8.4 | 1 queen · check-in 21+ |
+| ② | $109 | [Example River Studio](https://example.com/s2) | River North | 4.8★ | kitchen · check-in 18+ |
+| ③ | $121 | [Example Lake Inn](https://example.com/s3) | Streeterville | 8.9 | breakfast · check-in 21+ |
 
 ### 🚇 Getting around
 - Car: not needed, trains go everywhere

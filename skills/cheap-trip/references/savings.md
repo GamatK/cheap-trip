@@ -13,10 +13,12 @@ Whatever the traveler picked, search the alternative too. If it saves enough, sa
 | Hotel, with **4 or more people** | One Airbnb/Vrbo for the group, all fees in | It saves $100 or more over the rooms they would need. Split per person: `$58 each per night` |
 | Airbnb, 1–2 people, 1–3 nights | Hotels | Same $100 rule (cleaning fees often flip it) |
 | Fixed dates | ±1–2 days | $100 or more |
+| Round trip | Two one-ways, mixing airlines | $100 or more |
+| Multi-city, order not fixed | The reverse order; one multi-city ticket vs separate one-ways | $100 or more |
 | One airport | Nearby airports (`flights.md` table) | $100 or more after the extra transfer cost |
 | Flying, under ~8 h by road | Driving, bus, train | $100 or more |
 | Rental car | No car + transit/rideshare | $100 or more, parking included |
-| A driver under 25 | The same car booked by an older driver in the group, if there is one | Any saving read live: it is usually the whole young-driver fee |
+| A driver under 25 | The same car with an older traveler as the driver, if there is one | Any saving read live: it is usually the whole young-driver fee |
 | Airport pickup | Off-airport pickup, shuttle or ride included | $100 or more ($50 on short rentals) |
 | Downtown | One transit stop out | $100 or more over the stay, after transit fares |
 

@@ -98,6 +98,16 @@ Show only **1** when: the others cost over ~25% more, only one fits the budget, 
 
 Layout: the ✈️ Flight table in `output.md`. Price is the true-cost total for the group, with their bags. Say "cheapest found", never "guaranteed cheapest". Fares move; no booking, links only.
 
+## One-way and multi-city
+
+| Case | Do |
+|---|---|
+| Round trip asked | Also price two one-ways, mixing airlines. On budget carriers a one-way is about half a round trip, so the mix often wins. $100 or more cheaper: Ways to save. Otherwise: Also checked |
+| One way asked | `links.py flights` without `--return`. International: some countries ask for proof of onward travel; one note line |
+| Multi-city (A to B, later C to A) | Price three ways and use the lowest: (1) one multi-city ticket: `links.py multicity --leg A:B:DATE --leg C:A:DATE`; (2) separate one-ways (the same command gives a one-way link per leg); (3) bus or train between cities under ~5 h apart: `links.py ground` |
+| Order not fixed | Try the reverse order. Flying into one city and out of another (open-jaw) saves the trip back |
+| Separate tickets | If a leg is late, the next airline owes nothing. Leave a night between them, and say so in one note line when the plan depends on it |
+
 ## 5. Flights blow the budget
 
 Try in this order, stop at the first that fits:

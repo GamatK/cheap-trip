@@ -74,7 +74,7 @@ car total = (daily rate x days)
 
 ## 5. Driver constraints
 
-**Ask the age of the oldest person who can drive, every time a car is rented.** Age changes the price more than the car does.
+**The oldest traveler's age comes from intake (it is always asked).** Price the car for that person as the driver, unless they say someone else drives. Age changes the price more than the car does. Under the Car table, write which age the prices are for: `- Priced for a driver aged 25+`.
 
 - Read the total from the page with the age set. A guessed fee (`~$100 under-25 fee`) is not a price: the checker rejects `~` car prices. Page unreadable: `check price`.
 - Search and price with that driver's age set on the site (Turo, Kayak and the rental counters all have an age field). Never quote the default 25+ rate to a younger driver.

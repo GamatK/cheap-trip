@@ -42,11 +42,11 @@ class PrefsTest(unittest.TestCase):
         self.assertFalse(os.path.exists(self.file))  # show never creates the file
 
     def test_set_show_roundtrip(self):
-        p = self.run_cli("set", "home=PHX", "people=2", "lodging=Hotel", "car=no",
+        p = self.run_cli("set", "home=DEN", "people=2", "lodging=Hotel", "car=no",
                          "currency=eur", "mpg=31.5", "stay-area=near sights")
         self.assertEqual(p.returncode, 0, p.stderr)
         saved = json.loads(self.run_cli("show").stdout)["prefs"]
-        self.assertEqual(saved, {"home": "PHX", "people": 2, "lodging": "hotel", "car": "no",
+        self.assertEqual(saved, {"home": "DEN", "people": 2, "lodging": "hotel", "car": "no",
                                  "currency": "EUR", "mpg": 31.5, "stay_area": "near_sights"})
         # a later set merges, it does not replace
         p = self.run_cli("set", "stops=0", "layover=3")
@@ -55,7 +55,7 @@ class PrefsTest(unittest.TestCase):
         self.run_cli("set", "people=4")
         saved = json.loads(self.run_cli("show").stdout)["prefs"]
         self.assertEqual(saved["people"], 4)
-        self.assertEqual(saved["home"], "PHX")
+        self.assertEqual(saved["home"], "DEN")
 
     def test_unset_and_clear(self):
         self.run_cli("set", "home=Chicago, IL", "car=yes")
@@ -91,14 +91,14 @@ class PrefsTest(unittest.TestCase):
     def test_load_ignores_unknown_keys_and_broken_files(self):
         os.makedirs(os.path.dirname(self.file))
         with open(self.file, "w") as fh:
-            json.dump({"home": "PHX", "secret": "x"}, fh)
-        self.assertEqual(prefs.load(), {"home": "PHX"})
+            json.dump({"home": "DEN", "secret": "x"}, fh)
+        self.assertEqual(prefs.load(), {"home": "DEN"})
         with open(self.file, "w") as fh:
             fh.write("{not json")
         self.assertEqual(prefs.load(), {})
 
     def test_file_is_private(self):
-        self.run_cli("set", "home=PHX")
+        self.run_cli("set", "home=DEN")
         if os.name == "posix":
             self.assertEqual(os.stat(self.file).st_mode & 0o777, 0o600)
 

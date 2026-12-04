@@ -9,7 +9,8 @@ Usage:
     check_answer.py draft.md
     echo "$DRAFT" | check_answer.py - [--people N] [--nights N] [--budget N]
     echo "$DRAFT" | check_answer.py - --partial     # a recheck / one-line reply
-    flags: --shared-ok (traveler asked for a hostel)  --allow-example (docs only)
+    flags: --car yes|no (what the traveler answered)  --food-min N (food_floor from budget.py)
+           --shared-ok (traveler asked for a hostel)  --allow-example (docs only)
 
 Prints JSON: {"ok", "mode", "errors", "warnings", "computed", "stated"}
 Exit code: 0 ok, 1 errors found, 2 bad usage.
@@ -32,7 +33,7 @@ TOKEN = "⟦L⟧"
 CIRCLES = "①②③④⑤"
 
 SECTIONS = [  # (key, words that identify the heading), in the required order
-    ("transport", ("flight", "drive", "train", "bus")),
+    ("transport", ("flight", "drive", "train", "bus", "route")),
     ("stay", ("stay",)),
     ("car", ("car",)),
     ("around", ("getting around",)),
@@ -100,7 +101,7 @@ def _section_key(heading):
     return None
 
 
-def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False, shared_ok=False, food_min=None):
+def check(text, people=None, nights=None, budget=None, allow_example=False, partial=False, shared_ok=False, food_min=None, car=None):
     errors, warnings = [], []
     raw = [l.rstrip() for l in text.replace("️", "").strip().splitlines()]
     lines = [l for l in raw if l.strip()]
@@ -165,6 +166,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
     headers, verdict = [], None
     parking_rows, has_drive, also_checked = 0, False, False
     section_links, car_rows = {}, []
+    inst_count, stay_firsts, car_text = {}, [], []
+    is_route, route_rows = False, 0
     prev_was_table_line = False
 
     for i, line in enumerate(stripped):
@@ -178,11 +181,16 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             if current is None:
                 errors.append("unknown section: %s" % s[4:].strip())
             elif current in seen:
-                errors.append("section appears twice: %s" % s[4:].strip())
+                # a multi-city trip has one Stay section per city: "### 🏨 Stay · Boston"
+                if not (current == "stay" and "·" in s):
+                    errors.append("section appears twice: %s" % s[4:].strip())
             else:
                 if seen and ORDER.index(current) < ORDER.index(seen[-1]):
                     errors.append("sections out of order: %s comes after %s" % (current, seen[-1]))
                 seen.append(current)
+            is_route = current == "transport" and "route" in s.lower()
+            if current:
+                inst_count[current] = inst_count.get(current, 0) + 1
             prev_was_table_line = False
             continue
         if s.startswith("|"):
@@ -197,6 +205,15 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                 if len(c.replace(TOKEN, "link")) > 80:
                     errors.append("table cell too long (a few words per cell): %s..." % c[:40])
             first = cells[0].replace("*", "").strip()
+            if current == "car":
+                car_text.append(s)
+            if current == "transport" and is_route:
+                route_rows += 1
+                if TOKEN not in s:
+                    errors.append("route leg %d has no link" % route_rows)
+                if not (_prices(s) or "check price" in s.lower()):
+                    errors.append("route leg %d needs a price or check price" % route_rows)
+                continue
             if current == "total":
                 label = cells[0].replace("*", "").strip()
                 value = cells[1] if len(cells) > 1 else ""
@@ -227,14 +244,18 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                 if first[:1] not in CIRCLES:
                     errors.append("option rows must start with ① ② ③, not %r" % first)
                 key = current or "options"
-                option_rows[key] = option_rows.get(key, 0) + 1
-                n = option_rows[key]
+                inst = "%s#%d" % (key, inst_count.get(key, 0))
+                option_rows[inst] = option_rows.get(inst, 0) + 1
+                n = option_rows[inst]
+                priced = bool(_prices(s)) and "check price" not in s.lower()
+                if key == "stay" and n == 1:
+                    stay_firsts.append(_prices(s)[0] if priced else None)
                 if TOKEN not in s:
                     errors.append("%s option %d has no link" % (key, n))
                 if key == "stay" and not shared_ok and re.search(r"\bdorm", s, re.I):
                     errors.append("stay option %d is a dorm bed (only if the traveler asked for a hostel: --shared-ok)" % n)
-                if n == 1 and _prices(s) and "check price" not in s.lower():
-                    first_price[key] = _prices(s)[0]
+                if n == 1 and priced:
+                    first_price[inst] = _prices(s)[0]
                 col = dict(zip(headers, cells)) if len(headers) == len(cells) else {}
                 for text_, url in LINK.findall(lines[i]):
                     is_search = "search" in text_.lower()
@@ -254,7 +275,9 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
                     if "~" in price_cell:
                         errors.append("car option %d price is an estimate (~): set the driver's age on the site and read the total, or write check price" % n)
                     car_rows.append((col.get("from", "").split("·")[0].strip().lower(), _prices(price_cell)))
-                if key == "stay":
+                if key == "stay" and priced:
+                    if "check-in" not in col.get("notes", "").lower():
+                        errors.append("stay option %d: Notes must give the minimum check-in age read from the listing (check-in 21+), or say check-in age: ask" % n)
                     if "rating" in col and len(col["rating"]) > 14:
                         errors.append("stay option %d: the Rating cell holds more than the rating; put beds, parking and breakfast in Notes" % n)
                     if people and people >= 3 and "bed" not in col.get("notes", "").lower():
@@ -262,6 +285,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             continue
         if s.startswith(("- ", "* ")):
             bullets[current] = bullets.get(current, 0) + 1
+            if current == "car":
+                car_text.append(s)
             if current == "activities" and TOKEN not in s:
                 errors.append("a thing to do has no link: %s" % s[:50])
             if current == "save" and (TOKEN not in s or not re.search(MONEY, s)):
@@ -280,9 +305,17 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
 
     for key, n in option_rows.items():
         if n > 3:
-            errors.append("more than 3 %s options (%d)" % (key, n))
-    if bullets.get("activities", 0) > 5:
-        errors.append("more than 5 things to do (%d)" % bullets["activities"])
+            errors.append("more than 3 %s options (%d)" % (key.split("#")[0], n))
+    cities = max(1, inst_count.get("stay", 1))
+    if bullets.get("activities", 0) > max(5, 3 * cities):
+        errors.append("too many things to do (%d): up to 5, or 3 a city on a multi-city trip" % bullets["activities"])
+    if "car" in seen and not re.search(r"\b\d\d\+|\b\d\d[–-]\d\d\b|under \d\d|aged? \d\d", " ".join(car_text)):
+        errors.append("the Car section must say which driver age the prices are for (- Priced for a driver aged 25+)")
+    if car == "yes" and "car" not in seen and mode == "plan":
+        errors.append("the traveler asked for a car but there is no 🚗 Car section: never drop what they asked for; "
+                      "show it, and if it breaks the budget say so in the verdict with the fix as the first tip")
+    if car == "no" and "car" in seen:
+        errors.append("the traveler said no car but there is a 🚗 Car section")
     if bullets.get("save", 0) > 4:
         errors.append("more than 4 ways to save (%d)" % bullets["save"])
     for a in range(len(car_rows)):
@@ -290,8 +323,8 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
             (sa, pa), (sb, pb) = car_rows[a], car_rows[b]
             if sa and sa == sb and pa and pb and abs(pa[0] - pb[0]) <= 0.1 * max(pa[0], pb[0]):
                 warnings.append("two cars from %s within 10%% of each other: show cars that differ (source, pickup, fees)" % sa)
-    if parking_rows > 6:
-        errors.append("more than 6 parking rows (%d)" % parking_rows)
+    if parking_rows > max(6, 4 * cities):
+        errors.append("too many parking rows (%d)" % parking_rows)
     if prose_lines > 5:
         errors.append("too much prose: %d plain lines (keep it to the sections)" % prose_lines)
 
@@ -340,14 +373,21 @@ def check(text, people=None, nights=None, budget=None, allow_example=False, part
 
     for label, amount in list(computed.items()):
         low = label.lower()
-        if low.startswith("flight") and "transport" in first_price and abs(first_price["transport"] - amount) > 2:
-            errors.append("Flight row (%g) differs from flight option ① (%g)" % (amount, first_price["transport"]))
-        if re.fullmatch(r"car( ①)?", low) and "car" in first_price and abs(first_price["car"] - amount) > 2:
-            errors.append("Car row (%g) differs from car option ① (%g)" % (amount, first_price["car"]))
-        if low.startswith("stay") and "stay" in first_price and nights:
-            expect = first_price["stay"] * nights
+        if low.startswith("flight") and "transport#1" in first_price and abs(first_price["transport#1"] - amount) > 2:
+            errors.append("Flight row (%g) differs from flight option ① (%g)" % (amount, first_price["transport#1"]))
+        if re.fullmatch(r"car( ①)?", low) and "car#1" in first_price and abs(first_price["car#1"] - amount) > 2:
+            errors.append("Car row (%g) differs from car option ① (%g)" % (amount, first_price["car#1"]))
+    stay_rows = [(l, a) for l, a in computed.items() if l.lower().startswith("stay")]
+    for idx, (label, amount) in enumerate(stay_rows):     # one row per Stay section, same order
+        mn = re.search(r"(\d+)\s+nights?", label)
+        n_here = int(mn.group(1)) if mn else nights
+        per_night = stay_firsts[idx] if idx < len(stay_firsts) else None
+        if per_night and n_here:
+            expect = per_night * n_here
             if abs(expect - amount) > max(5.0, 0.02 * expect):
-                errors.append("Stay row (%g) differs from option ① × %d nights (%g)" % (amount, nights, expect))
+                errors.append("%s (%g) differs from option ① × %d nights (%g)" % (label, amount, n_here, expect))
+    if inst_count.get("stay", 0) > 1 and len(stay_rows) != inst_count["stay"]:
+        errors.append("multi-city: the Total needs one Stay row per city (%d Stay sections, %d rows)" % (inst_count["stay"], len(stay_rows)))
 
     if each_cell and people and people >= 2 and _prices(each_cell) \
             and abs(_prices(each_cell)[0] - total / people) > 1:
@@ -421,6 +461,7 @@ def main(argv=None):
     p.add_argument("--nights", type=int)
     p.add_argument("--budget", type=float)
     p.add_argument("--food-min", type=float, help="food_floor from budget.py: less than this left for food is a warning verdict")
+    p.add_argument("--car", choices=("yes", "no"), help="what the traveler answered about renting a car")
     p.add_argument("--allow-example", action="store_true", help="accept example.com links (docs only)")
     p.add_argument("--shared-ok", action="store_true", help="the traveler asked for a hostel or shared room")
     p.add_argument("--partial", action="store_true", help="a recheck or one-line reply, not a full summary")
@@ -435,7 +476,7 @@ def main(argv=None):
         sys.stderr.write("check_answer.py: error: %s\n" % exc)
         return 2
     result = check(text, people=args.people, nights=args.nights, budget=args.budget,
-                   allow_example=args.allow_example, partial=args.partial, shared_ok=args.shared_ok, food_min=args.food_min)
+                   allow_example=args.allow_example, partial=args.partial, shared_ok=args.shared_ok, food_min=args.food_min, car=args.car)
     json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
     return 0 if result["ok"] else 1

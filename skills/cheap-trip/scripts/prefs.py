@@ -6,7 +6,7 @@ Stdlib only, no network. Stores one small JSON file on the user's own machine:
 
 Usage:
     prefs.py show
-    prefs.py set home=PHX people=2 lodging=hotel car=no currency=USD
+    prefs.py set home=DEN people=2 lodging=hotel car=no currency=USD
     prefs.py unset home car
     prefs.py clear
 
@@ -17,7 +17,7 @@ never names, emails, passport or card numbers, loyalty numbers or passwords.
 
 | Key         | Value                                         |
 |-------------|-----------------------------------------------|
-| home        | Home city or airport code, e.g. "PHX"         |
+| home        | Home city or airport code, e.g. "DEN"         |
 | people      | Usual number of travelers, 1-20               |
 | transport   | fly | drive | cheapest                        |
 | lodging     | hotel | airbnb | hostel | cheapest            |
@@ -26,7 +26,8 @@ never names, emails, passport or card numbers, loyalty numbers or passwords.
 | currency    | ISO code, e.g. USD, EUR                       |
 | mpg         | Own car's fuel economy, 5-150                 |
 | bags        | personal | carry_on | checked (per person)    |
-| driver_age  | under_21 | 21_24 | 25_plus (oldest driver)   |
+| oldest_age  | Age of the oldest traveler, 16-99 (check-in, car) |
+| youngest_age| Age of the youngest traveler, 0-99 (age limits) |
 | stops       | Most flight stops accepted, 0-3 (0 = nonstop) |
 | layover     | Longest layover accepted, hours 1-24          |
 | interests   | Short comma list, e.g. "food, hiking"         |
@@ -45,10 +46,9 @@ CHOICES = {
     "car": ("yes", "no"),
     "stay_area": ("downtown", "near_sights", "cheapest", "beach", "quiet"),
     "bags": ("personal", "carry_on", "checked"),
-    "driver_age": ("under_21", "21_24", "25_plus"),
 }
 KEYS = ("home", "people", "transport", "lodging", "car", "stay_area",
-        "currency", "mpg", "bags", "driver_age", "stops", "layover", "interests", "memberships")
+        "currency", "mpg", "bags", "oldest_age", "youngest_age", "stops", "layover", "interests", "memberships")
 
 # Free-text values that look like identifiers or contact details are refused.
 _SENSITIVE = re.compile(r"@|\d{5,}|\b(passport|password|card|ssn|cvv)\b", re.I)
@@ -116,6 +116,10 @@ def clean(key, value):
         return v
     if key == "people":
         return _int(value, key, 1, 20)
+    if key == "oldest_age":
+        return _int(value, key, 16, 99)
+    if key == "youngest_age":
+        return _int(value, key, 0, 99)
     if key == "stops":
         return _int(value, key, 0, 3)
     if key == "layover":

@@ -193,23 +193,41 @@ class LinksTest(unittest.TestCase):
         self.assertIn("M%C3%BCnchen/S%C3%A3o-Paulo-Brazil", r[0]["url"])
 
     def test_explore(self):
-        r = links.build("explore", origin="PHX", depart=CIN, return_date=COUT, adults=2)
+        r = links.build("explore", origin="DEN", depart=CIN, return_date=COUT, adults=2)
         self.assertEqual(sites(r), ["google_explore", "kayak_explore", "skyscanner_everywhere"])
         self.assertValid(r)
         u = by_site(r)
         q = parse_qs(urlsplit(u["google_explore"]).query)["q"][0]
-        self.assertEqual(q, "Flights from PHX January 10 to January 15 2027")
-        self.assertEqual(u["kayak_explore"], "https://www.kayak.com/explore/PHX-anywhere/20270110,20270115")
+        self.assertEqual(q, "Flights from DEN January 10 to January 15 2027")
+        self.assertEqual(u["kayak_explore"], "https://www.kayak.com/explore/DEN-anywhere/20270110,20270115")
         self.assertEqual(u["skyscanner_everywhere"],
-                         "https://www.skyscanner.com/transport/flights-from/phx/270110/270115/?adultsv2=2")
+                         "https://www.skyscanner.com/transport/flights-from/den/270110/270115/?adultsv2=2")
         # city name, no dates -> Google only
-        r = links.build("explore", origin="Phoenix")
+        r = links.build("explore", origin="Denver")
         self.assertEqual(sites(r), ["google_explore"])
         self.assertValid(r)
         with self.assertRaises(ValueError):
-            links.build("explore", origin="PHX", return_date=COUT)
+            links.build("explore", origin="DEN", return_date=COUT)
         with self.assertRaises(ValueError):
-            links.build("explore", origin="PHX", depart=COUT, return_date=CIN)
+            links.build("explore", origin="DEN", depart=COUT, return_date=CIN)
+
+    def test_multicity(self):
+        r = links.build("multicity", legs=["DEN:JFK:2027-01-10", "BOS:DEN:2027-01-16"], adults=2)
+        self.assertEqual(sites(r), ["kayak_multicity", "google_flights_leg1", "google_flights_leg2"])
+        self.assertValid(r)
+        self.assertEqual(by_site(r)["kayak_multicity"],
+                         "https://www.kayak.com/flights/DEN-JFK/2027-01-10/BOS-DEN/2027-01-16/2adults?sort=price_a")
+        self.assertIn("one%20way", by_site(r)["google_flights_leg2"])
+        # city names: no Kayak link, the per-leg searches still work
+        r = links.build("multicity", legs=["Denver:New York:2027-01-10", "Boston:Denver:2027-01-16"])
+        self.assertEqual(sites(r), ["google_flights_leg1", "google_flights_leg2"])
+        for bad in (["DEN:JFK:2027-01-10"], ["DEN:JFK:2027-01-16", "BOS:DEN:2027-01-10"], ["DEN-JFK", "BOS:DEN:2027-01-16"], []):
+            with self.assertRaises(ValueError):
+                links.build("multicity", legs=bad)
+        p = run("multicity", "--leg", "DEN:JFK:2027-01-10", "--leg", "BOS:DEN:2027-01-16")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(json.loads(p.stdout)["kind"], "multicity")
+        self.assertEqual(run("multicity", "--leg", "DEN:JFK:2027-01-10").returncode, 2)
 
     def test_drive(self):
         r = links.build("drive", origin="Austin, TX", dest="München")
@@ -275,7 +293,7 @@ class LinksTest(unittest.TestCase):
             "activities": ["--city", "München"],
             "drive": ["--from", "Austin, TX", "--to", "Houston, TX"],
             "ground": ["--from", "Austin, TX", "--to", "Houston, TX", "--depart", CIN],
-            "explore": ["--from", "PHX", "--depart", CIN, "--return", COUT],
+            "explore": ["--from", "DEN", "--depart", CIN, "--return", COUT],
         }
         expected = {
             "flights": ["google_flights", "kayak", "skyscanner"],

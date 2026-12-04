@@ -38,21 +38,34 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 | User sends | Do |
 |---|---|
 | Nothing usable ("plan a trip", bare `/trip`) | Reply with exactly: `Where, when, how many people, total budget? e.g. "Miami, Mar 12–15, 2 people, $500, from Chicago"` |
-| Shorthand: `PHX → SAN, Jan 15-17, 2p, $500, drive, hotel, no car` | Parse it all; ask nothing |
+| Shorthand: `LAX → SAN, Jan 15-17, 2p, $500, drive, hotel, no car` | Parse it all; ask nothing |
 | No destination: "anywhere", "somewhere warm", "where can I go for $400" | Anywhere mode (`SKILL.md`): `links.py explore`, show 3 places |
 | One part only: "just flights", "only a hotel" | Skip the rest; same format |
-| "remember I fly from PHX, 2 of us, hotels, no car" / "my defaults: ..." | `scripts/prefs.py set home=PHX people=2 lodging=hotel car=no`. Reply `Saved: ...` in one line |
+| "remember I fly from DEN, 2 of us, hotels, no car" / "my defaults: ..." | `scripts/prefs.py set home=DEN people=2 lodging=hotel car=no`. Reply `Saved: ...` in one line |
 | Saved defaults exist | Use them instead of asking. What the user types now always wins |
+
+## What the ages are for
+
+| Used for | Rule |
+|---|---|
+| Hotel check-in | Many hotels require the person checking in to be 18, 21 or even 25. Read each listing's policy; drop stays the oldest traveler is too young for (`lodging.md`) |
+| Rental car | Priced for the oldest traveler as the driver; under 25 pays a young-driver fee, under 21 often cannot rent (`cars.md`) |
+| Things to do | Bars and many music venues are 21+ in the USA (18+ in much of the world); tours have minimum ages. Check against the youngest traveler (`activities.md`) |
+| Flights and rooms | Under 18: child fares and room occupancy rules. A traveler under 18 with no adult: say that most hotels and airlines have unaccompanied-minor rules, and stop to ask |
+
+## Explicit answers are binding
+
+What the traveler answered is never changed to make the plan fit: a car they asked for, hotel vs Airbnb, nonstop only, their area, their dates. Build the plan with their answers. If that breaks the budget, the verdict says so and the first Ways to save bullet is the change that fixes it. "Not sure" is not an answer: decide for them and say why in one line.
 
 ## Rules
 
 1. Parse the first message completely before asking anything. Use earlier conversation and memory too.
-2. Always ask these when the user has not said them and they are not saved in `prefs.py`: **how many people, budget, hotel or Airbnb, rent a car, where to stay**; plus fly or drive when the drive is under ~10 h; plus, when flying, **nonstop or stops**, **longest layover** and **bags**; plus, when renting a car, the **age of the oldest person who can drive**. Never fill them with a guess. Everything else: default silently.
-3. ONE batch, up to 10 questions. Each answerable with one tap or one word. Always show the options. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
+2. Always ask these when the user has not said them and they are not saved in `prefs.py`: **how many people, budget, hotel or Airbnb, rent a car, where to stay**; plus fly or drive when the drive is under ~10 h; **ages of the oldest and youngest traveler**; plus, when flying, **nonstop or stops**, **longest layover** and **bags**. Never fill them with a guess. Everything else: default silently.
+3. ONE batch, up to 11 questions. Each answerable with one tap or one word. Always show the options. If the question tool cannot hold them all, send them as one plain numbered list instead; never two rounds.
 4. Use the `AskUserQuestion` tool if available. Otherwise a short numbered list, options inline.
 5. Never ask the same thing twice. Never ask a follow-up round; unanswered -> default.
 6. "Just pick" / "whatever" / "surprise me" -> use defaults for everything, ask nothing.
-7. "Just pick" is the only thing that lets you skip the rule-2 questions. Then use: 1 adult, cheapest of hotel/Airbnb with fees, no car where transit works, cheapest safe area within 30 min of the sights, up to 1 stop with a layover under 4 h, a carry-on each, and list them on the `Assumed:` line.
+7. "Just pick" is the only thing that lets you skip the rule-2 questions. Then use: 1 adult, cheapest of hotel/Airbnb with fees, no car where transit works, everyone 25 or older, cheapest safe area within 30 min of the sights, up to 1 stop with a layover under 4 h, a carry-on each, and list them on the `Assumed:` line.
 8. Show assumptions in one line at the top of the answer, e.g. `Assumed: 2 adults, total budget, no car.`
 9. Flying + no car -> stay must be walkable / transit-rich. See `where-to-stay.md`.
 10. No preamble, no "Great choice!". Questions only.
@@ -71,7 +84,9 @@ Food comes out of what is left; the answer shows that amount (`left for food`). 
 | Flying, not said | Flight stops? | Nonstop only / 1 stop OK / 2+ stops OK |
 | Stops OK | Longest layover? | 2 h / 4 h / 6 h / Any |
 | Flying, not said | Bags, per person? | Personal item only / Carry-on / Checked bag |
-| Renting a car | Age of the oldest driver? | Under 21 / 21–24 / 25 or older |
+| Always | Ages? Oldest and youngest traveler | free text, e.g. `26 and 19` |
+| Several cities named | Nights in each city? Fixed order, or cheapest order? | free text / Fixed / Cheapest order |
+| No return date | One way or round trip? | One way / Round trip |
 | Not said | Hotel or Airbnb? | Hotel / Airbnb / Cheapest |
 | Not said | Where to stay? | Downtown / Near the sights / Cheapest |
 | Not said, not driving there | Rent a car? | Yes / No — keep me walkable |
@@ -93,13 +108,13 @@ Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
 |---|---|
 | Flexible dates | Search the cheapest window (midweek, off-peak). Show the dates picked. Don't ask |
 | Only a month given | Pick the cheapest matching stretch in that month |
-| One-way | Price one-way transport; nights from the user, else ask "How many nights?" |
+| One-way | Price one-way transport; nights from the user, else ask "How many nights?". Layout: "One-way trips" in `output.md` |
 | Day trip (0 nights) | Skip lodging. `--nights 0` |
 | Already there / has transport | `transport: none`; skip origin |
 | International | One line: `Check passport validity + visa/entry rules.` Show prices in the user's currency; note the local currency once if the source price was converted |
 | Group of 5+ | Airbnb/whole home or 2 rooms. Check vehicle seats (minivan / 2 cars). Flights: price per seat x people |
 | Kids | Count seats for age 2+. Check room max occupancy |
-| Multi-city | One brief per leg, one shared budget |
+| Multi-city | Ask nights per city and whether the order is fixed. One shared budget. Layout: "Multi-city" in `output.md`; pricing: `flights.md` |
 | Budget obviously too low | Don't refuse. Search anyway, then one line: `$500 won't cover it. Cheapest found: ~$740.` Then show that plan and the biggest cut available (drive instead of fly, fewer nights, closer city, other dates) |
 | Too low, no live prices | Don't quote a minimum. Say `Likely tight — check price` and give links |
 | Budget in another currency | Keep the user's currency throughout |
@@ -123,7 +138,9 @@ Accept answers like `1 drive, 2 cheapest, 3 no` or `drive, cheapest, no`.
   "flight": {"max_stops": 1, "max_layover_hours": 4},
   "lodging": "hotel | airbnb | cheapest",
   "car": "yes | no",
-  "driver_age": "under_21 | 21_24 | 25_plus",
+  "ages": {"oldest": 26, "youngest": 19},
+  "trip_type": "round_trip | one_way | multi_city",
+  "legs": [{"city": "New York, NY", "nights": 3}, {"city": "Boston, MA", "nights": 3}],
   "stay_area": "downtown | near_sights | cheapest",
   "walkable_required": true,
   "interests": [],

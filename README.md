@@ -41,10 +41,12 @@ It still double-checks Google Flights and a booking site, because no single feed
 |---|---|
 | A whole trip | `Miami, Mar 12–15, 2 people, $500, from Chicago` |
 | A road trip | `LA → San Diego, Jan 15–17, 2 people, $500, driving` |
-| No idea where | `Where can I go from Phoenix for $400, Mar 12–15?` |
+| No idea where | `Where can I go from Denver for $400, Mar 12–15?` |
+| Several cities | `New York then Boston, Jan 15–21, 3 nights each, 2 people, $2,400` |
+| One way | `One way Denver to Austin, Mar 12, 2 people, $700, 3 nights` |
 | One thing only | `Just a hotel in Lisbon, May 3–7, under $90 a night` |
 
-It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, car or not, where to stay, for flights: stops, longest layover, and what bags you're bringing; and for a rental car, the oldest driver's age. Say `just pick` to skip the questions.
+It asks once, in one go, for anything you didn't say: how many people, budget, hotel or Airbnb, car or not, where to stay, the ages of the oldest and youngest traveler, and for flights: stops, longest layover, and what bags you're bringing. Say `just pick` to skip the questions.
 
 In Claude Code you can also start with `/trip`.
 
@@ -65,7 +67,7 @@ In Claude Code you can also start with `/trip`.
 ## Tell it once
 
 ```
-remember: I fly from PHX, 2 of us, hotels, no car
+remember: I fly from DEN, 2 of us, hotels, no car
 ```
 
 Next time just type `Miami, Mar 12–15, $500`. Say `forget` to wipe it.
@@ -91,6 +93,8 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 - **Verdict first.** The line under the title says whether it fits and how much is left for food. If it doesn't fit, the fix is the first tip.
 - **Parking sorted.** Bringing or renting a car? It favors stays with parking included and adds a Parking section: where to park at the hotel and near each activity, with price and opening hours.
 - **Shows its work.** An "Also checked" line lists the alternatives it priced and what each would have saved.
+- **Your answers hold.** Say yes to a car or nonstop only and it stays in the plan. If that breaks the budget, it tells you and offers the change; it doesn't quietly swap it out.
+- **Age rules checked.** Hotel minimum check-in age (18, 21, sometimes 25), young-driver fees, and 21+ venues are checked against your group.
 - **Tells you early.** If flights alone break the budget, it says so first and offers two priced ways out.
 - **No car, no problem.** Flying without a car? It picks an area you can walk, close to what you came to see.
 - **No made-up prices.** A price shows only if it was read live. Otherwise you get the link, marked "check price".
@@ -100,6 +104,7 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 ## Honest limits
 
 - It finds and links. It never books or pays.
+- It only knows where you're leaving from if you say so, saved it with `remember`, or Claude already knows it from your own chats or memory. It always shows the starting point it used, so you can correct it.
 - "Cheapest found", not guaranteed cheapest. It can only compare pages it could read, and prices move.
 - Without web search or the price feeds you get pre-filled search links instead of prices.
 - With the feeds connected, your search details (cities, dates, group size) go to Kiwi.com and trivago. Nothing personal is sent by the skill.
@@ -116,7 +121,7 @@ It keeps only trip defaults (home airport, group size, hotel or Airbnb, car, cur
 - ⭐ Star it if it saved you money.
 - A link broke or a plan was bad? [Open an issue](https://github.com/GamatK/cheap-trip/issues/new/choose).
 - Ran a trip? Add it to [examples/](examples). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- Changing the skill? Run the [19 test trips](evals) before and after.
+- Changing the skill? Run the [22 test trips](evals) before and after.
 
 ## Inside
 
@@ -128,7 +133,7 @@ skills/cheap-trip/
   scripts/budget.py        splits the budget across categories
   scripts/check_answer.py  re-adds an answer and checks the rules before it is sent
   scripts/prefs.py         remembers your trip defaults
-evals/               19 test trips and a scorer
+evals/               22 test trips and a scorer
 tests/               python3 -m unittest discover -s tests
 ```
 

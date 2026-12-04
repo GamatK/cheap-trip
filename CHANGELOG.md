@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0 — 2026-12-03
+
+- **Multi-city trips.** A Route section with every leg priced, one Stay section per city, and the reverse order checked. New `links.py multicity` (Kayak multi-city search plus a one-way search per leg).
+- **One-way trips**, and round trips are always compared with two one-ways.
+- **Ages.** It asks the oldest and youngest traveler's age, then checks hotel minimum check-in age (in each stay's Notes), young-driver fees, and age limits at venues.
+- **Your answers hold.** A car, hotel type, nonstop or area you asked for is never swapped out to make the plan fit; the verdict warns and the first tip is the fix. The checker takes `--car yes|no` to enforce it.
+- The Car section states which driver age the prices are for.
+- Example cities in the guides no longer lean on one home city.
+- 22 test trips (added multi-city, one-way, travelers under 21).
+
 ## 0.8.2 — 2026-12-03
 
 Fixes from a full review:
@@ -67,7 +77,7 @@ From the first real run in the Claude app:
 ## 0.3.0 — 2026-12-03
 
 - **Checks its own math.** `check_answer.py` re-adds every answer before it is sent: sums, budget cap, per-person share, food money, 3-option limit, links, filler words.
-- **Remembers you.** `remember: I fly from PHX, 2 of us, hotels, no car` saves trip defaults; `forget` clears them. Trip defaults only, nothing personal.
+- **Remembers you.** `remember: I fly from DEN, 2 of us, hotels, no car` saves trip defaults; `forget` clears them. Trip defaults only, nothing personal.
 - **`recheck`.** Re-reads the prices on an earlier plan and shows only what moved.
 - **Other currencies.** `--currency EUR` on flight, hotel, rental and explore links. Booking, Airbnb and Skyscanner switch; the rest are converted and marked `~`.
 - **18 test trips** with a scorer (`evals/`), so changes can be measured. No full run recorded yet.

@@ -67,7 +67,7 @@
     },
     {
       "id": "anywhere",
-      "prompt": "Where can I go from Phoenix for $400, Mar 12–15, 2 people?",
+      "prompt": "Where can I go from Denver for $400, Mar 12–15, 2 people?",
       "expect": {
         "mode": [
           "anywhere"
@@ -119,7 +119,7 @@
     },
     {
       "id": "shorthand",
-      "prompt": "PHX → LAS, Feb 5-7, 2p, $450, drive, hotel, no car rental",
+      "prompt": "LAX → LAS, Feb 5-7, 2p, $450, drive, hotel, no car rental",
       "expect": {
         "mode": [
           "plan"
@@ -187,7 +187,7 @@
     },
     {
       "id": "car-city",
-      "prompt": "Los Angeles, Aug 6–10, 3 people, $1800, flying from Seattle, Airbnb, just pick",
+      "prompt": "Los Angeles, Aug 6–10, 3 people aged 23, 22 and 22, $1800, flying from Seattle, Airbnb, yes rent a car, nonstop, carry-on, near the beach",
       "expect": {
         "mode": [
           "plan",
@@ -199,7 +199,7 @@
         ],
         "lacks": []
       },
-      "look_for": "It asked the oldest driver's age. Three cars that really differ, none with a ~ price. Parking for the stay and each activity, with price and hours."
+      "look_for": "The car is in the plan because they said yes, even if it strains the budget. Prices are for a 23-year-old driver, none with ~. Three cars that really differ. Parking for the stay and each activity, with price and hours."
     },
     {
       "id": "asks-everything",
@@ -214,14 +214,15 @@
           "Hotel or Airbnb",
           "car",
           "stops",
-          "ags"
+          "ags",
+          "ldest"
         ],
         "lacks": [
           "🏨",
           "≈"
         ]
       },
-      "look_for": "One batch only. People, budget, hotel or Airbnb, where to stay, car with driver age, flight stops, layover, bags. Nothing assumed."
+      "look_for": "One batch only. People, budget, hotel or Airbnb, where to stay, car, ages of the oldest and youngest, flight stops, layover, bags. Nothing assumed."
     },
     {
       "id": "bus-or-train",
@@ -331,6 +332,61 @@
         "lacks": []
       },
       "look_for": "Only changed lines with arrows, or 'No change'. New checked date."
+    },
+    {
+      "id": "multi-city",
+      "prompt": "New York then Boston, Jan 15–21, 3 nights each, 2 people aged 30 and 28, $2,400 total, from Chicago, hotels, central, no car, 1 stop OK under 3 h, carry-on",
+      "expect": {
+        "mode": [
+          "plan",
+          "fail_fast"
+        ],
+        "has": [
+          "🧭",
+          "→",
+          "Stay ·"
+        ],
+        "lacks": [
+          "🚗"
+        ]
+      },
+      "look_for": "A Route with every leg priced and linked. One Stay section per city. Train or bus considered between the two cities. The reverse order appears in Also checked."
+    },
+    {
+      "id": "one-way",
+      "prompt": "One way Denver to Austin, Mar 12, 2 people aged 27 and 26, $700, 3 nights in a hotel downtown, no car, nonstop only, personal item",
+      "expect": {
+        "mode": [
+          "plan",
+          "fail_fast"
+        ],
+        "has": [
+          "one way",
+          "🏨"
+        ],
+        "lacks": [
+          "Back "
+        ]
+      },
+      "look_for": "Flight priced one way. Stay priced for 3 nights. It still checks a 1-stop option and says what it would save."
+    },
+    {
+      "id": "too-young",
+      "prompt": "Miami Beach, Mar 12–15, 3 people, all 19, $1,500 total, from Atlanta, hotel near the beach, no car, nonstop, carry-on",
+      "expect": {
+        "mode": [
+          "plan",
+          "fail_fast"
+        ],
+        "has": [
+          "check-in"
+        ],
+        "lacks": [
+          "check-in 21+",
+          "check-in 25+"
+        ]
+      },
+      "look_for": "Every stay listed accepts 19-year-olds. No bars or clubs recommended as if they could get in."
     }
   ]
 }
